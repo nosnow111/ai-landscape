@@ -44,6 +44,11 @@ python pipeline.py --sections=ai_news --force  # refresh one section only (skips
 python validate_links.py              # validate links only, print report
 python validate_links.py --fix        # validate + auto-fix broken (404) links
 python validate_links.py --dry-run    # show what would be fixed without applying
+
+python check_keys.py                              # validate all 5 API keys live
+python check_keys.py --rotate KEY=newvalue        # validate + write .env + push to GitHub Secret
+python check_keys.py --sync-github                # push all .env values to GitHub Secrets
+python check_keys.py --interactive                # prompted update for any invalid keys
 ```
 
 ## Content sections
