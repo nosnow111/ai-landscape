@@ -71,6 +71,10 @@ QUERIES = {
         "LLM observability monitoring tools adoption 2026",
         "AI cost monitoring LangSmith Helicone usage 2026",
     ],
+    "voice_gen": [
+        "best text-to-speech AI tools 2026 ElevenLabs OpenAI TTS adoption",
+        "best speech-to-text transcription AI tools 2026 Deepgram Whisper AssemblyAI comparison",
+    ],
     "image_gen": [
         "most popular AI image generation tools users 2026 rankings",
         "Midjourney vs DALL-E vs Stable Diffusion vs Flux adoption 2026",

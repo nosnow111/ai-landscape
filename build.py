@@ -39,6 +39,7 @@ def build():
         "ml_platforms": load_content("ml_platforms"),
         "databases": load_content("databases"),
         "observability": load_content("observability"),
+        "voice_gen": load_content("voice_gen"),
         "image_gen": load_content("image_gen"),
         "video_gen": load_content("video_gen"),
         "mcp_tools": load_content("mcp_tools"),

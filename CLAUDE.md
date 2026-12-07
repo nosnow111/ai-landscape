@@ -53,6 +53,7 @@ Each section maps to a JSON file in content/ and a tab in the UI:
 - `repositories` — Model repositories and deployment platforms
 - `databases` — AI capabilities in major databases
 - `observability` — AI observability and cost monitoring tools
+- `voice_gen` — Top 10 TTS tools + Top 10 STT/transcription tools ranked by adoption (ElevenLabs, OpenAI TTS, Whisper, Deepgram, AssemblyAI, etc.)
 - `image_gen` — Top 10 AI image generation tools ranked by adoption
 - `video_gen` — Top 10 AI video generation tools ranked by adoption
 - `mcp_tools` — Top 10 MCP tools ranked by adoption (aggregators, gateways, and individual servers)

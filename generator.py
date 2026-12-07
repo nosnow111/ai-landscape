@@ -201,6 +201,37 @@ SECTIONS = {
             "strengths (list of strings), best_for (string), url (string))."
         ),
     },
+    "voice_gen": {
+        "title": "AI Voice — TTS & STT",
+        "prompt": (
+            "Produce two ranked lists for the AI voice landscape: "
+            "1) TOP 10 text-to-speech (TTS) / voice generation tools ranked by actual developer and user adoption. "
+            "Include: ElevenLabs, OpenAI TTS (tts-1 / tts-1-hd), Google Cloud TTS / WaveNet, "
+            "Amazon Polly, Microsoft Azure TTS (Neural TTS), Murf AI, PlayHT, Lovo AI, "
+            "Resemble AI, Cartesia, and any others with significant adoption. "
+            "For each TTS tool cover: vendor, pricing (free tier + paid), voice quality rating, "
+            "voice cloning support (bool), languages supported (count or list), "
+            "real-time streaming support (bool), key strengths, best use case, url. "
+            "2) TOP 10 speech-to-text (STT) / transcription tools ranked by actual adoption. "
+            "Include: OpenAI Whisper (open-source + API), Deepgram, AssemblyAI, "
+            "Google Cloud Speech-to-Text, AWS Transcribe, Microsoft Azure STT, "
+            "Rev.ai, Speechmatics, Gladia, and others with real traction. "
+            "For each STT tool cover: vendor, pricing (free tier + paid), word error rate (string), "
+            "real-time transcription support (bool), languages supported (count or list), "
+            "key strengths, best use case, url. "
+            f"{_RANK_RULE} {_URL_RULE} "
+            "Return a JSON object with three keys: "
+            "'summary' (2-3 sentence overview of the AI voice landscape covering both TTS and STT trends), "
+            "'tts_tools' (array SORTED by adoption rank for text-to-speech, each item has: "
+            "name, vendor, rank (int), pricing_free (bool), pricing_paid (string), "
+            "voice_cloning (bool), languages (string), streaming (bool), "
+            "strengths (list of strings), best_for (string), url (string)), "
+            "'stt_tools' (array SORTED by adoption rank for speech-to-text, each item has: "
+            "name, vendor, rank (int), pricing_free (bool), pricing_paid (string), "
+            "word_error_rate (string), real_time (bool), languages (string), "
+            "strengths (list of strings), best_for (string), url (string))."
+        ),
+    },
     "video_gen": {
         "title": "AI Video Generation",
         "prompt": (
