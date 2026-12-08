@@ -507,6 +507,49 @@ SECTIONS = {
             "examples (list of strings), why_it_matters (string), url (string))."
         ),
     },
+    "model_use_cases": {
+        "title": "Best Model by Use Case",
+        "prompt": (
+            "Create a practical guide for everyday users: for each common task, recommend the BEST AI model "
+            "to use, plus a runner-up. Base recommendations on real-world performance benchmarks, user "
+            "reviews, and expert consensus as of 2026. Be objective — do NOT default to the same model for "
+            "everything. Different tasks have genuinely different best choices. "
+            "Cover exactly these 22 tasks grouped by category: "
+            "WRITING: (1) Write a short essay or article, (2) Draft a professional email, "
+            "(3) Write a resume or cover letter, (4) Creative writing / fiction / storytelling; "
+            "LEARNING: (5) Explain a complex concept simply, (6) Help with homework or studying, "
+            "(7) Learn a new language; "
+            "WORK & PRODUCTIVITY: (8) Summarize a long document or report, "
+            "(9) Research a topic and produce a briefing, (10) Create a presentation outline, "
+            "(11) Brainstorm ideas; "
+            "CODING: (12) Write or generate code, (13) Debug existing code, "
+            "(14) Explain what code does; "
+            "DATA & ANALYSIS: (15) Analyze data or interpret results, (16) Write SQL or spreadsheet formulas; "
+            "PERSONAL: (17) Plan a trip or itinerary, (18) Get quick factual answers or Q&A; "
+            "FINANCE: (19) Explain a financial concept (Roth IRA, index funds, compound interest), "
+            "(20) Analyze a financial document or earnings report, "
+            "(21) Model a financial scenario (retirement savings, compound growth, withdrawal rates), "
+            "(22) Research a stock or company. "
+            "For each use case consider all major models currently available: "
+            "Claude Opus 4.8, Claude Sonnet 4.6, Claude Haiku 4.5, GPT-4o, o3, o4-mini, "
+            "Gemini 2.5 Pro, Gemini 2.5 Flash, DeepSeek R1, Llama 3.3 70B, Mistral Large 2, Perplexity. "
+            f"{_URL_RULE} "
+            "Return a JSON object with two keys: "
+            "'summary' (2-3 sentences on how to pick the right model for the job) and "
+            "'use_cases' (array of exactly 22 items, where each has: "
+            "task (string — the task name), category (string — one of: Writing, Learning, "
+            "Work & Productivity, Coding, Data & Analysis, Personal, Finance), "
+            "icon (string — a single relevant emoji), "
+            "description (string — one sentence on what this task involves), "
+            "top_model (string — the single best model name), "
+            "top_model_url (string — direct URL to that model's page or chat interface), "
+            "runner_up (string — second best model name), "
+            "runner_up_url (string — URL for the runner-up), "
+            "why (string — 1-2 sentences explaining why top_model wins for this task), "
+            "free_option (string — which free tier or open-source option works for this task, e.g. "
+            "'Claude.ai free / ChatGPT free' or 'Gemini free tier'))."
+        ),
+    },
 }
 
 CONTENT_DIR = os.path.join(os.path.dirname(__file__), "content")

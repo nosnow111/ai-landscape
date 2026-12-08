@@ -127,6 +127,7 @@
       <button class="tab-btn" onclick="showTab('ml-platforms')">🔧 ML Platforms</button>
       <button class="tab-btn" onclick="showTab('emerging-trends')">🌱 Trends</button>
       <button class="tab-btn" onclick="showTab('coding-context')">📋 Context Files</button>
+      <button class="tab-btn" onclick="showTab('model-use-cases')">🎯 Pick a Model</button>
     </div>
     <!-- Row 2: Reference group -->
     <div class="flex flex-wrap items-center gap-1 pb-1">
@@ -1660,6 +1661,68 @@
     </div>
     {% else %}
     <p class="text-gray-400 italic">Pricing data will appear after the next pipeline run.</p>
+    {% endif %}
+  </div>
+
+  <!-- ── Pick a Model by Use Case ──────────────────────────────────────── -->
+  <div id="tab-model-use-cases" class="tab-panel">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-2xl font-bold text-indigo-700">🎯 Pick the Right Model for Your Task</h2>
+      <button onclick="showTab('overview')" class="text-sm text-indigo-500 hover:underline">← Overview</button>
+    </div>
+    {% if sections.model_use_cases.get('summary') %}
+    <p class="text-gray-600 mb-6">{{ sections.model_use_cases.summary }}</p>
+    {% endif %}
+
+    {% if sections.model_use_cases.get('use_cases') %}
+    {% set categories = sections.model_use_cases.use_cases | map(attribute='category') | unique | list %}
+    {% for cat in categories %}
+    {% set cat_items = sections.model_use_cases.use_cases | selectattr('category', 'equalto', cat) | list %}
+    <div class="mb-8">
+      <h3 class="text-sm font-bold text-indigo-400 uppercase tracking-widest mb-3 border-b border-indigo-100 pb-1">{{ cat }}</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for uc in cat_items %}
+        <div class="card">
+          <div class="flex items-start gap-2 mb-2">
+            <span class="text-2xl leading-none shrink-0">{{ uc.get('icon', '🤖') }}</span>
+            <div>
+              <h4 class="font-bold text-gray-900 text-sm leading-tight">{{ uc.task }}</h4>
+              {% if uc.get('description') %}<p class="text-xs text-gray-400 mt-0.5">{{ uc.description }}</p>{% endif %}
+            </div>
+          </div>
+          <div class="space-y-2 mt-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-white bg-indigo-600 px-2 py-0.5 rounded-full shrink-0">Best</span>
+              {% if uc.get('top_model_url') %}
+              <a href="{{ uc.top_model_url }}" target="_blank" rel="noopener" class="text-sm font-semibold text-indigo-700 hover:underline">{{ uc.top_model }}</a>
+              {% else %}
+              <span class="text-sm font-semibold text-indigo-700">{{ uc.top_model }}</span>
+              {% endif %}
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full shrink-0">#2</span>
+              {% if uc.get('runner_up_url') %}
+              <a href="{{ uc.runner_up_url }}" target="_blank" rel="noopener" class="text-sm text-gray-600 hover:underline">{{ uc.runner_up }}</a>
+              {% else %}
+              <span class="text-sm text-gray-600">{{ uc.runner_up }}</span>
+              {% endif %}
+            </div>
+          </div>
+          {% if uc.get('why') %}
+          <p class="text-xs text-gray-500 mt-3 leading-relaxed border-t border-gray-100 pt-2">{{ uc.why }}</p>
+          {% endif %}
+          {% if uc.get('free_option') %}
+          <div class="mt-2 flex items-center gap-1">
+            <span class="text-xs bg-green-50 text-green-700 border border-green-200 px-2 py-0.5 rounded-full font-medium">Free: {{ uc.free_option }}</span>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="text-gray-400 italic">Content not yet generated. Run <code>python pipeline.py --sections=model_use_cases --force</code></p>
     {% endif %}
   </div>
 
