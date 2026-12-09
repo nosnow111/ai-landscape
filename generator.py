@@ -530,9 +530,17 @@ SECTIONS = {
             "(20) Analyze a financial document or earnings report, "
             "(21) Model a financial scenario (retirement savings, compound growth, withdrawal rates), "
             "(22) Research a stock or company. "
-            "For each use case consider all major models currently available: "
-            "Claude Opus 4.8, Claude Sonnet 4.6, Claude Haiku 4.5, GPT-4o, OpenAI o3, OpenAI o4-mini, "
-            "Gemini 2.5 Pro, Gemini 2.5 Flash, DeepSeek R1, Llama 3.3 70B, Mistral Large 2, Perplexity. "
+            "CRITICAL — use ONLY these exact model names, spelled exactly as shown below. "
+            "Do NOT invent names, use subscription tiers (e.g. 'Claude Pro'), or add version numbers "
+            "not on this list. Any model name not on this list is forbidden. "
+            "ALLOWED MODEL NAMES: "
+            "Claude Opus 4.8, Claude Sonnet 4.6, Claude Haiku 4.5, "
+            "GPT-4o, OpenAI o3, OpenAI o4-mini, "
+            "Gemini 2.5 Pro, Gemini 2.5 Flash, "
+            "DeepSeek R1, DeepSeek V3, "
+            "Llama 3.3 70B, Mistral Large 2, Perplexity. "
+            "Base recommendations on objective 2026 benchmark data — "
+            "be unbiased across vendors; different tasks genuinely suit different models. "
             f"{_URL_RULE} "
             "Return a JSON object with two keys: "
             "'summary' (2-3 sentences on how to pick the right model for the job) and "
@@ -560,6 +568,9 @@ RANKED_SECTIONS = {
     "web_scrapers", "workspace", "ai_assistants", "fine_tuning", "ml_platforms", "enterprise_apis",
     "mcp_tools", "emerging_trends",
 }
+
+# Sections where GPT-4o is primary to avoid Claude self-promotion bias
+GPT4O_PRIMARY_SECTIONS = {"model_use_cases"}
 
 # Key of the items array within each section's JSON
 _ITEMS_KEY = {
@@ -725,7 +736,15 @@ def run_generation(sections: list = None, research_data: dict = None):
         context = section_research.get("context", "") if isinstance(section_research, dict) else ""
         sources = section_research.get("sources", []) if isinstance(section_research, dict) else []
 
-        if key in RANKED_SECTIONS:
+        if key in GPT4O_PRIMARY_SECTIONS:
+            # GPT-4o is primary (avoids Claude self-promotion bias for use-case recommendations)
+            if _openai_client:
+                print(f"  [gpt-4o primary] {SECTIONS[key]['title']}")
+                data = generate_section_gpt4o(key, SECTIONS[key], context)
+            else:
+                print(f"  [{key}] No OpenAI key — falling back to Opus for GPT-4o-primary section")
+                data = generate_section(key, SECTIONS[key], context, "claude-opus-4-8")
+        elif key in RANKED_SECTIONS:
             # Opus is primary; GPT-4o cross-checks (falls back to Sonnet if no OpenAI key)
             with ThreadPoolExecutor(max_workers=2) as ex:
                 f_opus = ex.submit(generate_section, key, SECTIONS[key], context, "claude-opus-4-8")
