@@ -8524,6 +8524,510 @@
   <p class="mt-1 text-gray-300">Refreshes every 24h · Rankings reflect public adoption data, developer surveys, and aggregator reach</p>
 </footer>
 
+<!-- ── Floating Search Button ─────────────────────────────────────────── -->
+<button id="search-fab" onclick="openSearch()"
+  style="position:fixed;bottom:28px;right:28px;z-index:50;width:52px;height:52px;border-radius:9999px;background:#4f46e5;color:white;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(79,70,229,0.5);font-size:1.3rem;display:flex;align-items:center;justify-content:center;transition:transform 0.15s,box-shadow 0.15s;"
+  onmouseover="this.style.transform='scale(1.1)';this.style.boxShadow='0 6px 20px rgba(79,70,229,0.6)'"
+  onmouseout="this.style.transform='scale(1)';this.style.boxShadow='0 4px 16px rgba(79,70,229,0.5)'"
+  title="Search tools and models">🔍</button>
+
+<!-- ── Search Overlay ─────────────────────────────────────────────────── -->
+<div id="search-overlay" onclick="if(event.target===this)closeSearch()"
+  style="display:none;position:fixed;inset:0;z-index:100;background:rgba(15,23,42,0.6);backdrop-filter:blur(4px);align-items:flex-start;justify-content:center;padding-top:80px;">
+  <div style="background:white;border-radius:16px;width:min(680px,95vw);max-height:75vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,0.3);overflow:hidden;">
+    <!-- Search input -->
+    <div style="padding:20px 20px 12px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:12px;">
+      <span style="font-size:1.2rem;color:#94a3b8;">🔍</span>
+      <input id="search-input" type="text" placeholder="Search tools, models, categories…"
+        oninput="runSearch(this.value)"
+        style="flex:1;border:none;outline:none;font-size:1rem;color:#1e293b;background:transparent;"
+        autocomplete="off" />
+      <button onclick="closeSearch()" style="color:#94a3b8;background:none;border:none;font-size:1.1rem;cursor:pointer;padding:4px;">✕</button>
+    </div>
+    <!-- Results -->
+    <div id="search-results" style="overflow-y:auto;padding:12px 8px;flex:1;"></div>
+  </div>
+</div>
+
+<!-- ── Search Index (built at render time) ───────────────────────────── -->
+<script>
+const SEARCH_INDEX = [
+  
+  {name:"GitHub Copilot",tab:"code-tools",section:"Code Tools",rank:1,text:"Teams wanting solid AI assistance without changing their editor setup Largest user base (20M+ users) Enterprise default with SOC 2 compliance Fits inside existing Microsoft agreements Multi-model selector with widest provider range Agent Mode and Copilot CLI for autonomous workflows"},
+  
+  {name:"Cursor",tab:"code-tools",section:"Code Tools",rank:2,text:"Full-stack developers working on medium-sized codebases who want the deepest AI integration Deepest AI integration in an IDE Leads on multi-file intelligence Access to frontier models plus Grok and Composer Cloud agents and Cursor CLI The default AI IDE for everyday shipping"},
+  
+  {name:"Claude Code",tab:"code-tools",section:"Code Tools",rank:3,text:"Complex, autonomous coding tasks that require deep reasoning Strongest \u0027coding brain\u0027 for genuinely hard problems Terminal-native autonomous coding agent Largest context window Highest SWE-bench scores Plans, edits files, and runs shell commands autonomously"},
+  
+  {name:"OpenAI Codex",tab:"code-tools",section:"Code Tools",rank:4,text:"Developers in the OpenAI ecosystem wanting cloud-based autonomous agents Cloud-based agentic coding agent Strong autonomous task completion Deep integration with ChatGPT ecosystem Parallel task execution across cloud environments CLI and IDE extension support"},
+  
+  {name:"Windsurf",tab:"code-tools",section:"Code Tools",rank:5,text:"Developers wanting a proactive, affordable AI-native IDE Proactive AI companion at a lower price Agentic \u0027Cascade\u0027 flow for multi-step edits Clean AI-native IDE experience Strong context awareness Competitive pricing"},
+  
+  {name:"Amazon Q Developer",tab:"code-tools",section:"Code Tools",rank:6,text:"Teams building on AWS needing cloud-aware assistance and code modernization Deep AWS ecosystem integration Strong for cloud infrastructure and code transformation Enterprise security and compliance Agentic code migration and modernization Free tier with generous limits"},
+  
+  {name:"Devin",tab:"code-tools",section:"Code Tools",rank:7,text:"Delegating complete, well-scoped engineering tasks to an autonomous agent Fully autonomous AI software engineer Handles end-to-end tasks in cloud environments Parallel agent execution Integrates with Slack, GitHub, and Jira Devin Desktop local client"},
+  
+  {name:"Tabnine",tab:"code-tools",section:"Code Tools",rank:8,text:"Security-conscious enterprises needing private, self-hosted AI coding Privacy-first with self-hosted and air-gapped options Model-agnostic with on-premise deployment Strong code completion with context awareness Enterprise-grade security and IP protection No code retention"},
+  
+  {name:"RooCode",tab:"code-tools",section:"Code Tools",rank:9,text:"Developers wanting a reliable, open-source agent for large codebase changes Reliability-first agent for big changes Open source and highly customizable Bring-your-own-model flexibility Strong for large multi-file refactors Transparent, auditable agent behavior"},
+  
+  {name:"Google Gemini Code Assist",tab:"code-tools",section:"Code Tools",rank:10,text:"Developers in the Google Cloud ecosystem wanting a strong free tier Generous free tier with large completion limits Powered by Gemini models with large context Deep Google Cloud integration Agentic workflows and codebase awareness Enterprise security and compliance"},
+  
+  {name:"Cline",tab:"code-tools",section:"Code Tools",rank:11,text:"Developers wanting a transparent, open-source agent with model flexibility Popular open-source autonomous coding agent Bring-your-own-model with broad provider support Plan and act modes for controlled autonomy Rapidly growing VS Code extension adoption Transparent file and terminal operations"},
+  
+  
+  {name:"GPT-4o",tab:"models",section:"Models",rank:1,text:"General-purpose assistants and multimodal applications Remains the most widely integrated general-purpose model across developer apps and is available through Azure OpenAI and multiple aggregators, giving it massive enterprise reach. OpenAI Multimodal (text, image, audio) Broad ecosystem and tooling Low latency Strong general reasoning"},
+  
+  {name:"Claude Sonnet 4.6",tab:"models",section:"Models",rank:2,text:"Software development and agentic coding tasks The default workhorse for coding and agentic workloads among developers, available via Anthropic API, AWS Bedrock, Google Vertex AI, and Snowflake Cortex. Anthropic Top-tier coding Strong agentic workflows Large context Reliable instruction following"},
+  
+  {name:"Gemini 2.5 Flash",tab:"models",section:"Models",rank:3,text:"High-throughput, cost-sensitive production workloads High-volume, cost-efficient model consumed heavily through Google Vertex AI and the Gemini API, with strong enterprise adoption via Google Cloud. Google Very large context Low cost Fast inference Multimodal"},
+  
+  {name:"Gemini 2.5 Pro",tab:"models",section:"Models",rank:4,text:"Complex reasoning and long-document analysis Google\u0027s flagship reasoning model with wide distribution through Vertex AI, popular for complex reasoning and long-context enterprise tasks. Google Strong reasoning Massive context window Multimodal Enterprise integration"},
+  
+  {name:"DeepSeek V3",tab:"models",section:"Models",rank:5,text:"Cost-efficient self-hosted and open-weight deployments The most downloaded open-weight flagship on HuggingFace, widely self-hosted and served by many aggregators at low cost. DeepSeek Open weights Strong coding and reasoning Very low cost Large MoE architecture"},
+  
+  {name:"DeepSeek R1",tab:"models",section:"Models",rank:6,text:"Reasoning-heavy tasks on open infrastructure Leading open-weight reasoning model with enormous HuggingFace download volume and availability through multiple inference providers and aggregators. DeepSeek Open-weight reasoning Competitive with proprietary reasoners Low cost Transparent chain-of-thought"},
+  
+  {name:"Llama 3.3 70B",tab:"models",section:"Models",rank:7,text:"Customizable open-source enterprise deployments One of the most downloaded open models on HuggingFace and broadly available through AWS Bedrock, Azure, Google Vertex AI, and IBM watsonx. Meta Open weights Broad aggregator availability Strong fine-tuning ecosystem Efficient for its size"},
+  
+  {name:"o3",tab:"models",section:"Models",rank:8,text:"Advanced reasoning and complex problem solving OpenAI\u0027s premier reasoning model widely used for complex agentic and analytical tasks, available via OpenAI API and Azure OpenAI. OpenAI State-of-the-art reasoning Strong math and coding Tool use Agentic planning"},
+  
+  {name:"Mistral Large 2",tab:"models",section:"Models",rank:9,text:"Multilingual and EU-based enterprise deployments Popular European flagship available through Azure, AWS Bedrock, Google Vertex AI, and IBM watsonx, favored for data-sovereignty-conscious enterprises. Mistral AI Strong multilingual support Open weights Broad aggregator availability Good coding performance"},
+  
+  {name:"Qwen3-235B-A22B",tab:"models",section:"Models",rank:10,text:"Open-weight multilingual and coding applications Alibaba\u0027s flagship open-weight MoE model with very high HuggingFace downloads and growing adoption across inference aggregators. Alibaba Open weights Strong multilingual and coding Efficient MoE design Large community adoption"},
+  
+  {name:"Claude Haiku 4.5",tab:"models",section:"Models",rank:11,text:"High-volume, latency-sensitive production tasks Fast, low-cost Claude variant with strong adoption for high-volume tasks, available via Anthropic API, AWS Bedrock, and Google Vertex AI. Anthropic Low latency Cost-efficient Strong instruction following Good coding for its tier"},
+  
+  
+  {name:"ChatGPT",tab:"ai-assistants",section:"AI Assistants",rank:1,text:"General-purpose everyday AI assistance for the widest range of tasks OpenAI General-purpose reasoning and writing Largest ecosystem and model lineup (GPT-6 family) Voice, image, and agentic capabilities Broad third-party integrations"},
+  
+  {name:"Google Gemini",tab:"ai-assistants",section:"AI Assistants",rank:2,text:"Users embedded in the Google ecosystem who want AI across search, email, and docs Google Deep integration with Google Search, Workspace, and Android Multimodal and live voice capabilities Deep Think reasoning mode Large context windows"},
+  
+  {name:"Perplexity AI",tab:"ai-assistants",section:"AI Assistants",rank:3,text:"AI-powered search and research with verifiable citations Perplexity Answer engine with real-time cited sources Strong search-replacement experience Multiple model choices Focused research workflows"},
+  
+  {name:"Claude.ai",tab:"ai-assistants",section:"AI Assistants",rank:4,text:"Professional writing, coding, and business knowledge work Anthropic Strong coding and long-form writing Business-focused assistant Large context windows and artifacts Claude Opus/Sonnet/Haiku model family"},
+  
+  {name:"Microsoft Copilot",tab:"ai-assistants",section:"AI Assistants",rank:5,text:"Productivity within Windows and Microsoft 365 environments Microsoft Deep Windows and Microsoft 365 integration Enterprise productivity focus Built into Office apps and Edge Enterprise data governance"},
+  
+  {name:"Grok",tab:"ai-assistants",section:"AI Assistants",rank:6,text:"Real-time social media context and unfiltered conversational AI xAI Real-time access to X/Twitter data Less filtered conversational style Image generation Integrated into X platform"},
+  
+  {name:"Meta AI",tab:"ai-assistants",section:"AI Assistants",rank:7,text:"Casual in-app AI assistance within Meta\u0027s social apps Meta Embedded across WhatsApp, Instagram, Messenger, Facebook Massive built-in distribution Image generation Multimodal capabilities"},
+  
+  {name:"Character.AI",tab:"ai-assistants",section:"AI Assistants",rank:8,text:"Entertainment, roleplay, and conversational companionship Character.AI Customizable AI characters and personas Highly engaged entertainment user base Roleplay and companionship Long session times"},
+  
+  {name:"DeepSeek",tab:"ai-assistants",section:"AI Assistants",rank:9,text:"Cost-free reasoning and coding assistance, especially in Asian markets DeepSeek Strong reasoning at low cost Open-weight models Popular in Asian markets Free consumer access"},
+  
+  {name:"Poe",tab:"ai-assistants",section:"AI Assistants",rank:10,text:"Accessing and comparing multiple AI models in a single subscription Quora Access to many models in one app Custom bots and prompt sharing Model comparison Flexible subscription for multiple AIs"},
+  
+  
+  {name:"DALL-E 3 (ChatGPT Image)",tab:"image-gen",section:"Image Gen",rank:1,text:"Conversational image creation and editing for general users Top-ranked in blind human preference tests Conversational editing inside ChatGPT Strong prompt adherence Massive built-in user base"},
+  
+  {name:"Google Gemini (Imagen)",tab:"image-gen",section:"Image Gen",rank:2,text:"Free everyday generation and enterprise integration Free everyday generation at huge scale Strong realism and speed Integrated across Google products Vertex AI enterprise access"},
+  
+  {name:"Midjourney",tab:"image-gen",section:"Image Gen",rank:3,text:"Artistic, cinematic, and photorealistic creative work Best-in-class aesthetics and composition Cinematic and artistic style Large creative community Consistent high visual fidelity"},
+  
+  {name:"Canva AI (Magic Media)",tab:"image-gen",section:"Image Gen",rank:4,text:"Non-designers creating images within design projects Enormous existing design user base Seamless design-workflow integration Easy for non-technical users Built-in templates"},
+  
+  {name:"Adobe Firefly",tab:"image-gen",section:"Image Gen",rank:5,text:"Commercial and enterprise creative production Commercially safe, licensed training data Deep Photoshop/Creative Cloud integration Generative fill and editing Enterprise trust"},
+  
+  {name:"Stable Diffusion",tab:"image-gen",section:"Image Gen",rank:6,text:"Developers and power users needing customization and self-hosting Open weights and self-hostable Massive customization with ControlNet/LoRA Large developer ecosystem Free local generation"},
+  
+  {name:"Flux",tab:"image-gen",section:"Image Gen",rank:7,text:"Photorealistic and on-demand application generation Leading photorealism Open-weight Schnell variant Fast generation Strong API adoption"},
+  
+  {name:"Ideogram",tab:"image-gen",section:"Image Gen",rank:8,text:"Images requiring readable text and typography Best-in-class legible text in images Strong typography handling Good prompt adherence Easy web interface"},
+  
+  {name:"Leonardo AI",tab:"image-gen",section:"Image Gen",rank:9,text:"Game art, assets, and controlled creative generation Game and asset-focused generation Fine-tuned custom models Strong control features Active creator community"},
+  
+  {name:"Grok Imagine (Aurora)",tab:"image-gen",section:"Image Gen",rank:10,text:"Social media image generation within X Integrated into X platform at scale Fast generation Strong blind-test arena ranking Permissive generation"},
+  
+  {name:"Runway",tab:"image-gen",section:"Image Gen",rank:11,text:"Creative professionals combining image and video generation Image and video generation suite Creative pro tooling Strong editing features Film and media adoption"},
+  
+  
+  {name:"Veo (Veo 3.1)",tab:"video-gen",section:"Video Gen",rank:1,text:"High-quality cinematic video with synchronized native audio Native audio generation Dominant market share (~96% of measured generations) Cinematic realism 9:16 vertical and 60-second clips Integrated into Google Flow filmmaking tool"},
+  
+  {name:"Kling AI (Kling 3.0)",tab:"video-gen",section:"Video Gen",rank:2,text:"Realistic motion and affordable high-quality video generation High-quality visual fidelity Realistic motion Native dialogue Best free tier with no watermark on standard outputs Strong price-to-quality ratio"},
+  
+  {name:"Runway (Gen-4.5)",tab:"video-gen",section:"Video Gen",rank:3,text:"Filmmakers and motion designers needing deep editing and creative control Director-style camera controls Full timeline editor Green-screen replacement, motion brushes, frame interpolation, lip-sync End-to-end AI video production suite Mature platform"},
+  
+  {name:"Synthesia",tab:"video-gen",section:"Video Gen",rank:4,text:"Corporate training, L\u0026D, and enterprise marketing avatar videos Lifelike AI avatars Multi-language support (140+ languages) Enterprise-grade training and marketing video Text-to-video with avatar narration"},
+  
+  {name:"HeyGen",tab:"video-gen",section:"Video Gen",rank:5,text:"AI avatars for marketing, sales, and localized video content Realistic AI avatars Video translation and lip-sync Custom avatar creation Fast marketing video production"},
+  
+  {name:"Luma Dream Machine (Ray 3)",tab:"video-gen",section:"Video Gen",rank:6,text:"Image-to-video and cinematic storytelling with consistent visuals Best-in-class image-to-video Natural motion Long cinematic sequences Visual consistency for storytelling"},
+  
+  {name:"Pika",tab:"video-gen",section:"Video Gen",rank:7,text:"Fast, trendy short-form social video effects Speed and quick iteration Ease of use Trendy short-form effects (Pikaffects) Beginner-friendly interface"},
+  
+  {name:"Opus Clip",tab:"video-gen",section:"Video Gen",rank:8,text:"Repurposing long recordings into viral short-form clips Turns long videos into short captioned clips AI-driven highlight detection Auto-captioning and reframing Social-ready vertical output"},
+  
+  {name:"Descript",tab:"video-gen",section:"Video Gen",rank:9,text:"Editing and clipping recordings via a text-based workflow Text-based video editing AI transcription and overdub Screen recording and clip creation Podcast and recording workflows"},
+  
+  {name:"Captions",tab:"video-gen",section:"Video Gen",rank:10,text:"Creating captioned talking-head and social short-form video AI-powered captioning Talking-head and avatar video Automatic editing for social clips Mobile-first creation"},
+  
+  {name:"ElevenLabs",tab:"video-gen",section:"Video Gen",rank:11,text:"Combining best-in-class AI voice with video generation in one interface Market-leading voice/audio integration Access to leading video models through one interface Aggressive expansion into video Simple unified workflow"},
+  
+  
+  {name:"ElevenLabs",tab:"voice-gen",section:"Voice / TTS",rank:1,text:"High-quality voiceovers, audiobooks, and conversational AI agents Most expressive and natural voices Industry-leading instant and professional voice cloning Low-latency streaming for conversational AI Large voice library and marketplace"},
+  
+  {name:"OpenAI TTS (tts-1 / tts-1-hd)",tab:"voice-gen",section:"Voice / TTS",rank:2,text:"Developers adding speech output to apps and assistants Simple API integration Natural prebuilt voices Tight integration with OpenAI ecosystem Low cost per character"},
+  
+  {name:"Microsoft Azure TTS (Neural TTS)",tab:"voice-gen",section:"Voice / TTS",rank:3,text:"Enterprise applications needing broad language support Huge language and locale coverage Custom Neural Voice branding Enterprise compliance and SLAs SSML control"},
+  
+  {name:"Google Cloud TTS / WaveNet",tab:"voice-gen",section:"Voice / TTS",rank:4,text:"Scalable cloud-based voice generation for products WaveNet and Neural2 high-fidelity voices Strong multilingual support Scalable Google Cloud infrastructure Custom Voice option"},
+  
+  {name:"Amazon Polly",tab:"voice-gen",section:"Voice / TTS",rank:5,text:"AWS-based applications and IVR/telephony systems Reliable AWS integration Neural and generative voices Pay-as-you-go pricing Brand Voice customization"},
+  
+  {name:"Murf AI",tab:"voice-gen",section:"Voice / TTS",rank:6,text:"Marketers and creators producing polished voiceovers Studio-style editing interface Good for narration and presentations Voice changer and sync with media No-code workflow"},
+  
+  {name:"PlayHT",tab:"voice-gen",section:"Voice / TTS",rank:7,text:"Real-time voice agents and conversational applications Ultra-low-latency conversational voices Instant voice cloning Developer-friendly API Real-time agent support"},
+  
+  {name:"Cartesia",tab:"voice-gen",section:"Voice / TTS",rank:8,text:"Latency-sensitive real-time voice AI applications Sonic model with very low latency Optimized for real-time voice agents Strong developer API State-space model efficiency"},
+  
+  {name:"Resemble AI",tab:"voice-gen",section:"Voice / TTS",rank:9,text:"Custom branded voices and voice cloning at scale High-quality rapid voice cloning Real-time speech-to-speech Deepfake detection tools Localization and dubbing"},
+  
+  {name:"Lovo AI (Genny)",tab:"voice-gen",section:"Voice / TTS",rank:10,text:"Content creators producing videos and e-learning audio Large voice library Integrated video and subtitle editor Emotion and style controls Creator-focused workflow"},
+  
+  
+  {name:"OpenAI Whisper",tab:"voice-gen",section:"Voice / STT",rank:1,text:"Developers needing flexible, high-accuracy batch transcription Open-source and self-hostable Robust across accents and noise Trained on 680,000 hours of audio Strong multilingual and translation support"},
+  
+  {name:"Deepgram",tab:"voice-gen",section:"Voice / STT",rank:2,text:"Real-time, high-volume transcription pipelines Fast real-time streaming High-volume low-cost pricing Custom model training Developer-first API"},
+  
+  {name:"AssemblyAI",tab:"voice-gen",section:"Voice / STT",rank:3,text:"Developers building apps with speech understanding features High accuracy Universal model Rich audio intelligence (summarization, sentiment, topics) Easy API Speaker diarization"},
+  
+  {name:"Google Cloud Speech-to-Text",tab:"voice-gen",section:"Voice / STT",rank:4,text:"Enterprise multilingual transcription at scale Broad language coverage Chirp foundation model Scalable cloud infrastructure Domain-specific models"},
+  
+  {name:"Microsoft Azure Speech-to-Text",tab:"voice-gen",section:"Voice / STT",rank:5,text:"Enterprise and regulated-industry transcription Enterprise compliance and SLAs Custom Speech models Strong Microsoft ecosystem integration Real-time and batch modes"},
+  
+  {name:"AWS Transcribe",tab:"voice-gen",section:"Voice / STT",rank:6,text:"AWS-based workloads and call center analytics Native AWS integration Custom vocabulary and medical/call analytics Speaker diarization Scalable batch and streaming"},
+  
+  {name:"Speechmatics",tab:"voice-gen",section:"Voice / STT",rank:7,text:"Global media and inclusive transcription across accents Excellent accent and dialect handling Real-time and batch Strong accuracy across languages On-prem deployment options"},
+  
+  {name:"Rev.ai",tab:"voice-gen",section:"Voice / STT",rank:8,text:"Media captioning and subtitle generation Human-backed accuracy heritage Reliable API Captioning and subtitle workflows Good English accuracy"},
+  
+  {name:"Gladia",tab:"voice-gen",section:"Voice / STT",rank:9,text:"Developers wanting an optimized Whisper-powered API Whisper-based optimized API Real-time and async Fast multilingual transcription Developer-friendly pricing"},
+  
+  {name:"Otter.ai",tab:"voice-gen",section:"Voice / STT",rank:10,text:"Meeting notes and live collaboration transcription Live meeting transcription AI meeting summaries and notes Speaker identification Collaboration features"},
+  
+  {name:"Descript",tab:"voice-gen",section:"Voice / STT",rank:11,text:"Podcasters and video editors editing via transcripts Text-based audio/video editing Overdub voice cloning Transcription tied to editing workflow Filler word removal"},
+  
+  
+  {name:"Playwright",tab:"web-scrapers",section:"Web Scrapers",rank:1,text:"Building your own deterministic agent where code handles steady parts and AI handles fuzzy parts Strongest deterministic automation engine Multi-language support: Python, JavaScript, Java, .NET Massive community and documentation"},
+  
+  {name:"Firecrawl",tab:"web-scrapers",section:"Web Scrapers",rank:2,text:"Quickly retrieving clean web data for AI agents, applications, and RAG pipelines Simplest REST API in its class Excellent documentation, webhooks, and Python/Node SDKs Output directly usable in AI/RAG pipelines"},
+  
+  {name:"Browser Use",tab:"web-scrapers",section:"Web Scrapers",rank:3,text:"Developers building browser agents that need to click, scroll, and reason autonomously Best open-source framework for browser agents Rapidly growing GitHub community Flexible self-host or managed cloud options"},
+  
+  {name:"Apify",tab:"web-scrapers",section:"Web Scrapers",rank:4,text:"Maximum scraping flexibility and complex, customizable scraping scenarios Marketplace of pre-built scrapers (Actors) Supports custom JavaScript actors and complex scenarios Extensive configuration and scalability"},
+  
+  {name:"Browserbase",tab:"web-scrapers",section:"Web Scrapers",rank:5,text:"Teams wanting managed cloud browser infrastructure while keeping control of automation logic Managed browser provisioning and scaling Supports Playwright and Puppeteer control frameworks Persists cookies and local storage across sessions"},
+  
+  {name:"ScrapeGraphAI",tab:"web-scrapers",section:"Web Scrapers",rank:6,text:"Developers wanting open-source, self-hosted LLM scraping with their own model Full open-source control and self-hostable Model-agnostic, cost scales with LLM usage Active Python community"},
+  
+  {name:"Diffbot",tab:"web-scrapers",section:"Web Scrapers",rank:7,text:"Zero-configuration structured data extraction at enterprise scale Enterprise-scale structured extraction No per-site configuration required Robust Knowledge Graph API"},
+  
+  {name:"Browse.ai",tab:"web-scrapers",section:"Web Scrapers",rank:8,text:"Reliable, scheduled structured web data without writing code Reliable structured web data at scale Scheduling and change-monitoring built in Accessible no-code interface"},
+  
+  {name:"Skyvern",tab:"web-scrapers",section:"Web Scrapers",rank:9,text:"Automating form-filling and workflows across many similar sites Best for no-code form automation Resilient to website changes via vision models Open-source with active community"},
+  
+  {name:"AgentQL",tab:"web-scrapers",section:"Web Scrapers",rank:10,text:"Building resilient scrapers and agents using semantic natural-language element queries Query elements by intent rather than brittle CSS/XPath Integrates with Playwright and Python/JS SDKs Reduces scraper maintenance overhead"},
+  
+  {name:"Scrapfly",tab:"web-scrapers",section:"Web Scrapers",rank:11,text:"Managed AI browser agents running on unblocked browsers for hard-to-scrape sites Managed agent, runtime, and extraction API in one Strong anti-blocking and proxy infrastructure SDKs for Python, JavaScript, Go, Rust"},
+  
+  
+  {name:"GitHub MCP Server",tab:"mcp-tools",section:"MCP Tools",rank:1,text:"Automating code, repository, and pull-request workflows from AI agents Vendor-maintained and least-privilege by default Deep coverage of repos, issues, PRs, and Actions OAuth sign-in instead of tokens in config files"},
+  
+  {name:"Playwright MCP",tab:"mcp-tools",section:"MCP Tools",rank:2,text:"Browser automation and end-to-end testing on your own machine One-command install via npx @playwright/mcp@latest Works across a huge range of MCP clients Reliable local-only browser control"},
+  
+  {name:"Context7 MCP",tab:"mcp-tools",section:"MCP Tools",rank:3,text:"Giving coding assistants accurate, version-correct documentation context Keeps agents current with real documentation Reduces hallucinated APIs in generated code Widely cited as a daily developer favorite"},
+  
+  {name:"Composio",tab:"mcp-tools",section:"MCP Tools",rank:4,text:"Teams wanting one managed layer for many authenticated integrations Managed OAuth removes per-server token handling Large catalog of pre-built integrations Lowers maintenance burden with a managed gateway"},
+  
+  {name:"Smithery",tab:"mcp-tools",section:"MCP Tools",rank:5,text:"Discovering and quickly running MCP servers without manual setup Largest curated, verified registry Fast local or remote server deployment Built-in OAuth handling for authenticated servers"},
+  
+  {name:"Figma MCP",tab:"mcp-tools",section:"MCP Tools",rank:6,text:"Translating Figma designs into code with AI assistance Brings live design context into coding agents Vendor-backed and actively used by developers Streamlines design-to-code workflows"},
+  
+  {name:"Supabase MCP",tab:"mcp-tools",section:"MCP Tools",rank:7,text:"Giving agents managed access to a Postgres-based app backend Vendor-maintained database backend access Covers DB, auth, and storage in one server Popular developer favorite for app backends"},
+  
+  {name:"Cloudflare MCP",tab:"mcp-tools",section:"MCP Tools",rank:8,text:"Deploying and governing remote MCP servers at the edge First-class remote MCP hosting on the edge Built-in OAuth and access controls Scales server deployment without managing infrastructure"},
+  
+  {name:"Stripe MCP",tab:"mcp-tools",section:"MCP Tools",rank:9,text:"Automating payments and billing tasks from AI agents Vendor-maintained with least-privilege design Enables payment and billing automation Trusted by developers for financial workflows"},
+  
+  {name:"n8n MCP",tab:"mcp-tools",section:"MCP Tools",rank:10,text:"Exposing automation workflows and app integrations to AI agents Bridges agents to a huge workflow automation catalog Self-hostable and highly extensible Turns complex multi-step automations into callable tools"},
+  
+  {name:"Linear MCP",tab:"mcp-tools",section:"MCP Tools",rank:11,text:"Managing issues and project planning from AI agents Vendor-hosted with sign-in auth Brings project/ticket context into agents Frequently cited as a daily developer favorite"},
+  
+  {name:"Sentry MCP",tab:"mcp-tools",section:"MCP Tools",rank:12,text:"Giving agents real error and performance context for debugging Vendor-maintained observability access Surfaces live error and performance data to agents Part of the durable production-grade set"},
+  
+  
+  {name:"ChatGPT",tab:"workspace",section:"Workspace",rank:1,text:"General-purpose knowledge work, writing, and research assistance"},
+  
+  {name:"Microsoft Copilot for Microsoft 365",tab:"workspace",section:"Workspace",rank:2,text:"Enterprises embedded in the Microsoft 365 ecosystem"},
+  
+  {name:"Google Gemini (Workspace AI)",tab:"workspace",section:"Workspace",rank:3,text:"Teams and businesses working within Google Workspace"},
+  
+  {name:"Gemini (Chatbot / Assistant)",tab:"workspace",section:"Workspace",rank:4,text:"General AI assistance with deep Google ecosystem integration"},
+  
+  {name:"Claude",tab:"workspace",section:"Workspace",rank:5,text:"Long-form writing, analysis, and nuanced knowledge work"},
+  
+  {name:"Perplexity AI",tab:"workspace",section:"Workspace",rank:6,text:"Fast, cited research and real-time information retrieval"},
+  
+  {name:"Grammarly AI",tab:"workspace",section:"Workspace",rank:7,text:"Improving and generating polished written communication everywhere"},
+  
+  {name:"Notion AI",tab:"workspace",section:"Workspace",rank:8,text:"All-in-one knowledge management and collaborative documentation"},
+  
+  {name:"Google NotebookLM",tab:"workspace",section:"Workspace",rank:9,text:"Researching and synthesizing your own documents and sources"},
+  
+  {name:"Otter.ai",tab:"workspace",section:"Workspace",rank:10,text:"Automated meeting transcription and note-taking"},
+  
+  {name:"Fireflies.ai",tab:"workspace",section:"Workspace",rank:11,text:"Teams needing transcription with conversation analytics and CRM sync"},
+  
+  {name:"Fathom",tab:"workspace",section:"Workspace",rank:12,text:"Fast, free-friendly meeting notes for sales and client calls"},
+  
+  {name:"Glean",tab:"workspace",section:"Workspace",rank:13,text:"Enterprise-wide AI search and assistant across all company apps"},
+  
+  
+  {name:"OpenAI Fine-Tuning API",tab:"fine-tuning",section:"Fine-Tuning",rank:1,text:"Instruction tuning and structured output consistency on top of frontier closed models without managing infrastructure"},
+  
+  {name:"Hugging Face AutoTrain",tab:"fine-tuning",section:"Fine-Tuning",rank:2,text:"Teams wanting flexible, no-code fine-tuning across a wide range of open models"},
+  
+  {name:"Unsloth",tab:"fine-tuning",section:"Fine-Tuning",rank:3,text:"Fast, low-memory single-GPU fine-tuning for individuals and small teams"},
+  
+  {name:"Together AI",tab:"fine-tuning",section:"Fine-Tuning",rank:4,text:"Production fine-tuning plus optimized low-latency serving of open models"},
+  
+  {name:"Amazon Bedrock Fine-Tuning",tab:"fine-tuning",section:"Fine-Tuning",rank:5,text:"Enterprises on AWS needing compliant, fully managed fine-tuning and deployment"},
+  
+  {name:"Vertex AI",tab:"fine-tuning",section:"Fine-Tuning",rank:6,text:"Enterprises on Google Cloud fine-tuning Gemini and open models with full MLOps"},
+  
+  {name:"Axolotl",tab:"fine-tuning",section:"Fine-Tuning",rank:7,text:"Researchers and engineers wanting reproducible, configurable fine-tuning pipelines"},
+  
+  {name:"LLaMA-Factory",tab:"fine-tuning",section:"Fine-Tuning",rank:8,text:"Flexible open-source fine-tuning with a wide model catalog and RLHF support"},
+  
+  {name:"Modal",tab:"fine-tuning",section:"Fine-Tuning",rank:9,text:"Running custom fine-tuning scripts on scalable serverless GPUs without managing servers"},
+  
+  {name:"Replicate",tab:"fine-tuning",section:"Fine-Tuning",rank:10,text:"Quick API-driven fine-tuning and deployment of open models without infrastructure setup"},
+  
+  {name:"Weights \u0026 Biases",tab:"fine-tuning",section:"Fine-Tuning",rank:11,text:"Tracking, comparing, and managing fine-tuning experiments across any framework"},
+  
+  
+  {name:"AWS Bedrock",tab:"enterprise-apis",section:"Enterprise APIs",rank:1,text:"Enterprises wanting the widest model choice and multi-provider access within AWS-native workloads VPC/PrivateLink isolation CloudTrail audit logs Fine-tuning \u0026 custom model import Guardrails for content/PII filtering Knowledge Bases (RAG) Agents \u0026 multi-agent orchestration KMS encryption"},
+  
+  {name:"Azure AI Foundry (Azure OpenAI Service)",tab:"enterprise-apis",section:"Enterprise APIs",rank:2,text:"Enterprises deep in the Microsoft ecosystem needing premier OpenAI models and M365/copilot integration Private VNet \u0026 Private Link Azure Monitor audit logs Fine-tuning (GPT \u0026 open models) Content safety filters M365 Copilot integration Entra ID (RBAC) Customer-managed keys"},
+  
+  {name:"Google Vertex AI Model Garden",tab:"enterprise-apis",section:"Enterprise APIs",rank:3,text:"Data-centric and multimodal AI workloads with strong ML pipeline/MLOps needs on GCP VPC Service Controls Cloud Audit Logs Fine-tuning \u0026 distillation Grounding with Google Search \u0026 enterprise data MLOps pipelines \u0026 model registry CMEK encryption Multimodal (text/image/video/audio)"},
+  
+  {name:"Snowflake Cortex AI",tab:"enterprise-apis",section:"Enterprise APIs",rank:4,text:"Organizations running governed, production AI directly on their Snowflake data warehouse Models run directly on governed data in Snowflake No data movement/egress RBAC \u0026 data governance inheritance Cortex Analyst \u0026 Search (RAG) Access history / audit Serverless fine-tuning"},
+  
+  {name:"Databricks Mosaic AI",tab:"enterprise-apis",section:"Enterprise APIs",rank:5,text:"Data engineering and ML teams building custom, governed GenAI on the lakehouse Unity Catalog governance \u0026 lineage VPC/private networking Full fine-tuning \u0026 RAG AI Gateway for rate limits/logging Model serving \u0026 monitoring Vector search"},
+  
+  {name:"IBM watsonx.ai",tab:"enterprise-apis",section:"Enterprise APIs",rank:6,text:"Regulated industries needing hybrid/on-prem deployment with strong AI governance and IP indemnification Hybrid/on-prem deployment watsonx.governance (bias, drift, audit) Prompt Lab \u0026 Tuning Studio Data isolation InstructLab fine-tuning Indemnified IBM models"},
+  
+  {name:"Oracle Cloud Infrastructure (OCI) Generative AI",tab:"enterprise-apis",section:"Enterprise APIs",rank:7,text:"Oracle-centric enterprises and sovereign-cloud deployments integrating GenAI with Oracle apps/databases Dedicated AI clusters (isolated GPU) OCI IAM \u0026 audit Fine-tuning (T-Few/LoRA) VCN private networking Integration with Oracle Fusion/Database Sovereign cloud regions"},
+  
+  {name:"Cloudflare Workers AI",tab:"enterprise-apis",section:"Enterprise APIs",rank:8,text:"Low-latency, globally distributed edge AI and cost-sensitive serverless inference on open models Edge/global inference (low latency) AI Gateway (caching, logging, rate limiting) Vectorize vector DB Data localization controls Serverless scaling No GPU management"},
+  
+  
+  {name:"AWS SageMaker",tab:"ml-platforms",section:"ML Platforms",rank:1,text:"Teams with strong ML engineering capacity, complex workflow requirements, and AWS as the strategic cloud needing deep AWS-native infrastructure alignment training fine-tuning experiment tracking feature store model registry pipelines deployment managed endpoints AutoML (Autopilot)"},
+  
+  {name:"Microsoft Azure Machine Learning",tab:"ml-platforms",section:"ML Platforms",rank:2,text:"Enterprises in the Microsoft ecosystem; scored top on GigaOm Enterprise Readiness benchmark for managed endpoints training fine-tuning experiment tracking AutoML designer (low-code) model registry pipelines managed endpoints responsible AI tooling"},
+  
+  {name:"Google Vertex AI",tab:"ml-platforms",section:"ML Platforms",rank:3,text:"Teams with limited ML engineering resources and standard workflows wanting opinionated simplicity and strong GenAI/foundation model integration training fine-tuning experiment tracking AutoML feature store pipelines deployment model garden Gemini/foundation model access"},
+  
+  {name:"Databricks (MLflow + Mosaic AI)",tab:"ml-platforms",section:"ML Platforms",rank:4,text:"Organizations prioritizing a unified data, analytics, ML, and AI governance layer with multi-cloud flexibility to reduce platform fragmentation training fine-tuning experiment tracking (MLflow) feature engineering (Unity Catalog) model registry lakehouse data model serving GenAI/LLM tooling (Mosaic AI) governance"},
+  
+  {name:"Weights \u0026 Biases",tab:"ml-platforms",section:"ML Platforms",rank:5,text:"ML research and engineering teams needing best-in-class experiment tracking and model lineage layered on top of any training stack experiment tracking hyperparameter sweeps model registry artifact versioning collaboration/reports LLM evaluation (Weave) model monitoring"},
+  
+  {name:"DataRobot",tab:"ml-platforms",section:"ML Platforms",rank:6,text:"Enterprises wanting automated model building and governance with minimal data science staffing AutoML training model deployment model monitoring MLOps governance GenAI/predictive apps feature engineering"},
+  
+  {name:"H2O.ai",tab:"ml-platforms",section:"ML Platforms",rank:7,text:"Organizations needing open-source-friendly AutoML with strong explainability and GenAI tooling AutoML (Driverless AI / H2O-3) training model deployment MLOps GenAI (h2oGPT, LLM Studio) explainability"},
+  
+  {name:"Modal",tab:"ml-platforms",section:"ML Platforms",rank:8,text:"Developers and teams wanting fast, serverless GPU compute for training and deploying models without managing infrastructure serverless GPU compute training fine-tuning batch inference model deployment job scheduling autoscaling"},
+  
+  {name:"Amazon Bedrock",tab:"ml-platforms",section:"ML Platforms",rank:9,text:"Enterprises building GenAI applications on managed foundation models within AWS without managing training infrastructure foundation model access fine-tuning RAG (knowledge bases) agents model deployment/serving guardrails"},
+  
+  {name:"Hugging Face",tab:"ml-platforms",section:"ML Platforms",rank:10,text:"Teams building on open-source models who need a hub for models/datasets plus managed training and inference model hub training (AutoTrain) fine-tuning experiment tracking inference endpoints deployment datasets transformers library"},
+  
+  
+  {name:"Hugging Face",tab:"repositories",section:"Repositories",rank:0,text:"Researchers, ML engineers, and developers who need the widest selection of open models/datasets and a collaborative sharing platform The central open hub for hosting, sharing, and discovering AI models, datasets, and demos (Spaces), plus a serverless Inference API and dedicated Inference Endpoints. Massive model and dataset repository with version control (Git-based) Transformers, Datasets, and Diffusers open-source libraries Serverless Inference API and dedicated Inference Endpoints Spaces for hosting interactive ML demos Download and usage statistics (note: stats updates occasionally lag) Strong community, model cards, and leaderboards"},
+  
+  {name:"Ollama",tab:"repositories",section:"Repositories",rank:0,text:"Individual developers and privacy-conscious users wanting to run models locally without cloud costs or data sharing A lightweight tool for running open-weight LLMs locally on personal machines with a simple CLI and local API server. One-command local model download and run Cross-platform (macOS, Linux, Windows) OpenAI-compatible local REST API Quantized models (GGUF) for consumer GPUs/CPUs Model customization via Modelfiles Fully offline and private inference"},
+  
+  {name:"Replicate",tab:"repositories",section:"Repositories",rank:0,text:"Developers and startups wanting to quickly integrate or deploy generative models (especially multimodal) without managing infrastructure A cloud platform for running and deploying open-source models (especially image, video, and audio) via a simple API, with easy custom model packaging. Run models with a single API call Cog framework for packaging and deploying custom models Strong support for image/video/audio generation (e.g., FLUX, Stable Diffusion) Automatic scaling, scale-to-zero Webhooks and streaming outputs Public model gallery"},
+  
+  {name:"Together AI",tab:"repositories",section:"Repositories",rank:0,text:"Developers and teams building production apps on open-weight LLMs who need scalable, cost-efficient token-based inference A developer-facing inference and fine-tuning cloud optimized for fast, low-cost serving of open-weight LLMs and multimodal models. High-throughput, low-latency optimized inference engine OpenAI-compatible API Fine-tuning and custom model hosting Dedicated endpoints and GPU clusters Supports Llama, Qwen, DeepSeek, Mixtral, and other leading open models Serverless and reserved capacity options"},
+  
+  {name:"Fireworks AI",tab:"repositories",section:"Repositories",rank:0,text:"Developers and companies prioritizing inference speed and latency for production LLM applications at scale A high-performance inference platform specializing in extremely fast, production-grade serving of open-weight LLMs and multimodal models. FireAttention-optimized ultra-low-latency inference OpenAI-compatible API Function calling and structured JSON output LoRA fine-tuning and custom model serving Multimodal and vision model support Enterprise-grade reliability and compliance"},
+  
+  {name:"SiliconFlow",tab:"repositories",section:"Repositories",rank:0,text:"Cost-sensitive developers and those wanting affordable access to Chinese and global open-source models like DeepSeek and Qwen A developer inference platform offering a broad catalog of open-source LLMs and image/multimodal models with competitive, cost-focused pricing. OpenAI-compatible API Wide selection including DeepSeek, Qwen, Llama, and image generation models Low-latency optimized serving Text, image, and multimodal endpoints Popular in Asia-Pacific developer markets Free quota for experimentation"},
+  
+  {name:"OpenRouter",tab:"repositories",section:"Repositories",rank:0,text:"Developers who want flexible access to many models through one integration while optimizing for price, uptime, or performance A unified API gateway/aggregator that routes requests across many model providers (open and proprietary) through a single OpenAI-compatible endpoint. Single API for many providers and models Automatic fallback and provider routing Real-time price and latency comparison Access to both open-weight and proprietary models Usage analytics and spend controls"},
+  
+  {name:"Groq",tab:"repositories",section:"Repositories",rank:0,text:"Developers building real-time or latency-critical applications on open-weight models An inference platform built on custom LPU hardware delivering extremely high token-generation speeds for open-weight LLMs. Custom LPU (Language Processing Unit) hardware for industry-leading throughput OpenAI-compatible API Very low latency / high tokens-per-second Supports popular open-weight chat and reasoning models Free developer tier for experimentation"},
+  
+  
+  {name:"Reasoning Models (Inference-Time Compute Scaling)",tab:"emerging-trends",section:"Trends",rank:1,text:"Models that spend more compute at test time to \u0027think\u0027 before answering via chain-of-thought and reinforcement learning, trading latency for substantially higher accuracy on hard tasks. Reinforcement learning is increasingly used to make models reason and use tools strategically. It dramatically improves reliability on complex math, coding, and scientific tasks, making AI usable for high-stakes reasoning work. OpenAI o-series (o3) DeepSeek-R1 Z.ai GLM Google Gemini thinking models"},
+  
+  {name:"Agentic \u0026 Multi-Agent Systems",tab:"emerging-trends",section:"Trends",rank:2,text:"AI architectures where autonomous agents plan, use tools, and coordinate across multiple specialized agents to complete multi-step workflows. These systems now feature memory, self-critique, and dynamic agent assignment within orchestrated workflows. Agents move AI from single-turn chat to executing real business processes end-to-end with minimal human intervention. OpenAI Agents SDK LangGraph Anthropic Claude agents Moonshot Kimi agentic features"},
+  
+  {name:"Persistent / Long-Running Agents",tab:"emerging-trends",section:"Trends",rank:3,text:"Agents that handle longer workflows over extended periods, maintain long-term memory, and increasingly run locally on-device. They leverage context engineering and vector-database memory retrieval to sustain state across sessions. Persistent agents enable AI to own long-horizon projects rather than one-off tasks, unlocking true workflow automation. OpenClaw Claude Code Devin Manus"},
+  
+  {name:"Multimodal Models (Vision-Language-Audio Fusion)",tab:"emerging-trends",section:"Trends",rank:4,text:"Models that integrate text, vision, audio, and video into a joint latent representation, making multimodal understanding standard at the frontier. Seamless fusion of different media is now a defining capability of leading models. Multimodality lets AI perceive and act on the real world across documents, images, screens, and speech in one system. GPT-4o Gemini 2.5 Qwen-VL Z.ai GLM multimodal"},
+  
+  {name:"AI Coding Agents",tab:"emerging-trends",section:"Trends",rank:5,text:"Agentic tools that read, write, test, and refactor code across entire repositories rather than autocompleting single lines. They combine reasoning models with tool use and long context to deliver production software changes. Coding agents are the fastest-monetizing AI application, measurably accelerating software development across the industry. Cursor GitHub Copilot Claude Code Devin"},
+  
+  {name:"Open-Weight Model Parity",tab:"emerging-trends",section:"Trends",rank:6,text:"Open-weight models are rapidly closing the gap with proprietary systems, driven by global model diversification and Chinese multilingual, reasoning-tuned releases. Full weights and training details are increasingly published, strengthening the open ecosystem. Open parity drives down costs, boosts customization, and shifts competitive dynamics across the US and Chinese AI labs. Alibaba Qwen Moonshot Kimi K2.5 Z.ai GLM DeepSeek"},
+  
+  {name:"Inference Cost Collapse",tab:"emerging-trends",section:"Trends",rank:7,text:"The cost of a given capability is falling roughly 10x per year through better hardware, distillation, and architectural efficiency. This makes frontier-level intelligence economically viable at massive scale. Plummeting inference cost turns experimental AI features into always-on, mass-deployed products. DeepSeek efficient inference Groq model distillation pipelines Microsoft AI superfactories"},
+  
+  {name:"Model Context Protocol (MCP) \u0026 Standard Agent Toolkits",tab:"emerging-trends",section:"Trends",rank:8,text:"Standardized protocols and SDKs that let agents connect to tools, data sources, and runtimes through shared interfaces. Interoperability is becoming a competitive axis as frameworks align around common standards. Shared standards make agents composable and portable, accelerating a plug-and-play agent ecosystem. Anthropic MCP OpenAI Agents SDK LangChain Google A2A"},
+  
+  {name:"Computer Use / UI Agents",tab:"emerging-trends",section:"Trends",rank:9,text:"Agents that operate graphical user interfaces by viewing screens and controlling mouse and keyboard to complete tasks in arbitrary software. They combine multimodal perception with agentic planning to automate human-facing applications. UI agents unlock automation of any software without APIs, dramatically widening the scope of what AI can do. Anthropic Computer Use OpenAI Operator Google Project Mariner"},
+  
+  {name:"Physical AI \u0026 Robotics",tab:"emerging-trends",section:"Trends",rank:10,text:"A shift in research priorities toward embodied, \u0027palpable\u0027 AI as robotics and physical AI pick up momentum. Foundation models are increasingly applied to perception, control, and manipulation in the physical world. Physical AI extends LLM-driven intelligence from screens into factories, warehouses, and homes. NVIDIA GR00T Figure AI Google DeepMind RT-2 Tesla Optimus"},
+  
+  {name:"Small Language Models (SLMs) \u0026 Edge AI",tab:"emerging-trends",section:"Trends",rank:11,text:"Compact, distilled models optimized to run locally on phones, laptops, and edge devices while retaining strong reasoning for targeted tasks. They enable private, low-latency inference without cloud dependence. SLMs bring capable AI to offline, private, and cost-sensitive deployments at the edge. Microsoft Phi Google Gemma Qwen small variants Apple Intelligence on-device models"},
+  
+  {name:"Distributed AI Superfactories",tab:"emerging-trends",section:"Trends",rank:12,text:"A new generation of linked AI data centers that pack computing power densely across distributed networks to drive down costs and improve efficiency. Infrastructure is being reorganized into flexible, global AI systems. It reshapes AI economics by making training and serving globally scalable and more efficient. Microsoft AI superfactories NVIDIA networked GPU clusters hyperscaler distributed training"},
+  
+  
+  {name:"GPT-4o",tab:"model-pricing",section:"Token Prices",rank:1,text:"OpenAI Batch API offers ~50% discount on both input and output. Prompt caching halves input cost for repeated context."},
+  
+  {name:"Claude Sonnet 4.6",tab:"model-pricing",section:"Token Prices",rank:2,text:"Anthropic Prompt caching read is ~90% cheaper; cache writes cost a premium. Batch API offers 50% discount."},
+  
+  {name:"GPT-4o mini",tab:"model-pricing",section:"Token Prices",rank:3,text:"OpenAI One of the cheapest capable models; ~60% cheaper than GPT-3.5 Turbo. Batch and caching discounts available."},
+  
+  {name:"Gemini 2.5 Flash",tab:"model-pricing",section:"Token Prices",rank:4,text:"Google Free tier available via Google AI Studio with rate limits. Context caching discounts available for large repeated contexts."},
+  
+  {name:"Gemini 2.5 Pro",tab:"model-pricing",section:"Token Prices",rank:5,text:"Google Pricing scheduled to rise to $4/$20 per million from Dec 1 for some tiers; higher price applies for prompts over 200K tokens. Free tier via AI Studio with limits."},
+  
+  {name:"Claude Haiku 4.5",tab:"model-pricing",section:"Token Prices",rank:6,text:"Anthropic Fastest, cheapest Claude tier. Prompt caching read ~90% cheaper; batch API 50% discount."},
+  
+  {name:"Claude Opus 4.8",tab:"model-pricing",section:"Token Prices",rank:7,text:"Anthropic Premium frontier model; Opus-class pricing. Prompt caching and batch (50%) discounts available."},
+  
+  {name:"o4-mini",tab:"model-pricing",section:"Token Prices",rank:8,text:"OpenAI Reasoning model; output tokens include reasoning tokens which can increase effective cost. Batch discount available."},
+  
+  {name:"o3",tab:"model-pricing",section:"Token Prices",rank:9,text:"OpenAI High-end reasoning model; reasoning tokens billed as output. Caching and batch discounts available."},
+  
+  {name:"Grok (Grok 4)",tab:"model-pricing",section:"Token Prices",rank:10,text:"xAI Pricing varies by model variant; larger context requests may incur higher rates. Cached input discount offered."},
+  
+  {name:"Mistral Large",tab:"model-pricing",section:"Token Prices",rank:11,text:"Mistral Flagship Mistral model. Batch API offers reduced pricing. Also available via cloud marketplaces."},
+  
+  {name:"Mistral Small",tab:"model-pricing",section:"Token Prices",rank:12,text:"Mistral Low-cost model; free tier available on la Plateforme with rate limits. Open-weights variant also distributed."},
+  
+  {name:"Llama (hosted via Groq)",tab:"model-pricing",section:"Token Prices",rank:13,text:"Meta / Groq Open-weights Llama models served at very high speed. Price varies by model size (70B/405B). Free developer tier with rate limits."},
+  
+  {name:"Llama (hosted via Together AI)",tab:"model-pricing",section:"Token Prices",rank:14,text:"Meta / Together AI Pricing scales with model size; largest Llama variants cost more. Per-token flat rate for input and output on many models."},
+  
+  {name:"Llama (hosted via Fireworks AI)",tab:"model-pricing",section:"Token Prices",rank:15,text:"Meta / Fireworks AI Serverless per-token pricing scaled by model size tier; dedicated deployments available. Free credits for new accounts."},
+  
+  {name:"Command R+",tab:"model-pricing",section:"Token Prices",rank:16,text:"Cohere Strong on RAG and tool use. Free trial API keys available with rate limits; production keys billed per token."},
+  
+  
+  {name:"Write a short essay or article",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Claude Opus 4.8 GPT-4o Writing Claude consistently rates highest for prose quality and natural structure, making it the top pick for essays per 2026 writing comparisons. Claude.ai free / ChatGPT free"},
+  
+  {name:"Draft a professional email",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Claude Sonnet 4.6 GPT-4o Writing Sonnet delivers Claude\u0027s strong tone control fast and cheaply, nailing professional register without overwriting. Claude.ai free / ChatGPT free"},
+  
+  {name:"Write a resume or cover letter",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Claude Opus 4.8 GPT-4o Writing Claude\u0027s superior prose quality produces more compelling, less generic achievement framing than competitors. Claude.ai free / ChatGPT free"},
+  
+  {name:"Creative writing / fiction / storytelling",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Claude Opus 4.8 GPT-4o Writing Claude is the 2026 consensus leader for prose quality and character voice, the key factors in fiction. Claude.ai free / ChatGPT free"},
+  
+  {name:"Explain a complex concept simply",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Claude Sonnet 4.6 GPT-4o Learning Claude\u0027s clear, well-structured explanations and analogies make abstract topics intuitive without dumbing them down. Claude.ai free / ChatGPT free"},
+  
+  {name:"Help with homework or studying",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"OpenAI o3 Gemini 2.5 Pro Learning OpenAI o3\u0027s strong step-by-step reasoning carefully works through math and science problems, ideal for learning rather than just answers. ChatGPT free / Gemini free tier"},
+  
+  {name:"Learn a new language",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"GPT-4o Gemini 2.5 Pro Learning GPT-4o\u0027s multimodal voice mode enables natural spoken conversation practice, the single most valuable feature for language learning. ChatGPT free / Gemini free tier"},
+  
+  {name:"Summarize a long document or report",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Gemini 2.5 Pro Claude Opus 4.8 Work \u0026 Productivity Gemini\u0027s very large context window handles book-length inputs in one pass with reliable, faithful summaries. Gemini free tier / Claude.ai free"},
+  
+  {name:"Research a topic and produce a briefing",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Perplexity Gemini 2.5 Pro Work \u0026 Productivity Perplexity combines live web search with inline citations, giving verifiable, up-to-date briefings out of the box. Perplexity free tier / Gemini free tier"},
+  
+  {name:"Create a presentation outline",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Claude Sonnet 4.6 Gemini 2.5 Pro Work \u0026 Productivity Claude produces clean, well-organized hierarchical outlines with strong narrative logic for each slide. Claude.ai free / Gemini free tier"},
+  
+  {name:"Brainstorm ideas",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"GPT-4o Claude Opus 4.8 Work \u0026 Productivity GPT-4o\u0027s breadth and fast, divergent idea generation make it excellent for quantity and variety in brainstorming. ChatGPT free / Claude.ai free"},
+  
+  {name:"Write or generate code",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Claude Opus 4.8 GPT-4o Coding Claude models top the 2026 coding leaderboards on SWE-bench and real-world usage, producing the most reliable working code. Claude.ai free / ChatGPT free"},
+  
+  {name:"Debug existing code",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Claude Opus 4.8 OpenAI o3 Coding Claude\u0027s strong code reasoning traces root causes accurately, leading debugging benchmarks in 2026. Claude.ai free / ChatGPT free"},
+  
+  {name:"Explain what code does",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Claude Sonnet 4.6 GPT-4o Coding Claude pairs top coding comprehension with clear prose, giving accurate, readable line-by-line explanations. Claude.ai free / ChatGPT free"},
+  
+  {name:"Analyze data or interpret results",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"OpenAI o3 Gemini 2.5 Pro Data \u0026 Analysis OpenAI o3\u0027s structured reasoning and code-execution excel at rigorous statistical interpretation and avoiding spurious conclusions. ChatGPT free / Gemini free tier"},
+  
+  {name:"Write SQL or spreadsheet formulas",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Claude Opus 4.8 o4-mini Data \u0026 Analysis Claude\u0027s coding leadership extends to precise, syntactically correct SQL and complex nested formulas. Claude.ai free / ChatGPT free"},
+  
+  {name:"Plan a trip or itinerary",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Gemini 2.5 Pro Perplexity Personal Gemini\u0027s integration with Google Maps and Search grounds itineraries in real, current place and travel data. Gemini free tier / Perplexity free tier"},
+  
+  {name:"Get quick factual answers or Q\u0026A",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Perplexity Gemini 2.5 Flash Personal Perplexity returns concise, citation-backed answers from live sources, minimizing hallucination on facts. Perplexity free tier / Gemini free tier"},
+  
+  {name:"Explain a financial concept (Roth IRA, index funds, compound interest)",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Claude Sonnet 4.6 GPT-4o Finance Claude explains finance clearly and carefully with helpful analogies and appropriate caveats, ideal for learning concepts. Claude.ai free / ChatGPT free"},
+  
+  {name:"Analyze a financial document or earnings report",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Claude Opus 4.8 Gemini 2.5 Pro Finance Claude\u0027s large context and strong numerical reasoning parse dense filings accurately and surface meaningful insights. Claude.ai free / Gemini free tier"},
+  
+  {name:"Model a financial scenario (retirement savings, compound growth, withdrawal rates)",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"OpenAI o3 Claude Opus 4.8 Finance OpenAI o3\u0027s rigorous multi-step math and code execution produce accurate, auditable financial projections. ChatGPT free / Claude.ai free"},
+  
+  {name:"Research a stock or company",tab:"model-use-cases",section:"Pick a Model",rank:0,text:"Perplexity Gemini 2.5 Pro Finance Perplexity pulls live market news and filings with citations, essential for time-sensitive company research. Perplexity free tier / Gemini free tier"},
+  
+];
+
+function openSearch() {
+  const overlay = document.getElementById('search-overlay');
+  overlay.style.display = 'flex';
+  setTimeout(() => document.getElementById('search-input').focus(), 50);
+  runSearch('');
+}
+
+function closeSearch() {
+  document.getElementById('search-overlay').style.display = 'none';
+  document.getElementById('search-input').value = '';
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
+  if (e.key === 'Escape') closeSearch();
+});
+
+function runSearch(q) {
+  const box = document.getElementById('search-results');
+  q = q.trim().toLowerCase();
+
+  if (!q) {
+    box.innerHTML = '<p style="color:#94a3b8;font-size:0.85rem;padding:16px 12px;">Start typing to search across all tools and models…<br><span style="font-size:0.75rem;">Tip: press <kbd style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:1px 5px;">⌘K</kbd> to open anytime</span></p>';
+    return;
+  }
+
+  const terms = q.split(/\s+/);
+  const matches = SEARCH_INDEX.filter(item => {
+    const haystack = (item.name + ' ' + item.text).toLowerCase();
+    return terms.every(t => haystack.includes(t));
+  }).sort((a, b) => {
+    const an = a.name.toLowerCase().includes(q) ? 0 : 1;
+    const bn = b.name.toLowerCase().includes(q) ? 0 : 1;
+    if (an !== bn) return an - bn;
+    return (a.rank || 99) - (b.rank || 99);
+  }).slice(0, 20);
+
+  if (!matches.length) {
+    box.innerHTML = '<p style="color:#94a3b8;font-size:0.85rem;padding:16px 12px;">No results found.</p>';
+    return;
+  }
+
+  box.innerHTML = matches.map(item => {
+    const rankBadge = item.rank ? `<span style="background:#eef2ff;color:#4f46e5;font-size:0.65rem;font-weight:700;padding:1px 6px;border-radius:9999px;">#${item.rank}</span>` : '';
+    const snippet = item.text.length > 90 ? item.text.slice(0, 90) + '…' : item.text;
+    const hl = (s) => s.replace(new RegExp(`(${terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\$&')).join('|')})`, 'gi'), '<mark style="background:#fef9c3;border-radius:2px;padding:0 1px;">$1</mark>');
+    return `<div onclick="closeSearch();showTab('${item.tab}')"
+      style="padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:2px;"
+      onmouseover="this.style.background='#f8faff'" onmouseout="this.style.background=''"
+    >
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+        <span style="font-weight:600;font-size:0.9rem;color:#1e293b;">${hl(item.name)}</span>
+        ${rankBadge}
+        <span style="background:#f1f5f9;color:#64748b;font-size:0.65rem;padding:1px 7px;border-radius:9999px;margin-left:auto;">${item.section}</span>
+      </div>
+      <div style="font-size:0.75rem;color:#94a3b8;">${hl(snippet)}</div>
+    </div>`;
+  }).join('');
+}
+</script>
+
 <script>
   function showTab(id) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));

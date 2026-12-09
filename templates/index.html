@@ -1734,6 +1734,148 @@
   <p class="mt-1 text-gray-300">Refreshes every {{ refresh_hours }}h · Rankings reflect public adoption data, developer surveys, and aggregator reach</p>
 </footer>
 
+<!-- ── Floating Search Button ─────────────────────────────────────────── -->
+<button id="search-fab" onclick="openSearch()"
+  style="position:fixed;bottom:28px;right:28px;z-index:50;width:52px;height:52px;border-radius:9999px;background:#4f46e5;color:white;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(79,70,229,0.5);font-size:1.3rem;display:flex;align-items:center;justify-content:center;transition:transform 0.15s,box-shadow 0.15s;"
+  onmouseover="this.style.transform='scale(1.1)';this.style.boxShadow='0 6px 20px rgba(79,70,229,0.6)'"
+  onmouseout="this.style.transform='scale(1)';this.style.boxShadow='0 4px 16px rgba(79,70,229,0.5)'"
+  title="Search tools and models">🔍</button>
+
+<!-- ── Search Overlay ─────────────────────────────────────────────────── -->
+<div id="search-overlay" onclick="if(event.target===this)closeSearch()"
+  style="display:none;position:fixed;inset:0;z-index:100;background:rgba(15,23,42,0.6);backdrop-filter:blur(4px);align-items:flex-start;justify-content:center;padding-top:80px;">
+  <div style="background:white;border-radius:16px;width:min(680px,95vw);max-height:75vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,0.3);overflow:hidden;">
+    <!-- Search input -->
+    <div style="padding:20px 20px 12px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:12px;">
+      <span style="font-size:1.2rem;color:#94a3b8;">🔍</span>
+      <input id="search-input" type="text" placeholder="Search tools, models, categories…"
+        oninput="runSearch(this.value)"
+        style="flex:1;border:none;outline:none;font-size:1rem;color:#1e293b;background:transparent;"
+        autocomplete="off" />
+      <button onclick="closeSearch()" style="color:#94a3b8;background:none;border:none;font-size:1.1rem;cursor:pointer;padding:4px;">✕</button>
+    </div>
+    <!-- Results -->
+    <div id="search-results" style="overflow-y:auto;padding:12px 8px;flex:1;"></div>
+  </div>
+</div>
+
+<!-- ── Search Index (built at render time) ───────────────────────────── -->
+<script>
+const SEARCH_INDEX = [
+  {% for t in sections.code_tools.get('tools', []) %}
+  {name:{{ t.name | tojson }},tab:"code-tools",section:"Code Tools",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for','')] + t.get('strengths',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.models.get('models', []) %}
+  {name:{{ t.name | tojson }},tab:"models",section:"Models",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for',''), t.get('popularity_notes',''), t.get('vendor','')] + t.get('strengths',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.ai_assistants.get('tools', []) %}
+  {name:{{ t.name | tojson }},tab:"ai-assistants",section:"AI Assistants",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for',''), t.get('vendor','')] + t.get('strengths',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.image_gen.get('tools', []) %}
+  {name:{{ t.name | tojson }},tab:"image-gen",section:"Image Gen",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for','')] + t.get('strengths',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.video_gen.get('tools', []) %}
+  {name:{{ t.name | tojson }},tab:"video-gen",section:"Video Gen",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for','')] + t.get('strengths',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.voice_gen.get('tts_tools', []) %}
+  {name:{{ t.name | tojson }},tab:"voice-gen",section:"Voice / TTS",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for','')] + t.get('strengths',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.voice_gen.get('stt_tools', []) %}
+  {name:{{ t.name | tojson }},tab:"voice-gen",section:"Voice / STT",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for','')] + t.get('strengths',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.web_scrapers.get('tools', []) %}
+  {name:{{ t.name | tojson }},tab:"web-scrapers",section:"Web Scrapers",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for','')] + t.get('strengths',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.mcp_tools.get('tools', []) %}
+  {name:{{ t.name | tojson }},tab:"mcp-tools",section:"MCP Tools",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for','')] + t.get('strengths',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.workspace.get('tools', []) %}
+  {name:{{ t.name | tojson }},tab:"workspace",section:"Workspace",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for','')] + t.get('strengths',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.fine_tuning.get('tools', []) %}
+  {name:{{ t.name | tojson }},tab:"fine-tuning",section:"Fine-Tuning",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for','')] + t.get('strengths',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.enterprise_apis.get('platforms', []) %}
+  {name:{{ t.name | tojson }},tab:"enterprise-apis",section:"Enterprise APIs",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for','')] + t.get('key_features',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.ml_platforms.get('platforms', []) %}
+  {name:{{ t.name | tojson }},tab:"ml-platforms",section:"ML Platforms",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for','')] + t.get('capabilities',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.repositories.get('platforms', []) %}
+  {name:{{ t.name | tojson }},tab:"repositories",section:"Repositories",rank:0,text:{{ ([t.get('best_for',''), t.get('purpose','')] + t.get('features',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.emerging_trends.get('trends', []) %}
+  {name:{{ t.name | tojson }},tab:"emerging-trends",section:"Trends",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('description',''), t.get('why_it_matters','')] + t.get('examples',[])) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.model_pricing.get('models', []) %}
+  {name:{{ t.name | tojson }},tab:"model-pricing",section:"Token Prices",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('vendor',''), t.get('notes','')] ) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.model_use_cases.get('use_cases', []) %}
+  {name:{{ t.task | tojson }},tab:"model-use-cases",section:"Pick a Model",rank:0,text:{{ ([t.get('top_model',''), t.get('runner_up',''), t.get('category',''), t.get('why',''), t.get('free_option','')] ) | join(' ') | tojson }}},
+  {% endfor %}
+];
+
+function openSearch() {
+  const overlay = document.getElementById('search-overlay');
+  overlay.style.display = 'flex';
+  setTimeout(() => document.getElementById('search-input').focus(), 50);
+  runSearch('');
+}
+
+function closeSearch() {
+  document.getElementById('search-overlay').style.display = 'none';
+  document.getElementById('search-input').value = '';
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
+  if (e.key === 'Escape') closeSearch();
+});
+
+function runSearch(q) {
+  const box = document.getElementById('search-results');
+  q = q.trim().toLowerCase();
+
+  if (!q) {
+    box.innerHTML = '<p style="color:#94a3b8;font-size:0.85rem;padding:16px 12px;">Start typing to search across all tools and models…<br><span style="font-size:0.75rem;">Tip: press <kbd style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:1px 5px;">⌘K</kbd> to open anytime</span></p>';
+    return;
+  }
+
+  const terms = q.split(/\s+/);
+  const matches = SEARCH_INDEX.filter(item => {
+    const haystack = (item.name + ' ' + item.text).toLowerCase();
+    return terms.every(t => haystack.includes(t));
+  }).sort((a, b) => {
+    const an = a.name.toLowerCase().includes(q) ? 0 : 1;
+    const bn = b.name.toLowerCase().includes(q) ? 0 : 1;
+    if (an !== bn) return an - bn;
+    return (a.rank || 99) - (b.rank || 99);
+  }).slice(0, 20);
+
+  if (!matches.length) {
+    box.innerHTML = '<p style="color:#94a3b8;font-size:0.85rem;padding:16px 12px;">No results found.</p>';
+    return;
+  }
+
+  box.innerHTML = matches.map(item => {
+    const rankBadge = item.rank ? `<span style="background:#eef2ff;color:#4f46e5;font-size:0.65rem;font-weight:700;padding:1px 6px;border-radius:9999px;">#${item.rank}</span>` : '';
+    const snippet = item.text.length > 90 ? item.text.slice(0, 90) + '…' : item.text;
+    const hl = (s) => s.replace(new RegExp(`(${terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\$&')).join('|')})`, 'gi'), '<mark style="background:#fef9c3;border-radius:2px;padding:0 1px;">$1</mark>');
+    return `<div onclick="closeSearch();showTab('${item.tab}')"
+      style="padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:2px;"
+      onmouseover="this.style.background='#f8faff'" onmouseout="this.style.background=''"
+    >
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+        <span style="font-weight:600;font-size:0.9rem;color:#1e293b;">${hl(item.name)}</span>
+        ${rankBadge}
+        <span style="background:#f1f5f9;color:#64748b;font-size:0.65rem;padding:1px 7px;border-radius:9999px;margin-left:auto;">${item.section}</span>
+      </div>
+      <div style="font-size:0.75rem;color:#94a3b8;">${hl(snippet)}</div>
+    </div>`;
+  }).join('');
+}
+</script>
+
 <script>
   function showTab(id) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
