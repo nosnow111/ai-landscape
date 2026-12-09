@@ -132,6 +132,10 @@ QUERIES = {
         f"GPT-4o Claude Gemini API pricing per million tokens {_THIS_MONTH}",
         f"LLM API cost comparison input output tokens 2026 {_THIS_MONTH}",
     ],
+    "local_inference": [
+        "best local LLM runners Ollama LM Studio llama.cpp adoption downloads 2026",
+        "run AI models locally privacy offline Ollama Jan GPT4All text-generation-webui comparison 2026",
+    ],
     "model_use_cases": [
         "best AI model for writing essays emails resumes 2026 ChatGPT Claude GPT-4o comparison",
         "best AI model for coding debugging homework data analysis 2026 benchmark comparison",

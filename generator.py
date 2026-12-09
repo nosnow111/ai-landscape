@@ -507,6 +507,28 @@ SECTIONS = {
             "examples (list of strings), why_it_matters (string), url (string))."
         ),
     },
+    "local_inference": {
+        "title": "Local Model Runners",
+        "prompt": (
+            "List the TOP 10 tools for running large language models locally on your own machine — "
+            "ranked by actual developer adoption and download/install counts. "
+            "These are runtimes, servers, or desktop apps that let users run open-source LLMs "
+            "(Llama, Mistral, Qwen, DeepSeek, etc.) without sending data to any cloud API. "
+            "Include: Ollama, LM Studio, llama.cpp, Jan, GPT4All, text-generation-webui (oobabooga), "
+            "Kobold.cpp, Tabby (TabbyML), Open WebUI, LocalAI, and others with significant adoption. "
+            "For each cover: what it is, supported platforms (Mac/Windows/Linux), "
+            "supported model formats (GGUF, MLX, etc.), key features (GUI, API server, OpenAI-compatible, etc.), "
+            "best for (who should use it), and official URL. "
+            f"{_RANK_RULE} {_URL_RULE} "
+            "Return a JSON object with two keys: "
+            "'summary' (2-3 sentences on why local inference matters and when to use it vs cloud APIs) and "
+            "'tools' (array SORTED by adoption rank, where each item has: "
+            "name (string), rank (int), description (string), "
+            "platforms (list of strings — e.g. ['Mac', 'Windows', 'Linux']), "
+            "formats (list of strings — e.g. ['GGUF', 'MLX']), "
+            "features (list of strings), best_for (string), url (string))."
+        ),
+    },
     "model_use_cases": {
         "title": "Best Model by Use Case",
         "prompt": (

@@ -52,6 +52,7 @@ def build():
         "emerging_trends": load_content("emerging_trends"),
         "model_pricing": load_content("model_pricing"),
         "ai_news": load_news_sorted("ai_news"),
+        "local_inference": load_content("local_inference"),
         "model_use_cases": load_content("model_use_cases"),
     }
 

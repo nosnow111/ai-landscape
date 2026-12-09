@@ -132,6 +132,7 @@
     <!-- Row 2: Reference group -->
     <div class="flex flex-wrap items-center gap-1 pb-1">
       <span class="text-xs font-bold text-gray-300 uppercase tracking-wider select-none cursor-default px-1">📚 Reference</span>
+      <button class="tab-btn" onclick="showTab('local-inference')">🖥️ Local Models</button>
       <button class="tab-btn" onclick="showTab('repositories')">🗄️ Repos</button>
       <button class="tab-btn" onclick="showTab('databases')">🗃️ Databases</button>
       <button class="tab-btn" onclick="showTab('observability')">📊 Observability</button>
@@ -1664,6 +1665,48 @@
     {% endif %}
   </div>
 
+  <!-- ── Local Model Runners ───────────────────────────────────────────── -->
+  <div id="tab-local-inference" class="tab-panel">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-2xl font-bold text-slate-700">🖥️ Local Model Runners — Top 10 by Adoption</h2>
+      <button onclick="showTab('overview')" class="text-sm text-indigo-500 hover:underline">← Overview</button>
+    </div>
+    {% if sections.local_inference.get('summary') %}
+    <p class="text-gray-600 mb-4">{{ sections.local_inference.summary }}</p>
+    {% endif %}
+    {% if sections.local_inference.get('tools') %}
+    {{ adoption_chart(sections.local_inference.tools, '#475569') }}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for t in sections.local_inference.tools %}
+      <div class="card">
+        <div class="flex items-start justify-between mb-2">
+          <div class="flex items-center gap-2">
+            {% if t.get('rank') %}<span style="background:#475569;color:white;font-size:0.7rem;font-weight:700;border-radius:9999px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;">#{{ t.rank }}</span>{% endif %}
+            <h3 class="font-bold text-gray-900">{{ t.name }}</h3>
+          </div>
+        </div>
+        {% if t.get('description') %}<p class="text-xs text-gray-500 mb-3 leading-relaxed">{{ t.description }}</p>{% endif %}
+        {% if t.get('platforms') %}
+        <div class="flex flex-wrap gap-1 mb-2">
+          {% for p in t.platforms %}<span class="tag tag-blue">{{ p }}</span>{% endfor %}
+        </div>
+        {% endif %}
+        {% if t.get('formats') %}
+        <div class="flex flex-wrap gap-1 mb-2">
+          {% for f in t.formats %}<span class="tag tag-purple">{{ f }}</span>{% endfor %}
+        </div>
+        {% endif %}
+        {% if t.get('best_for') %}<p class="text-xs text-indigo-600 italic mb-2">Best for: {{ t.best_for }}</p>{% endif %}
+        <div class="tags-capped">{% for f in t.get('features', []) %}<span class="tag tag-teal">{{ f }}</span>{% endfor %}</div>
+        {% if t.get('url') %}<a href="{{ t.url }}" target="_blank" rel="noopener" class="text-xs text-indigo-500 hover:underline mt-2 block">🔗 {{ t.url }}</a>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-gray-400 italic">Content not yet generated. Run <code>python pipeline.py --sections=local_inference --force</code></p>
+    {% endif %}
+  </div>
+
   <!-- ── Pick a Model by Use Case ──────────────────────────────────────── -->
   <div id="tab-model-use-cases" class="tab-panel">
     <div class="flex items-center justify-between mb-2">
@@ -1809,6 +1852,9 @@ const SEARCH_INDEX = [
   {% endfor %}
   {% for t in sections.model_pricing.get('models', []) %}
   {name:{{ t.name | tojson }},tab:"model-pricing",section:"Token Prices",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('vendor',''), t.get('notes','')] ) | join(' ') | tojson }}},
+  {% endfor %}
+  {% for t in sections.local_inference.get('tools', []) %}
+  {name:{{ t.name | tojson }},tab:"local-inference",section:"Local Models",rank:{{ t.get('rank',0) | tojson }},text:{{ ([t.get('best_for',''), t.get('description','')] + t.get('features',[]) + t.get('platforms',[]) + t.get('formats',[])) | join(' ') | tojson }}},
   {% endfor %}
   {% for t in sections.model_use_cases.get('use_cases', []) %}
   {name:{{ t.task | tojson }},tab:"model-use-cases",section:"Pick a Model",rank:0,text:{{ ([t.get('top_model',''), t.get('runner_up',''), t.get('category',''), t.get('why',''), t.get('free_option','')] ) | join(' ') | tojson }}},
