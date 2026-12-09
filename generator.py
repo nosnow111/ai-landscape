@@ -531,7 +531,7 @@ SECTIONS = {
             "(21) Model a financial scenario (retirement savings, compound growth, withdrawal rates), "
             "(22) Research a stock or company. "
             "For each use case consider all major models currently available: "
-            "Claude Opus 4.8, Claude Sonnet 4.6, Claude Haiku 4.5, GPT-4o, o3, o4-mini, "
+            "Claude Opus 4.8, Claude Sonnet 4.6, Claude Haiku 4.5, GPT-4o, OpenAI o3, OpenAI o4-mini, "
             "Gemini 2.5 Pro, Gemini 2.5 Flash, DeepSeek R1, Llama 3.3 70B, Mistral Large 2, Perplexity. "
             f"{_URL_RULE} "
             "Return a JSON object with two keys: "
