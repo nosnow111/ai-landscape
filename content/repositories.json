@@ -1,143 +1,148 @@
 {
-  "summary": "The open AI model repository and developer inference ecosystem centers on Hugging Face as the dominant hub hosting hundreds of thousands of models and datasets, complemented by a growing set of developer-facing inference APIs that specialize in fast, cost-effective serving of open-weight models. Platforms like Together AI, Fireworks AI, Replicate, and SiliconFlow compete on inference speed, pricing, and model breadth, while tools like Ollama bring local inference to individual developers. These are distinct from enterprise aggregators (Bedrock, Azure OpenAI) and managed MLOps platforms (SageMaker, Vertex AI), focusing instead on open-weight model access and lightweight developer integration.",
+  "summary": "The open AI model ecosystem spans model repositories and developer-facing inference APIs that democratize access to open-weight models like Llama, Mistral, Qwen, and DeepSeek. Hugging Face remains the central hub hosting over a million models, though download distribution is highly concentrated\u2014roughly half of all models have fewer than 200 downloads while the top 0.01% dominate usage. Inference specialists like Together AI, Fireworks AI, SiliconFlow, and Replicate compete on speed, price, and model breadth, while Ollama focuses on frictionless local deployment for developers.",
   "platforms": [
     {
       "name": "Hugging Face",
-      "purpose": "The central open hub for hosting, sharing, and discovering AI models, datasets, and demos (Spaces), plus a serverless Inference API and dedicated Inference Endpoints.",
-      "model_count": "1,000,000+ models (plus 200,000+ datasets)",
-      "pricing": "Free tier for public hosting and limited serverless inference; PRO subscription (~$9/month); Inference Endpoints billed per compute hour; Enterprise Hub plans available",
+      "purpose": "The largest open repository and community hub for AI models, datasets, and demos, with hosted inference options via Inference Endpoints and the serverless Inference API/Providers.",
+      "model_count": "Over 1 million models (download distribution is highly skewed; ~50% of models have fewer than 200 total downloads)",
+      "pricing": "Free tier for public hosting and limited serverless inference; Pro subscription (~$9/mo); dedicated Inference Endpoints billed per compute hour; Enterprise Hub plans available",
       "features": [
-        "Massive model and dataset repository with version control (Git-based)",
-        "Transformers, Datasets, and Diffusers open-source libraries",
-        "Serverless Inference API and dedicated Inference Endpoints",
-        "Spaces for hosting interactive ML demos",
-        "Download and usage statistics (note: stats updates occasionally lag)",
-        "Strong community, model cards, and leaderboards"
+        "Massive model, dataset, and Spaces repository",
+        "Transformers, Diffusers, and Datasets libraries",
+        "Serverless Inference API and Inference Providers routing",
+        "Dedicated Inference Endpoints with autoscaling",
+        "Git-based model versioning and model cards",
+        "AutoTrain and Spaces for demos/apps"
       ],
-      "best_for": "Researchers, ML engineers, and developers who need the widest selection of open models/datasets and a collaborative sharing platform",
+      "best_for": "Researchers, ML engineers, and teams needing the broadest selection of open models, datasets, and collaboration tooling",
       "url": "https://huggingface.co"
     },
     {
       "name": "Ollama",
-      "purpose": "A lightweight tool for running open-weight LLMs locally on personal machines with a simple CLI and local API server.",
-      "model_count": "~150+ curated models/variants (Llama, Mistral, Gemma, Qwen, DeepSeek, Phi, etc.)",
-      "pricing": "Free and open-source (self-hosted; only your own hardware costs)",
+      "purpose": "A lightweight tool for running open-weight LLMs locally on personal hardware with a simple CLI and local API server.",
+      "model_count": "Hundreds of curated models in its library (Llama, Mistral, Qwen, Gemma, DeepSeek, Phi, etc.)",
+      "pricing": "Free and open source; no inference cost beyond local hardware; optional Ollama cloud/Turbo offerings for hosted runs",
       "features": [
         "One-command local model download and run",
+        "OpenAI-compatible local API endpoint",
+        "GGUF quantized model support for consumer GPUs/CPUs",
+        "Modelfile customization and system prompts",
         "Cross-platform (macOS, Linux, Windows)",
-        "OpenAI-compatible local REST API",
-        "Quantized models (GGUF) for consumer GPUs/CPUs",
-        "Model customization via Modelfiles",
-        "Fully offline and private inference"
+        "Easy integration with local dev tools and IDEs"
       ],
-      "best_for": "Individual developers and privacy-conscious users wanting to run models locally without cloud costs or data sharing",
+      "best_for": "Developers and privacy-conscious users wanting to run models locally offline without cloud costs",
       "url": "https://ollama.com"
     },
     {
       "name": "Replicate",
-      "purpose": "A cloud platform for running and deploying open-source models (especially image, video, and audio) via a simple API, with easy custom model packaging.",
-      "model_count": "Thousands of community-published models",
-      "pricing": "Pay-per-use billed by compute time (per-second GPU/CPU pricing); no subscription required",
+      "purpose": "A cloud platform for running and deploying open-source models via API, including image, video, audio, and language models packaged as reproducible containers.",
+      "model_count": "Thousands of community and official models (strong emphasis on image/video generation like FLUX, Stable Diffusion, and various LLMs)",
+      "pricing": "Pay-per-use billed by compute time (per-second GPU pricing) or per-token/per-output for some models; no subscription required",
       "features": [
-        "Run models with a single API call",
-        "Cog framework for packaging and deploying custom models",
-        "Strong support for image/video/audio generation (e.g., FLUX, Stable Diffusion)",
-        "Automatic scaling, scale-to-zero",
-        "Webhooks and streaming outputs",
-        "Public model gallery"
+        "Run models via simple HTTP API with minimal setup",
+        "Cog framework for packaging custom models as containers",
+        "Strong support for image, video, and audio generation",
+        "Automatic scaling to zero when idle",
+        "Fine-tuning support for select models",
+        "Webhooks and streaming outputs"
       ],
-      "best_for": "Developers and startups wanting to quickly integrate or deploy generative models (especially multimodal) without managing infrastructure",
+      "best_for": "App developers and startups wanting to add multimodal generative AI features without managing infrastructure",
       "url": "https://replicate.com"
     },
     {
       "name": "Together AI",
-      "purpose": "A developer-facing inference and fine-tuning cloud optimized for fast, low-cost serving of open-weight LLMs and multimodal models.",
-      "model_count": "200+ open models",
-      "pricing": "Pay-per-token for inference (tiered by model size); dedicated GPU endpoints and fine-tuning billed separately",
+      "purpose": "A developer inference cloud offering fast, scalable access to a large catalog of open models plus fine-tuning and dedicated GPU deployments.",
+      "model_count": "200+ open models (Llama, Qwen, DeepSeek, Mixtral, FLUX, and more)",
+      "pricing": "Pay-per-token for serverless inference with per-model rates; dedicated endpoints and GPU clusters billed hourly; fine-tuning priced per token",
       "features": [
-        "High-throughput, low-latency optimized inference engine",
+        "High-throughput optimized inference engine",
         "OpenAI-compatible API",
         "Fine-tuning and custom model hosting",
-        "Dedicated endpoints and GPU clusters",
-        "Supports Llama, Qwen, DeepSeek, Mixtral, and other leading open models",
-        "Serverless and reserved capacity options"
+        "Dedicated endpoints and GPU clusters for training",
+        "Support for LLMs, vision, image, and embedding models",
+        "Batch inference and JSON mode"
       ],
-      "best_for": "Developers and teams building production apps on open-weight LLMs who need scalable, cost-efficient token-based inference",
+      "best_for": "Developers and companies building production apps on open models who need speed, scale, and fine-tuning in one platform",
       "url": "https://together.ai"
     },
     {
       "name": "Fireworks AI",
-      "purpose": "A high-performance inference platform specializing in extremely fast, production-grade serving of open-weight LLMs and multimodal models.",
-      "model_count": "100+ open models",
-      "pricing": "Pay-per-token (priced by model size); on-demand dedicated deployments billed per GPU-hour; fine-tuning available",
+      "purpose": "A fast, production-grade inference platform for open and fine-tuned LLMs and multimodal models, optimized for low latency and high throughput.",
+      "model_count": "100+ curated open models (Llama, Qwen, DeepSeek, Mixtral, plus vision and audio models)",
+      "pricing": "Pay-per-token serverless pricing by model size; on-demand and reserved dedicated GPU deployments billed hourly; fine-tuning available",
       "features": [
-        "FireAttention-optimized ultra-low-latency inference",
+        "Proprietary FireAttention inference engine for low latency",
         "OpenAI-compatible API",
-        "Function calling and structured JSON output",
         "LoRA fine-tuning and custom model serving",
-        "Multimodal and vision model support",
-        "Enterprise-grade reliability and compliance"
+        "Function calling, JSON/structured output, and grammar mode",
+        "Multimodal (vision, audio/transcription) support",
+        "Dedicated deployments with predictable performance"
       ],
-      "best_for": "Developers and companies prioritizing inference speed and latency for production LLM applications at scale",
+      "best_for": "Teams needing fast, reliable, low-latency inference for production LLM applications and agentic workloads",
       "url": "https://fireworks.ai"
     },
     {
       "name": "SiliconFlow",
-      "purpose": "A developer inference platform offering a broad catalog of open-source LLMs and image/multimodal models with competitive, cost-focused pricing.",
-      "model_count": "100+ open models",
-      "pricing": "Pay-per-token / pay-per-use; some smaller models offered free; generally low-cost pricing",
+      "purpose": "A cost-competitive inference platform (with strong traction in Asia) serving a wide range of open-weight LLMs, image, and audio models via API.",
+      "model_count": "100+ open models including DeepSeek, Qwen, GLM, Llama, and FLUX image models",
+      "pricing": "Pay-per-token/pay-per-use with notably low rates; free quota for some models; dedicated/reserved options available",
       "features": [
         "OpenAI-compatible API",
-        "Wide selection including DeepSeek, Qwen, Llama, and image generation models",
-        "Low-latency optimized serving",
-        "Text, image, and multimodal endpoints",
-        "Popular in Asia-Pacific developer markets",
-        "Free quota for experimentation"
+        "Strong coverage of Chinese open models (DeepSeek, Qwen, GLM)",
+        "Text, image, audio, and video generation endpoints",
+        "Competitive, low-cost pricing",
+        "Fine-tuning and dedicated deployment options",
+        "High availability and scalable serverless inference"
       ],
-      "best_for": "Cost-sensitive developers and those wanting affordable access to Chinese and global open-source models like DeepSeek and Qwen",
-      "url": "https://siliconflow.cn"
-    },
-    {
-      "name": "OpenRouter",
-      "purpose": "A unified API gateway/aggregator that routes requests across many model providers (open and proprietary) through a single OpenAI-compatible endpoint.",
-      "model_count": "300+ models from dozens of providers",
-      "pricing": "Pay-per-token passthrough pricing (provider cost plus small margin); prepaid credits",
-      "features": [
-        "Single API for many providers and models",
-        "Automatic fallback and provider routing",
-        "Real-time price and latency comparison",
-        "Access to both open-weight and proprietary models",
-        "Usage analytics and spend controls"
-      ],
-      "best_for": "Developers who want flexible access to many models through one integration while optimizing for price, uptime, or performance",
-      "url": "https://openrouter.ai"
+      "best_for": "Cost-sensitive developers and those prioritizing access to leading Chinese open models at low prices",
+      "url": "https://siliconflow.com"
     },
     {
       "name": "Groq",
-      "purpose": "An inference platform built on custom LPU hardware delivering extremely high token-generation speeds for open-weight LLMs.",
-      "model_count": "~20+ open models (Llama, Mixtral, Gemma, Qwen, etc.)",
-      "pricing": "Pay-per-token; among the lowest-latency, competitively priced offerings",
+      "purpose": "An inference platform built on custom LPU hardware delivering extremely high-speed, low-latency token generation for open models.",
+      "model_count": "Dozens of curated open models (Llama, Qwen, Gemma, Mixtral, Whisper)",
+      "pricing": "Pay-per-token serverless pricing; free developer tier with rate limits; enterprise/on-prem options",
       "features": [
-        "Custom LPU (Language Processing Unit) hardware for industry-leading throughput",
+        "Custom LPU hardware for industry-leading token throughput",
         "OpenAI-compatible API",
-        "Very low latency / high tokens-per-second",
-        "Supports popular open-weight chat and reasoning models",
-        "Free developer tier for experimentation"
+        "Very low latency ideal for real-time apps",
+        "Speech-to-text via Whisper",
+        "Function calling and structured outputs",
+        "GroqCloud developer console"
       ],
-      "best_for": "Developers building real-time or latency-critical applications on open-weight models",
+      "best_for": "Developers building latency-sensitive, real-time applications needing the fastest possible inference speeds",
       "url": "https://groq.com"
+    },
+    {
+      "name": "OpenRouter",
+      "purpose": "A unified API aggregator that routes requests across many model providers (open and proprietary) through a single OpenAI-compatible endpoint.",
+      "model_count": "300+ models from dozens of providers (open-weight and commercial)",
+      "pricing": "Pay-per-use passthrough pricing plus a small platform margin; credits-based billing; some free models available",
+      "features": [
+        "Single API for many providers and models",
+        "Automatic fallback and provider routing",
+        "Price and latency-based routing options",
+        "OpenAI-compatible interface",
+        "Usage analytics and spend controls",
+        "Access to both open and closed models"
+      ],
+      "best_for": "Developers who want flexibility to switch between many models and providers without managing multiple integrations",
+      "url": "https://openrouter.ai"
     }
   ],
   "_meta": {
     "title": "Model Repositories & Platforms",
-    "generated_at": "2026-12-05T18:50:16.329745+00:00"
+    "generated_at": "2026-12-10T01:08:55.508792+00:00",
+    "schema_valid": true,
+    "prompt_hash": "bf2dd0a6b1de",
+    "model": "claude-opus-4-8"
   },
   "sources": [
-    "https://discuss.huggingface.co/t/the-downloads-stat-of-my-dataset-have-still-not-been-updated/161447",
-    "https://huggingface.co/papers/week/2026-W14",
-    "https://huggingface.co/emilyalsentzer/Bio_ClinicalBERT/discussions/5",
+    "https://huggingface.co/blog/huggingface/state-of-os-hf-spring-2026",
+    "https://huggingface.co/docs/hub/en/models-download-stats",
+    "https://discuss.huggingface.co/t/downloadsalltime-decreasing-day-over-day-for-multiple-public-models-expected-behavior/176918",
     "https://orca.security/resources/blog/top-10-ai-models-of-2026/",
-    "https://gingerlabs.ai/blog/best-ai-adoption-platforms-in-2026",
-    "https://hai.stanford.edu/ai-index/2026-ai-index-report"
+    "https://www.myrasecurity.com/en/guide/best-ai-adoption-platform-providers/",
+    "https://gingerlabs.ai/blog/best-ai-adoption-platforms-in-2026"
   ]
 }

@@ -1,254 +1,293 @@
 {
-  "summary": "AI-powered web scraping and browser automation have converged in 2026 around tools that combine real browser rendering with LLM-driven extraction, letting developers point agents at URLs and receive clean, structured data or execute natural-language tasks. The landscape spans deterministic automation engines (Playwright), AI-native data APIs (Firecrawl, Diffbot), open-source browser agents (Browser Use, ScrapeGraphAI), and managed cloud browser infrastructure (Browserbase, Apify). Developers increasingly choose based on cost-per-usable-document and how directly output plugs into RAG and agent pipelines.",
+  "summary": "AI-powered web scraping and browser automation has shifted from brittle CSS-selector pipelines toward LLM-driven extraction, where agents read pages, convert them into clean Markdown/JSON, and act on them via cloud browsers. In 2026 the field splits into three jobs: reading pages for LLMs (Firecrawl), running ready-made scrapers (Apify), and driving real browsers for agents (Browserbase), with open-source frameworks like Playwright, Scrapy, and Crawlee still dominating raw developer adoption. Tool choice increasingly depends on whether an agent needs to read, scrape at scale, or interact with a page.",
   "tools": [
     {
       "name": "Playwright",
       "vendor": "Microsoft",
       "rank": 1,
       "pricing_free": true,
-      "pricing_paid": "Free (open source); costs only from cloud browser hosting providers",
+      "pricing_paid": "Free and open source (self-hosted); cloud execution via third parties",
       "ai_features": [
-        "Serves as the deterministic base for AI browser agents",
-        "Integrates with LLM frameworks for the 'fuzzy' parts of automation",
-        "Codegen and auto-wait reduce manual scripting"
+        "Integrates with LLM agents for natural-language-driven browser control",
+        "Foundation for many AI browser-agent frameworks",
+        "Auto-waiting and codegen for resilient automation"
       ],
       "strengths": [
-        "Strongest deterministic automation engine",
-        "Multi-language support: Python, JavaScript, Java, .NET",
-        "Massive community and documentation"
+        "Cross-browser (Chromium, Firefox, WebKit) support",
+        "Massive GitHub adoption and active community",
+        "Reliable headless automation and debugging tooling"
       ],
-      "best_for": "Building your own deterministic agent where code handles steady parts and AI handles fuzzy parts",
+      "best_for": "Developers needing robust, cross-browser automation as a foundation for scraping and AI agents",
       "url": "https://playwright.dev",
-      "sonnet_rank": 1,
-      "rank_agreement": "strong"
+      "sonnet_rank": null,
+      "rank_agreement": "excluded"
+    },
+    {
+      "name": "Scrapy",
+      "vendor": "Zyte (open source)",
+      "rank": 2,
+      "pricing_free": true,
+      "pricing_paid": "Free and open source; Zyte Cloud from ~$100/month for managed runs",
+      "ai_features": [
+        "Integrates with AI extraction pipelines",
+        "Pairs with LLMs for parsing unstructured content"
+      ],
+      "strengths": [
+        "Mature, battle-tested Python crawling framework",
+        "Excellent for large-scale structured crawls",
+        "Strong debugging visibility and deployment options"
+      ],
+      "best_for": "Developers building large-scale, customizable crawling pipelines in Python",
+      "url": "https://scrapy.org",
+      "sonnet_rank": 6,
+      "rank_agreement": "disagree"
+    },
+    {
+      "name": "Puppeteer",
+      "vendor": "Google (Chrome DevTools team)",
+      "rank": 3,
+      "pricing_free": true,
+      "pricing_paid": "Free and open source (self-hosted)",
+      "ai_features": [
+        "Used as execution layer for AI browser agents",
+        "Programmatic control for LLM-driven navigation"
+      ],
+      "strengths": [
+        "Deep Chrome/Chromium control",
+        "Huge Node.js ecosystem and community",
+        "Well-documented headless browser automation"
+      ],
+      "best_for": "Node.js developers automating Chromium for scraping and testing",
+      "url": "https://pptr.dev",
+      "sonnet_rank": null,
+      "rank_agreement": "excluded"
     },
     {
       "name": "Firecrawl",
-      "vendor": "Firecrawl (Mendable)",
-      "rank": 2,
+      "vendor": "Firecrawl",
+      "rank": 4,
       "pricing_free": true,
-      "pricing_paid": "Generous free tier, then paid plans scaling with credits",
+      "pricing_paid": "From paid plans after free tier of 1,000 credits/month",
       "ai_features": [
-        "LLM-ready clean markdown and structured JSON output",
-        "AI data extraction purpose-built for LLM pipelines",
-        "MCP integration for searching, scraping, mapping, and crawling"
+        "LLM-ready output: converts pages to clean Markdown or JSON",
+        "AI-powered extraction with natural language schemas",
+        "JavaScript rendering and full-site crawling for AI workflows"
       ],
       "strengths": [
-        "Simplest REST API in its class",
-        "Excellent documentation, webhooks, and Python/Node SDKs",
-        "Output directly usable in AI/RAG pipelines"
+        "Top choice for developers and AI teams",
+        "Generous free tier and simple API",
+        "MCP server and hosted endpoint available"
       ],
-      "best_for": "Quickly retrieving clean web data for AI agents, applications, and RAG pipelines",
+      "best_for": "Agents and AI apps that need to read pages and convert them into clean Markdown/JSON",
       "url": "https://www.firecrawl.dev",
-      "sonnet_rank": 2,
-      "rank_agreement": "strong"
-    },
-    {
-      "name": "Browser Use",
-      "vendor": "Browser Use",
-      "rank": 3,
-      "pricing_free": true,
-      "pricing_paid": "Open source free; pay-as-you-go cloud",
-      "ai_features": [
-        "AI browser agents that click, scroll, and reason",
-        "LLM-driven task execution on live pages",
-        "Vision + DOM understanding for navigation"
-      ],
-      "strengths": [
-        "Best open-source framework for browser agents",
-        "Rapidly growing GitHub community",
-        "Flexible self-host or managed cloud options"
-      ],
-      "best_for": "Developers building browser agents that need to click, scroll, and reason autonomously",
-      "url": "https://github.com/browser-use/browser-use",
-      "sonnet_rank": null,
-      "rank_agreement": "excluded"
+      "sonnet_rank": 1,
+      "rank_agreement": "disagree"
     },
     {
       "name": "Apify",
       "vendor": "Apify",
-      "rank": 4,
+      "rank": 5,
       "pricing_free": true,
-      "pricing_paid": "Free plan with monthly credits, then usage-based paid tiers",
+      "pricing_paid": "Free tier with monthly credits; paid plans from ~$49/month",
       "ai_features": [
-        "AI-oriented Actors for extraction",
-        "Apify MCP server lets agents search the store, run Actors, and pull datasets",
-        "LLM-friendly dataset outputs"
+        "AI-ready actors and scrapers",
+        "LLM integration and MCP server",
+        "Store of ready-made site-specific scrapers"
       ],
       "strengths": [
-        "Marketplace of pre-built scrapers (Actors)",
-        "Supports custom JavaScript actors and complex scenarios",
-        "Extensive configuration and scalability"
+        "Large marketplace of ready-made scrapers (actors)",
+        "Managed cloud infrastructure and scheduling",
+        "Strong for repeatable, site-specific scraping"
       ],
-      "best_for": "Maximum scraping flexibility and complex, customizable scraping scenarios",
+      "best_for": "Running ready-made scrapers for specific sites at scale",
       "url": "https://apify.com",
-      "sonnet_rank": 3,
-      "rank_agreement": "minor"
+      "sonnet_rank": 2,
+      "rank_agreement": "disagree"
     },
     {
       "name": "Browserbase",
       "vendor": "Browserbase",
-      "rank": 5,
-      "pricing_free": true,
-      "pricing_paid": "Free starter tier, then usage-based paid plans",
-      "ai_features": [
-        "Managed cloud browser infrastructure for AI agents",
-        "Stagehand framework for AI-driven browser control",
-        "Session recordings and debugging for agent failures"
-      ],
-      "strengths": [
-        "Managed browser provisioning and scaling",
-        "Supports Playwright and Puppeteer control frameworks",
-        "Persists cookies and local storage across sessions"
-      ],
-      "best_for": "Teams wanting managed cloud browser infrastructure while keeping control of automation logic",
-      "url": "https://www.browserbase.com",
-      "sonnet_rank": 8,
-      "rank_agreement": "disagree"
-    },
-    {
-      "name": "ScrapeGraphAI",
-      "vendor": "ScrapeGraphAI",
       "rank": 6,
       "pricing_free": true,
-      "pricing_paid": "Open source free; pay only for LLM calls, plus cloud API plans",
+      "pricing_paid": "Free tier; usage-based paid plans",
       "ai_features": [
-        "LLM-powered graph-based scraping pipelines",
-        "Natural-language extraction prompts",
-        "Bring-your-own-model support"
+        "Purpose-built cloud browser for AI agents",
+        "Step-by-step agent-driven browser control",
+        "Integrates with Stagehand for natural-language actions"
       ],
       "strengths": [
-        "Full open-source control and self-hostable",
-        "Model-agnostic, cost scales with LLM usage",
-        "Active Python community"
+        "Indie AI-agent default for browser automation",
+        "Handles login, clicking, and form filling for agents",
+        "Scalable headless browser infrastructure"
       ],
-      "best_for": "Developers wanting open-source, self-hosted LLM scraping with their own model",
-      "url": "https://github.com/ScrapeGraphAI/Scrapegraph-ai",
-      "sonnet_rank": null,
-      "rank_agreement": "excluded"
-    },
-    {
-      "name": "Diffbot",
-      "vendor": "Diffbot",
-      "rank": 7,
-      "pricing_free": true,
-      "pricing_paid": "Free plan, then from $299/month",
-      "ai_features": [
-        "Zero-configuration AI extraction for articles, products, and profiles",
-        "Knowledge Graph powered by machine learning",
-        "Automatic structured entity recognition"
-      ],
-      "strengths": [
-        "Enterprise-scale structured extraction",
-        "No per-site configuration required",
-        "Robust Knowledge Graph API"
-      ],
-      "best_for": "Zero-configuration structured data extraction at enterprise scale",
-      "url": "https://www.diffbot.com",
-      "sonnet_rank": 5,
+      "best_for": "AI agents that need to act on a page (log in, click, fill forms)",
+      "url": "https://www.browserbase.com",
+      "sonnet_rank": 4,
       "rank_agreement": "minor"
     },
     {
-      "name": "Browse.ai",
-      "vendor": "Browse.ai",
+      "name": "Crawlee",
+      "vendor": "Apify",
+      "rank": 7,
+      "pricing_free": true,
+      "pricing_paid": "Free and open source (self-hosted)",
+      "ai_features": [
+        "Integrates with AI extraction and LLM parsing",
+        "Works with Playwright/Puppeteer for agent workflows"
+      ],
+      "strengths": [
+        "Unified scraping library for Node.js and Python",
+        "Built-in proxy rotation and anti-blocking",
+        "Strong debugging and deployment options"
+      ],
+      "best_for": "Developers building maintainable crawlers with anti-blocking out of the box",
+      "url": "https://crawlee.dev",
+      "sonnet_rank": 10,
+      "rank_agreement": "disagree"
+    },
+    {
+      "name": "Browse AI",
+      "vendor": "Browse AI",
       "rank": 8,
       "pricing_free": true,
       "pricing_paid": "Free plan, then from $19/month billed annually",
       "ai_features": [
         "Point an AI agent at a URL to auto-build datasets",
-        "AI-driven change monitoring",
-        "No-code training of extraction robots"
+        "Change monitoring and scheduled extraction",
+        "No-code AI-driven data structuring"
       ],
       "strengths": [
-        "Reliable structured web data at scale",
-        "Scheduling and change-monitoring built in",
-        "Accessible no-code interface"
+        "Reliable, structured web data at scale",
+        "No-code setup for non-technical users",
+        "Monitoring and scheduling built in"
       ],
-      "best_for": "Reliable, scheduled structured web data without writing code",
+      "best_for": "Marketing/growth teams and non-technical users needing repeatable monitoring",
       "url": "https://www.browse.ai",
-      "sonnet_rank": 6,
-      "rank_agreement": "minor"
+      "sonnet_rank": 3,
+      "rank_agreement": "disagree"
     },
     {
-      "name": "Skyvern",
-      "vendor": "Skyvern AI",
+      "name": "ScrapingBee",
+      "vendor": "ScrapingBee",
       "rank": 9,
       "pricing_free": true,
-      "pricing_paid": "Open source free; managed cloud with usage-based pricing",
+      "pricing_paid": "From ~$49/month",
       "ai_features": [
-        "LLM + computer vision to automate browser workflows",
-        "Natural-language form automation",
-        "Adapts to layout changes without brittle selectors"
+        "AI-powered data extraction endpoints",
+        "JavaScript rendering with headless browsers"
       ],
       "strengths": [
-        "Best for no-code form automation",
-        "Resilient to website changes via vision models",
-        "Open-source with active community"
+        "Simple API for high-volume scraping",
+        "Handles JS rendering and proxy rotation",
+        "Good for headless browser scraping"
       ],
-      "best_for": "Automating form-filling and workflows across many similar sites",
-      "url": "https://github.com/Skyvern-AI/skyvern",
+      "best_for": "High-volume scraping with JS rendering via a managed API",
+      "url": "https://www.scrapingbee.com",
+      "sonnet_rank": null,
+      "rank_agreement": "excluded"
+    },
+    {
+      "name": "ScrapeGraphAI",
+      "vendor": "ScrapeGraphAI",
+      "rank": 10,
+      "pricing_free": true,
+      "pricing_paid": "Free open source; hosted API with paid plans",
+      "ai_features": [
+        "LLM-powered extraction using graph pipelines",
+        "Natural language scraping prompts",
+        "Full control to own the model and pipeline"
+      ],
+      "strengths": [
+        "Open-source with growing GitHub adoption",
+        "Flexible LLM-driven extraction graphs",
+        "Developer control over model and pipeline"
+      ],
+      "best_for": "Developers wanting open-source, LLM-driven extraction they fully control",
+      "url": "https://scrapegraphai.com",
+      "sonnet_rank": null,
+      "rank_agreement": "excluded"
+    },
+    {
+      "name": "Bright Data",
+      "vendor": "Bright Data",
+      "rank": 11,
+      "pricing_free": true,
+      "pricing_paid": "Free trial; usage-based enterprise pricing",
+      "ai_features": [
+        "MCP server with AI-ready data endpoints",
+        "Handles anti-bot, CAPTCHAs, and proxy rotation on every request"
+      ],
+      "strengths": [
+        "Largest proxy network and anti-blocking capability",
+        "Largest free tier among MCP scraping servers (5,000 requests/month)",
+        "Reliable for pages that block bots"
+      ],
+      "best_for": "Enterprise-scale scraping of bot-protected sites",
+      "url": "https://brightdata.com",
       "sonnet_rank": null,
       "rank_agreement": "excluded"
     },
     {
       "name": "AgentQL",
-      "vendor": "Tiny Fish",
-      "rank": 10,
+      "vendor": "AgentQL (Tiny Fish)",
+      "rank": 12,
       "pricing_free": true,
-      "pricing_paid": "Free developer tier, then usage-based paid plans",
+      "pricing_paid": "Free tier; usage-based paid plans",
       "ai_features": [
-        "Natural-language query language to locate web elements",
-        "AI-resilient selectors that survive layout changes",
-        "Structured data extraction via semantic queries"
+        "Natural-language queries to locate page elements",
+        "AI-resilient selectors that adapt to layout changes",
+        "Structured data extraction for agents"
       ],
       "strengths": [
-        "Query elements by intent rather than brittle CSS/XPath",
-        "Integrates with Playwright and Python/JS SDKs",
-        "Reduces scraper maintenance overhead"
+        "Query-based element targeting without brittle selectors",
+        "Good fit for AI agents navigating dynamic pages",
+        "SDKs for Python and JavaScript"
       ],
-      "best_for": "Building resilient scrapers and agents using semantic natural-language element queries",
+      "best_for": "Agents needing resilient, natural-language element selection",
       "url": "https://www.agentql.com",
-      "sonnet_rank": 9,
-      "rank_agreement": "minor"
-    },
-    {
-      "name": "Scrapfly",
-      "vendor": "Scrapfly",
-      "rank": 11,
-      "pricing_free": true,
-      "pricing_paid": "Free tier, then usage-based pricing",
-      "ai_features": [
-        "AI Browser Agent accepting plain-language goals",
-        "Unblocked browser automation with anti-bot bypass",
-        "LLM-powered extraction API surface"
-      ],
-      "strengths": [
-        "Managed agent, runtime, and extraction API in one",
-        "Strong anti-blocking and proxy infrastructure",
-        "SDKs for Python, JavaScript, Go, Rust"
-      ],
-      "best_for": "Managed AI browser agents running on unblocked browsers for hard-to-scrape sites",
-      "url": "https://scrapfly.io",
       "sonnet_rank": null,
       "rank_agreement": "excluded"
+    },
+    {
+      "name": "Octoparse",
+      "vendor": "Octoparse",
+      "rank": 13,
+      "pricing_free": true,
+      "pricing_paid": "Free plan; paid from ~$99/month",
+      "ai_features": [
+        "AI-assisted auto-detection of data fields",
+        "No-code AI scraping templates"
+      ],
+      "strengths": [
+        "Visual, no-code scraping workflow",
+        "Templates for common sites",
+        "Accessible for non-technical users"
+      ],
+      "best_for": "Non-technical teams doing repeatable research and lead lists",
+      "url": "https://www.octoparse.com",
+      "sonnet_rank": 7,
+      "rank_agreement": "disagree"
     }
   ],
   "_meta": {
     "title": "AI Web Scrapers & Browser Automation",
-    "generated_at": "2026-11-20T15:35:29.739708+00:00"
+    "generated_at": "2026-12-10T01:08:58.959984+00:00",
+    "schema_valid": true,
+    "prompt_hash": "8bb96e518e52",
+    "model": "claude-opus-4-8"
   },
   "notable_sonnet_additions": [
-    "Scrapfly AI Browser Agent",
-    "Wave (Waveterm)",
-    "Octoparse"
+    "Playwright with AI",
+    "Diffbot",
+    "Import.io"
   ],
   "cross_checked": true,
   "sources": [
     "https://www.browse.ai/blog/the-best-ai-web-scraper-tools",
-    "https://scrapfly.io/blog/posts/best-ai-browser-agents",
-    "https://www.firecrawl.dev/blog/browser-automation-tools-comparison",
-    "https://www.vellum.ai/blog/best-firecrawl-alternatives",
-    "https://zackproser.com/blog/firecrawl-vs-apify",
-    "https://www.gumloop.com/blog/apify-vs-firecrawl"
+    "https://www.firecrawl.dev/blog/ai-powered-web-scraping-solutions-2025",
+    "https://myclaw.ai/blog/best-web-scraping-tools",
+    "https://promptsrush.com/blog/firecrawl-vs-apify-vs-browserbase",
+    "https://www.vibereference.com/ai-development/browser-automation-scraping-tools",
+    "https://agentatlas.dev/guides/web-scraping-mcp-servers-compared"
   ]
 }
