@@ -8,7 +8,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+_ws_id = os.environ.get("ANTHROPIC_WORKSPACE_ID", "")
+client = anthropic.Anthropic(
+    api_key=os.environ.get("ANTHROPIC_API_KEY"),
+    default_headers={"anthropic-workspace-id": _ws_id} if _ws_id else {},
+)
 _openai_client = _openai.OpenAI(api_key=os.environ.get("OPENAI_API_KEY")) if os.environ.get("OPENAI_API_KEY") else None
 
 _RANK_RULE = (

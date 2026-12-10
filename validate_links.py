@@ -36,7 +36,11 @@ ITEM_KEYS = ["tools", "models", "platforms", "databases"]
 _include_data = json.loads(INCLUDE_PATH.read_text()) if INCLUDE_PATH.exists() else {}
 _AUTOFIX_ALLOWED_DOMAINS: set[str] = set(_include_data.get("autofix_allowed_domains", []))
 
-_anthropic = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+_ws_id = os.environ.get("ANTHROPIC_WORKSPACE_ID", "")
+_anthropic = anthropic.Anthropic(
+    api_key=os.environ.get("ANTHROPIC_API_KEY"),
+    default_headers={"anthropic-workspace-id": _ws_id} if _ws_id else {},
+)
 
 
 def _load_overrides() -> dict:
