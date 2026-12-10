@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.1] - 2026-12-10
+
+### Added
+- **Programmatic API key rotation** (`check_keys.py`) — two new commands:
+  - `--generate-openai`: fully automated 3-step cycle via OpenAI Admin API (create service account → validate → revoke old); configurable TTL via `--openai-key-ttl` (default 90 days)
+  - `--generate-anthropic`: semi-automated Anthropic rotation (manual key creation in console → validate + update .env/GitHub Secret → auto-archive old key via Anthropic Admin API if `ANTHROPIC_ADMIN_KEY` is set)
+- **`technical.html` Section 15** — API Key Rotation: 3-tier comparison (OpenAI fully automated, Anthropic semi-automated, others manual), flow diagrams, command reference
+
+### Fixed
+- Firecrawl validator: HTTP 410 now treated as valid (endpoint moved, not a revoked key)
+- Anthropic validator: supports org-scoped keys via `ANTHROPIC_WORKSPACE_ID` env var (`anthropic-workspace-id` header)
+
 ## [1.3.0] - 2026-12-09
 
 ### Added

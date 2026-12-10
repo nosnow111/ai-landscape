@@ -51,10 +51,14 @@ python validate_links.py              # validate links only, print report
 python validate_links.py --fix        # validate + auto-fix broken (404) links
 python validate_links.py --dry-run    # show what would be fixed without applying
 
-python check_keys.py                              # validate all 5 API keys live
-python check_keys.py --rotate KEY=newvalue        # validate + write .env + push to GitHub Secret
-python check_keys.py --sync-github                # push all .env values to GitHub Secrets
-python check_keys.py --interactive                # prompted update for any invalid keys
+python check_keys.py                                    # validate all 5 API keys live
+python check_keys.py --rotate KEY=newvalue              # validate + write .env + push to GitHub Secret
+python check_keys.py --generate-openai                  # fully automated OpenAI rotation (Admin API, 90-day TTL)
+python check_keys.py --generate-openai --openai-key-ttl=30  # same with custom TTL
+python check_keys.py --generate-anthropic=sk-ant-...    # semi-automated Anthropic rotation (validate + archive old)
+python check_keys.py --generate-anthropic               # same, prompts for new key interactively
+python check_keys.py --sync-github                      # push all .env values to GitHub Secrets
+python check_keys.py --interactive                      # prompted update for any invalid keys
 ```
 
 ## Content sections
@@ -114,6 +118,13 @@ Human-authored (edit these):
   - `FIRECRAWL_API_KEY` — web research primary (1,000 free/month)
   - `TAVILY_API_KEY` — web research fallback (1,000 free/month)
   - `SERPER_API_KEY` — web research tertiary fallback
+- **Local-only .env keys** (key rotation — never pushed to GitHub Secrets):
+  - `OPENAI_ADMIN_KEY` — org-level admin key for `--generate-openai` (platform.openai.com)
+  - `OPENAI_PROJECT_ID` — OpenAI project ID for service account creation
+  - `OPENAI_SA_ID` — auto-set by `--generate-openai`; used to revoke old service account
+  - `ANTHROPIC_ADMIN_KEY` — `sk-ant-admin01-...` for auto-archive of old keys (requires Console org)
+  - `ANTHROPIC_KEY_ID` — auto-set by `--generate-anthropic`; used to archive old key
+  - `ANTHROPIC_WORKSPACE_ID` — required for org-scoped Anthropic keys (e.g. `wrkspc_...`)
 
 ## Ranking rule (all sections)
 Rankings use a 10–15 smart cutoff defined in `_RANK_RULE` in `generator.py`:
@@ -134,6 +145,8 @@ Claude's training data cuts off at August 2025. The pipeline addresses this: web
 Each section fires 2 queries per run (~36 total with ai_news at 6). Provider priority: Firecrawl (primary, 1,000 free/month) → Tavily (fallback) → Serper (tertiary). Queries support `(query, days, domains)` tuple syntax for variable Tavily parameters. `research_all()` accepts an optional `sections` list to scope a partial run.
 
 ## Key decisions
+- **API key rotation**: OpenAI is fully automated via Admin API (`--generate-openai`, 90-day TTL, service account create + revoke). Anthropic is semi-automated (`--generate-anthropic` — manual create in console, then auto-validate + archive old key via Admin API if `ANTHROPIC_ADMIN_KEY` is set). Tavily/Firecrawl/Serper are manual (`--rotate KEY=val`). Firecrawl returns HTTP 410 for org-scoped keys (endpoint moved) — treated as valid, not an error.
+- **Anthropic org-scoped keys** require `anthropic-workspace-id` header for non-Admin API calls; `ANTHROPIC_WORKSPACE_ID` in .env enables this in `_check_anthropic`. Workspace-scoped keys don't need the header but are tied to one workspace.
 - Static site (no server) keeps hosting free forever on GitHub Pages
 - Content JSON is committed to the repo so the site survives even if the API is unavailable
 - `max_tokens=8192` prevents JSON truncation on longer sections

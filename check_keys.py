@@ -2,21 +2,37 @@
 """
 Validate, rotate, and sync API keys for the ai-landscape pipeline.
 
-Workflow for rotating a key:
+Workflow for rotating a key manually:
   1. Log into the provider dashboard and generate a new key.
   2. Run:  python check_keys.py --rotate TAVILY_API_KEY=newvalue
      This validates the new key, writes it to .env, and pushes it to GitHub Secrets.
 
+Workflow for rotating OpenAI key programmatically (no dashboard needed):
+  Prerequisites: set OPENAI_ADMIN_KEY and OPENAI_PROJECT_ID in .env once.
+  Then run:  python check_keys.py --generate-openai
+  This creates a new service account key via the OpenAI Admin API, validates it,
+  updates .env + GitHub Secret, and revokes the old service account if OPENAI_SA_ID is set.
+
+Workflow for rotating Anthropic key (semi-automated — creation is still manual):
+  Prerequisites: set ANTHROPIC_ADMIN_KEY (sk-ant-admin...) in .env for auto-archive of old key.
+  Step 1: create a new key at console.anthropic.com/settings/keys
+  Step 2: python check_keys.py --generate-anthropic=sk-ant-...
+  This validates the new key, updates .env + GitHub Secret, and archives the old key
+  via the Anthropic Admin API if ANTHROPIC_ADMIN_KEY + ANTHROPIC_KEY_ID are set.
+
 Usage:
-  python check_keys.py                              # validate all keys
-  python check_keys.py --rotate KEY=value           # update .env + GitHub Secret (repeatable)
-  python check_keys.py --sync-github                # push all current .env values → GitHub Secrets
-  python check_keys.py --interactive                # prompted update for any invalid keys
-  python check_keys.py --set KEY=value              # update .env only (no GitHub push)
+  python check_keys.py                                     # validate all keys
+  python check_keys.py --rotate KEY=value                  # update .env + GitHub Secret (repeatable)
+  python check_keys.py --generate-openai                   # programmatic OpenAI key rotation (Admin API)
+  python check_keys.py --generate-anthropic=sk-ant-...     # semi-automated Anthropic rotation
+  python check_keys.py --generate-anthropic                # same, but prompts for the new key
+  python check_keys.py --sync-github                       # push all current .env values → GitHub Secrets
+  python check_keys.py --interactive                       # prompted update for any invalid keys
+  python check_keys.py --set KEY=value                     # update .env only (no GitHub push)
 
 Provider dashboards (key rotation must be done manually there):
   Anthropic  → https://console.anthropic.com/settings/keys
-  OpenAI     → https://platform.openai.com/api-keys
+  OpenAI     → https://platform.openai.com/api-keys  (or use --generate-openai)
   Firecrawl  → https://www.firecrawl.dev/app/api-keys
   Tavily     → https://app.tavily.com/home
   Serper     → https://serper.dev/api-key
@@ -63,7 +79,10 @@ def _mask(val: str) -> str:
 def _check_anthropic(key: str) -> tuple[bool, str]:
     try:
         import anthropic
-        c = anthropic.Anthropic(api_key=key)
+        # Org-scoped keys require anthropic-workspace-id for non-Admin API calls
+        workspace_id = os.environ.get("ANTHROPIC_WORKSPACE_ID", "")
+        extra_headers = {"anthropic-workspace-id": workspace_id} if workspace_id else {}
+        c = anthropic.Anthropic(api_key=key, default_headers=extra_headers)
         c.messages.create(
             model="claude-haiku-4-5-20251001",
             max_tokens=5,
@@ -92,8 +111,9 @@ def _check_firecrawl(key: str) -> tuple[bool, str]:
             json={"url": "https://example.com"},
             timeout=15,
         )
-        # 400/402/429 all mean the key was accepted; 401 = bad key
-        if r.status_code in (200, 400, 402, 429):
+        # 400/402/410/429 all mean the key was accepted; 401 = bad key
+        # 410 = endpoint deprecated/moved but key is still valid
+        if r.status_code in (200, 400, 402, 410, 429):
             return True, f"HTTP {r.status_code}"
         if r.status_code == 401:
             return False, "401 Unauthorized"
@@ -227,6 +247,230 @@ def sync_all_to_github(env: dict):
     print()
 
 
+# ── OpenAI Admin API key rotation ────────────────────────────────────────────
+
+_OPENAI_ADMIN_API = "https://api.openai.com/v1/organization/projects/{project_id}/service_accounts"
+_OPENAI_SA_DELETE = "https://api.openai.com/v1/organization/projects/{project_id}/service_accounts/{sa_id}"
+
+_ANTHROPIC_ADMIN_KEYS = "https://api.anthropic.com/v1/organizations/api_keys"
+_ANTHROPIC_KEY_UPDATE = "https://api.anthropic.com/v1/organizations/api_keys/{key_id}"
+_ANTHROPIC_VERSION    = "2026-10-21"
+
+
+_OPENAI_DEFAULT_TTL_DAYS = 90
+
+
+def generate_openai(ttl_days: int = _OPENAI_DEFAULT_TTL_DAYS) -> bool:
+    """
+    Programmatic OpenAI key rotation via the Admin API — 3-step cycle:
+      1. Create a new service account (returns a fresh API key)
+      2. Validate the new key + update .env / GitHub Secret
+      3. Revoke the old service account (if OPENAI_SA_ID is in .env)
+
+    Requires in .env:
+      OPENAI_ADMIN_KEY   — an org-level admin API key (create once at platform.openai.com)
+      OPENAI_PROJECT_ID  — your OpenAI project ID (Settings → General in the platform)
+    Optional:
+      OPENAI_SA_ID       — service account ID of the current key (auto-set after first run)
+    """
+    load_dotenv(ENV_FILE, override=True)
+    admin_key = os.environ.get("OPENAI_ADMIN_KEY", "")
+    project_id = os.environ.get("OPENAI_PROJECT_ID", "")
+
+    if not admin_key or admin_key.startswith("your_"):
+        print("  ❌ OPENAI_ADMIN_KEY not set in .env")
+        print("     Create an admin key at platform.openai.com → Organization → API keys")
+        print("     Then add to .env:  OPENAI_ADMIN_KEY=sk-admin-...")
+        return False
+    if not project_id:
+        print("  ❌ OPENAI_PROJECT_ID not set in .env")
+        print("     Find it at platform.openai.com → Settings → General")
+        print("     Then add to .env:  OPENAI_PROJECT_ID=proj_...")
+        return False
+
+    headers = {
+        "Authorization": f"Bearer {admin_key}",
+        "Content-Type": "application/json",
+    }
+
+    # Step 1 — create service account
+    expires_in_seconds = ttl_days * 24 * 60 * 60
+    print(f"\nGenerating new OpenAI service account key via Admin API (TTL: {ttl_days} days)…")
+    url = _OPENAI_ADMIN_API.format(project_id=project_id)
+    try:
+        r = requests.post(url, headers=headers, json={
+            "name": "ai-landscape-pipeline",
+            "expires_in_seconds": expires_in_seconds,
+        }, timeout=20)
+    except Exception as e:
+        print(f"  ❌ Request failed: {e}")
+        return False
+
+    if r.status_code != 200:
+        print(f"  ❌ Admin API returned HTTP {r.status_code}: {r.text[:200]}")
+        return False
+
+    data = r.json()
+    new_key = data.get("api_key", {}).get("value", "")
+    new_sa_id = data.get("id", "")
+    if not new_key:
+        print(f"  ❌ Unexpected response — no api_key.value in: {data}")
+        return False
+    print(f"  Service account created: {new_sa_id}")
+    print(f"  New key: {_mask(new_key)}")
+
+    # Step 2 — validate + update .env + GitHub
+    print("  Validating new key…")
+    ok, msg = _check_openai(new_key)
+    if not ok:
+        print(f"  ❌ New key is INVALID: {msg}")
+        print("  Aborting — revoking the new service account to avoid a dangling key.")
+        _revoke_openai_sa(headers, project_id, new_sa_id)
+        return False
+    print("  ✅ Valid")
+    write_env("OPENAI_API_KEY", new_key)
+    write_env("OPENAI_SA_ID", new_sa_id)
+    if _gh_available():
+        push_github_secret("OPENAI_API_KEY", new_key)
+
+    # Step 3 — revoke old service account
+    old_sa_id = os.environ.get("OPENAI_SA_ID", "")
+    if old_sa_id and old_sa_id != new_sa_id:
+        print(f"  Revoking old service account {old_sa_id}…")
+        _revoke_openai_sa(headers, project_id, old_sa_id)
+    elif not old_sa_id:
+        print("  No OPENAI_SA_ID on record — skipping revocation of old key.")
+        print("  Tip: manually revoke any stale keys at platform.openai.com")
+
+    print("  OpenAI key rotation complete.")
+    return True
+
+
+def generate_anthropic(new_key: str = "") -> bool:
+    """
+    Semi-automated Anthropic key rotation — 3-step cycle:
+      1. (Manual) Create a new key at console.anthropic.com/settings/keys
+      2. Pass the new key value here → validate + update .env / GitHub Secret
+      3. Archive the old key via the Admin API if ANTHROPIC_ADMIN_KEY + ANTHROPIC_KEY_ID are set
+
+    Requires in .env:
+      ANTHROPIC_ADMIN_KEY  — an org admin key (sk-ant-admin...) from the Claude Console
+                             Only available to Claude Console organizations, not individual accounts
+    Optional:
+      ANTHROPIC_KEY_ID     — the API key ID of the current key (auto-set after first run)
+                             Used to archive the old key programmatically
+    """
+    load_dotenv(ENV_FILE, override=True)
+    admin_key = os.environ.get("ANTHROPIC_ADMIN_KEY", "")
+
+    if not new_key:
+        print("\nAnthropic does not support programmatic key creation.")
+        print("Step 1 — Create a new key manually:")
+        print("  → https://console.anthropic.com/settings/keys")
+        print("  (Requires a Claude Console organization account)")
+        new_key = input("\nPaste the new key value (sk-ant-...): ").strip()
+    if not new_key:
+        print("  No key provided — aborting.")
+        return False
+
+    # Step 2 — validate + update .env + GitHub
+    print(f"\nValidating new key {_mask(new_key)}…")
+    ok, msg = _check_anthropic(new_key)
+    if not ok:
+        print(f"  ❌ New key is INVALID: {msg}")
+        print("  Aborting — .env and GitHub Secret NOT updated.")
+        return False
+    print("  ✅ Valid")
+    write_env("ANTHROPIC_API_KEY", new_key)
+    if _gh_available():
+        push_github_secret("ANTHROPIC_API_KEY", new_key)
+
+    # Discover + store the new key's ID via the Admin API
+    new_key_id = ""
+    if admin_key and not admin_key.startswith("your_"):
+        new_key_id = _find_anthropic_key_id(admin_key, new_key)
+        if new_key_id:
+            write_env("ANTHROPIC_KEY_ID", new_key_id)
+            print(f"  New key ID stored: {new_key_id}")
+
+    # Step 3 — archive old key
+    old_key_id = os.environ.get("ANTHROPIC_KEY_ID", "")
+    if old_key_id and old_key_id != new_key_id:
+        if not admin_key or admin_key.startswith("your_"):
+            print(f"\n  Tip: set ANTHROPIC_ADMIN_KEY in .env to auto-archive old key {old_key_id}")
+        else:
+            print(f"  Archiving old key {old_key_id}…")
+            _archive_anthropic_key(admin_key, old_key_id)
+    elif not old_key_id:
+        print("  No ANTHROPIC_KEY_ID on record — skipping archive of old key.")
+        if not admin_key or admin_key.startswith("your_"):
+            print("  Tip: set ANTHROPIC_ADMIN_KEY in .env on future runs to enable auto-archive.")
+        print("  Manually retire any stale keys at console.anthropic.com/settings/keys")
+
+    print("  Anthropic key rotation complete.")
+    return True
+
+
+def _find_anthropic_key_id(admin_key: str, key_value: str) -> str:
+    """List all active keys and match by partial_key_hint against the new key's suffix."""
+    headers = {
+        "x-api-key": admin_key,
+        "anthropic-version": _ANTHROPIC_VERSION,
+    }
+    suffix = key_value[-4:] if len(key_value) >= 4 else ""
+    try:
+        r = requests.get(
+            _ANTHROPIC_ADMIN_KEYS,
+            headers=headers,
+            params={"status": "active", "limit": 100},
+            timeout=20,
+        )
+        if r.status_code != 200:
+            print(f"  ⚠️  Could not list keys (HTTP {r.status_code}) — key ID not stored")
+            return ""
+        for entry in r.json().get("data", []):
+            hint = entry.get("partial_key_hint", "")
+            if hint.endswith(suffix):
+                return entry["id"]
+        print("  ⚠️  New key not found in active key list — key ID not stored")
+    except Exception as e:
+        print(f"  ⚠️  Key lookup failed: {e}")
+    return ""
+
+
+def _archive_anthropic_key(admin_key: str, key_id: str):
+    headers = {
+        "x-api-key": admin_key,
+        "anthropic-version": _ANTHROPIC_VERSION,
+        "Content-Type": "application/json",
+    }
+    url = _ANTHROPIC_KEY_UPDATE.format(key_id=key_id)
+    try:
+        r = requests.post(url, headers=headers, json={"status": "archived"}, timeout=20)
+        if r.status_code == 200:
+            print(f"  ✅ Archived {key_id}")
+        else:
+            print(f"  ⚠️  Archive returned HTTP {r.status_code}: {r.text[:120]}")
+            print(f"     Manually archive key {key_id} at console.anthropic.com/settings/keys")
+    except Exception as e:
+        print(f"  ⚠️  Archive request failed: {e}")
+        print(f"     Manually archive key {key_id} at console.anthropic.com/settings/keys")
+
+
+def _revoke_openai_sa(headers: dict, project_id: str, sa_id: str):
+    url = _OPENAI_SA_DELETE.format(project_id=project_id, sa_id=sa_id)
+    try:
+        r = requests.delete(url, headers=headers, timeout=20)
+        if r.status_code in (200, 204):
+            print(f"  ✅ Revoked {sa_id}")
+        else:
+            print(f"  ⚠️  Revoke returned HTTP {r.status_code}: {r.text[:120]}")
+            print(f"     Manually delete service account {sa_id} at platform.openai.com")
+    except Exception as e:
+        print(f"  ⚠️  Revoke request failed: {e}")
+        print(f"     Manually delete service account {sa_id} at platform.openai.com")
+
+
 # ── rotation (validate + write .env + push GitHub) ───────────────────────────
 
 def rotate(key: str, value: str):
@@ -275,6 +519,12 @@ def main():
     )
     parser.add_argument("--rotate", metavar="KEY=VALUE", action="append", default=[],
                         help="Validate new key, write to .env, and push to GitHub Secret")
+    parser.add_argument("--generate-openai", action="store_true",
+                        help="Programmatic OpenAI key rotation via Admin API (requires OPENAI_ADMIN_KEY + OPENAI_PROJECT_ID in .env)")
+    parser.add_argument("--openai-key-ttl", type=int, default=_OPENAI_DEFAULT_TTL_DAYS, metavar="DAYS",
+                        help=f"Expiration in days for the new OpenAI service account key (default: {_OPENAI_DEFAULT_TTL_DAYS})")
+    parser.add_argument("--generate-anthropic", metavar="KEY", nargs="?", const="",
+                        help="Semi-automated Anthropic rotation: validate new key, update .env + GitHub, archive old key (requires ANTHROPIC_ADMIN_KEY in .env for archive step)")
     parser.add_argument("--set", metavar="KEY=VALUE", action="append", default=[],
                         help="Write to .env only (no GitHub push, no validation)")
     parser.add_argument("--sync-github", action="store_true",
@@ -293,6 +543,14 @@ def main():
         if k not in KEYS:
             print(f"Warning: {k} is not a recognized pipeline key")
         write_env(k, v)
+
+    # --generate-openai: Admin API key rotation
+    if args.generate_openai:
+        generate_openai(ttl_days=args.openai_key_ttl)
+
+    # --generate-anthropic: semi-automated rotation (validate + archive old)
+    if args.generate_anthropic is not None:
+        generate_anthropic(new_key=args.generate_anthropic)
 
     # --rotate: validate + .env + GitHub
     for assignment in args.rotate:

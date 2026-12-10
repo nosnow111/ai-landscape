@@ -73,6 +73,7 @@
         <a href="#methodology"   class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">12 Methodology</a>
         <a href="#claudemd"      class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">13 CLAUDE.md</a>
         <a href="#roadmap"       class="bg-emerald-900 hover:bg-emerald-700 text-emerald-200 text-xs px-3 py-1 rounded-full transition-colors">14 Roadmap</a>
+        <a href="#key-rotation"  class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">15 Key Rotation</a>
       </div>
     </div>
   </header>
@@ -1190,6 +1191,7 @@
       <p class="text-slate-500 text-sm mb-6">Spec-driven design, research-first vs iterative, and what we'd do differently</p>
 
       <!-- ── Spec-Driven Design ── -->
+      <div id="methodology-spec">
       <h3 class="font-bold text-slate-700 mb-3 flex items-center gap-2">
         <span class="w-2 h-5 bg-fuchsia-500 rounded-full inline-block"></span>
         Spec-Driven Design for AI Systems
@@ -1284,7 +1286,10 @@
         </p>
       </div>
 
+      </div><!-- /methodology-spec -->
+
       <!-- ── Research-First vs Iterative ── -->
+      <div id="methodology-research">
       <h3 class="font-bold text-slate-700 mb-3 flex items-center gap-2">
         <span class="w-2 h-5 bg-blue-500 rounded-full inline-block"></span>
         Research-First vs Iterative Generation
@@ -1387,7 +1392,10 @@
         </div>
       </div>
 
+      </div><!-- /methodology-research -->
+
       <!-- ── What We'd Do Differently ── -->
+      <div id="methodology-different">
       <h3 class="font-bold text-slate-700 mb-3 flex items-center gap-2">
         <span class="w-2 h-5 bg-amber-500 rounded-full inline-block"></span>
         What We'd Do Differently
@@ -1497,7 +1505,10 @@
 
       </div>
 
+      </div><!-- /methodology-different -->
+
       <!-- Summary table -->
+      <div id="methodology-principles">
       <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Design Principles Summary</p>
       <div class="overflow-x-auto rounded-xl border border-slate-200">
         <table>
@@ -1551,7 +1562,7 @@
             </tr>
           </tbody>
         </table>
-      </div>
+      </div><!-- /methodology-principles -->
     </section>
 
     <!-- ── 13. CLAUDE.md ────────────────────────────────────────────── -->
@@ -1562,6 +1573,7 @@
       </h2>
       <p class="text-slate-500 text-sm mb-6">The project-level instruction file read by Claude Code at the start of every session</p>
 
+      <div id="claudemd-overview">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
         <div class="bg-orange-50 border border-orange-200 rounded-xl p-4">
           <p class="text-xs font-bold text-orange-700 uppercase tracking-wider mb-2">What it is</p>
@@ -1705,7 +1717,10 @@
 
       </div>
 
+      </div><!-- /claudemd-overview -->
+
       <!-- Output section callout -->
+      <div id="claudemd-practices">
       <div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-5 mb-8">
         <p class="text-sm font-bold text-amber-800 mb-2">The missing section: Output</p>
         <p class="text-sm text-slate-600 mb-3">
@@ -1775,7 +1790,7 @@
             <p class="text-xs text-slate-600 mt-1">If a function name explains itself, don't describe it in CLAUDE.md. The file should contain only what isn't derivable by reading the codebase.</p>
           </div>
         </div>
-      </div>
+      </div><!-- /claudemd-practices -->
     </section>
 
     <!-- ── CONTENT SECTIONS MAP ───────────────────────────────────── -->
@@ -1893,6 +1908,198 @@
 
         </div>
 
+    </section>
+
+    <!-- ── 15. API KEY ROTATION ─────────────────────────────────── -->
+    <section id="key-rotation" class="bg-white rounded-2xl shadow-sm card border-cyan-500 p-8">
+      <h2 class="text-xl font-bold text-cyan-700 mb-1 flex items-center gap-2">
+        <span class="bg-cyan-100 text-cyan-700 text-sm font-black w-7 h-7 rounded-full flex items-center justify-center">15</span>
+        API Key Rotation
+      </h2>
+      <p class="text-slate-500 text-sm mb-6">Two strategies: programmatic rotation via Admin API (OpenAI) and manual rotation for providers without key-management APIs</p>
+
+      <!-- Strategy comparison — 3 tiers -->
+      <div id="key-rotation-tiers">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div class="bg-green-50 border border-green-200 rounded-xl p-5">
+          <p class="text-xs font-bold text-green-700 uppercase tracking-wider mb-1">Fully Automated</p>
+          <p class="text-xs text-green-600 mb-3">OpenAI Admin API</p>
+          <p class="text-xs text-slate-600 mb-3">Create + validate + revoke in one command. The Admin API can issue a new service account key and delete the old one without touching the dashboard.</p>
+          <div class="bg-slate-900 rounded-lg p-3 font-mono text-xs text-slate-300 mb-3">
+            <p class="text-green-400">python check_keys.py --generate-openai</p>
+          </div>
+          <p class="text-xs font-semibold text-slate-600 mb-1">Prerequisites (.env):</p>
+          <ul class="text-xs text-slate-500 space-y-1">
+            <li>• <code class="bg-white px-1 rounded">OPENAI_ADMIN_KEY</code></li>
+            <li>• <code class="bg-white px-1 rounded">OPENAI_PROJECT_ID</code></li>
+            <li>• <code class="bg-white px-1 rounded">OPENAI_SA_ID</code> — auto-set</li>
+          </ul>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-5">
+          <p class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-1">Semi-Automated</p>
+          <p class="text-xs text-blue-600 mb-3">Anthropic Admin API</p>
+          <p class="text-xs text-slate-600 mb-3">Creation is still manual (Anthropic has no create-key endpoint). But validation + .env update + archiving the old key all happen automatically via the Admin API.</p>
+          <div class="bg-slate-900 rounded-lg p-3 font-mono text-xs text-slate-300 mb-3">
+            <p class="text-slate-400 mb-1"># 1. Create key at console.anthropic.com</p>
+            <p class="text-blue-400">python check_keys.py --generate-anthropic=sk-ant-...</p>
+          </div>
+          <p class="text-xs font-semibold text-slate-600 mb-1">Prerequisites (.env):</p>
+          <ul class="text-xs text-slate-500 space-y-1">
+            <li>• <code class="bg-white px-1 rounded">ANTHROPIC_ADMIN_KEY</code> — <code class="bg-white px-1 rounded">sk-ant-admin...</code></li>
+            <li>• <code class="bg-white px-1 rounded">ANTHROPIC_KEY_ID</code> — auto-set</li>
+            <li>• Requires Claude Console organization</li>
+          </ul>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
+          <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Manual</p>
+          <p class="text-xs text-slate-500 mb-3">Tavily · Firecrawl · Serper</p>
+          <p class="text-xs text-slate-600 mb-3">No key-management API. Generate a new key in the dashboard, then run <code class="bg-white px-1 rounded">--rotate</code> to validate, write .env, and push to GitHub Secret.</p>
+          <div class="bg-slate-900 rounded-lg p-3 font-mono text-xs text-slate-300 mb-3">
+            <p class="text-cyan-400">python check_keys.py --rotate TAVILY_API_KEY=tvly-...</p>
+          </div>
+          <p class="text-xs font-semibold text-slate-600 mb-1">Provider dashboards:</p>
+          <ul class="text-xs text-slate-500 space-y-1">
+            <li>• firecrawl.dev/app/api-keys</li>
+            <li>• app.tavily.com/home</li>
+            <li>• serper.dev/api-key</li>
+          </ul>
+        </div>
+      </div>
+
+      </div><!-- /key-rotation-tiers -->
+
+      <!-- 3-step rotation flow -->
+      <div id="key-rotation-openai">
+      <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">Rotation Cycles — Step by Step</p>
+      <div class="overflow-x-auto pb-4 mb-6">
+        <div class="flex items-stretch gap-1 min-w-max">
+
+          <div class="flow-node bg-green-700 text-white rounded-xl px-4 py-4 text-center w-44 flex flex-col justify-center">
+            <p class="text-xs font-black text-green-300 uppercase tracking-widest mb-1">Step 1 — Create</p>
+            <p class="text-sm font-bold">New Service Account</p>
+            <div class="border-t border-green-500 my-2"></div>
+            <p class="text-xs text-green-100 font-mono">POST /v1/organization/</p>
+            <p class="text-xs text-green-100 font-mono">projects/{id}/</p>
+            <p class="text-xs text-green-100 font-mono">service_accounts</p>
+            <div class="mt-2 bg-green-800 rounded px-2 py-1">
+              <p class="text-xs text-green-300">Returns: new sk-... + sa_id</p>
+            </div>
+          </div>
+
+          <div class="arrow-right flex items-center"></div>
+
+          <div class="flow-node bg-blue-700 text-white rounded-xl px-4 py-4 text-center w-44 flex flex-col justify-center">
+            <p class="text-xs font-black text-blue-300 uppercase tracking-widest mb-1">Step 2 — Validate</p>
+            <p class="text-sm font-bold">Test + Persist</p>
+            <div class="border-t border-blue-500 my-2"></div>
+            <p class="text-xs text-blue-100">Live API call confirms</p>
+            <p class="text-xs text-blue-100">the new key works</p>
+            <div class="mt-2 bg-blue-800 rounded px-2 py-1">
+              <p class="text-xs text-blue-300">Writes .env + GitHub Secret</p>
+            </div>
+          </div>
+
+          <div class="arrow-right flex items-center"></div>
+
+          <div class="flow-node bg-red-700 text-white rounded-xl px-4 py-4 text-center w-44 flex flex-col justify-center">
+            <p class="text-xs font-black text-red-300 uppercase tracking-widest mb-1">Step 3 — Revoke</p>
+            <p class="text-sm font-bold">Old Service Account</p>
+            <div class="border-t border-red-500 my-2"></div>
+            <p class="text-xs text-red-100 font-mono">DELETE /v1/organization/</p>
+            <p class="text-xs text-red-100 font-mono">projects/{id}/</p>
+            <p class="text-xs text-red-100 font-mono">service_accounts/{sa_id}</p>
+            <div class="mt-2 bg-red-800 rounded px-2 py-1">
+              <p class="text-xs text-red-300">Old key permanently invalidated</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      </div><!-- /key-rotation-openai -->
+
+      <!-- Anthropic flow diagram -->
+      <div id="key-rotation-anthropic">
+      <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4 mt-6">Anthropic Semi-Automated Rotation</p>
+      <div class="overflow-x-auto pb-4 mb-6">
+        <div class="flex items-stretch gap-1 min-w-max">
+
+          <div class="flow-node bg-slate-600 text-white rounded-xl px-4 py-4 text-center w-44 flex flex-col justify-center">
+            <p class="text-xs font-black text-slate-300 uppercase tracking-widest mb-1">Step 1 — Manual</p>
+            <p class="text-sm font-bold">Create Key</p>
+            <div class="border-t border-slate-500 my-2"></div>
+            <p class="text-xs text-slate-300">console.anthropic.com</p>
+            <p class="text-xs text-slate-300">/settings/keys</p>
+            <div class="mt-2 bg-slate-700 rounded px-2 py-1">
+              <p class="text-xs text-slate-400">Returns: new sk-ant-... value</p>
+            </div>
+          </div>
+
+          <div class="arrow-right flex items-center"></div>
+
+          <div class="flow-node bg-blue-700 text-white rounded-xl px-4 py-4 text-center w-44 flex flex-col justify-center">
+            <p class="text-xs font-black text-blue-300 uppercase tracking-widest mb-1">Step 2 — Validate</p>
+            <p class="text-sm font-bold">Test + Persist</p>
+            <div class="border-t border-blue-500 my-2"></div>
+            <p class="text-xs text-blue-100">Live API call confirms</p>
+            <p class="text-xs text-blue-100">the new key works</p>
+            <div class="mt-2 bg-blue-800 rounded px-2 py-1">
+              <p class="text-xs text-blue-300">Writes .env + GitHub Secret</p>
+            </div>
+          </div>
+
+          <div class="arrow-right flex items-center"></div>
+
+          <div class="flow-node bg-orange-700 text-white rounded-xl px-4 py-4 text-center w-44 flex flex-col justify-center">
+            <p class="text-xs font-black text-orange-300 uppercase tracking-widest mb-1">Step 3 — Archive</p>
+            <p class="text-sm font-bold">Old Key</p>
+            <div class="border-t border-orange-500 my-2"></div>
+            <p class="text-xs text-orange-100 font-mono">POST /v1/organizations/</p>
+            <p class="text-xs text-orange-100 font-mono">api_keys/{key_id}</p>
+            <p class="text-xs text-orange-100 font-mono">{"status":"archived"}</p>
+            <div class="mt-2 bg-orange-800 rounded px-2 py-1">
+              <p class="text-xs text-orange-300">Old key permanently deactivated</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-slate-600 mb-6">
+        <span class="font-semibold text-blue-700">Why no create endpoint?</span> Anthropic's Admin API exposes list, retrieve, update, and archive operations on keys — but key creation is intentionally console-only. The <code class="bg-white px-1 rounded">partial_key_hint</code> field (last few chars of the key) is used to match and store the new key's ID after you paste the value, enabling auto-archive on the next rotation.
+      </div>
+
+      </div><!-- /key-rotation-anthropic -->
+
+      <!-- Safety notes -->
+      <div id="key-rotation-safety">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2">OpenAI abort safety</p>
+          <p class="text-xs text-slate-600">If the new key fails validation, the script revokes the newly created service account immediately — no dangling active keys. Only after validation passes does revocation of the old one proceed.</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Admin key vs pipeline key</p>
+          <p class="text-xs text-slate-600"><code class="bg-white px-1 rounded">OPENAI_ADMIN_KEY</code> and <code class="bg-white px-1 rounded">ANTHROPIC_ADMIN_KEY</code> are org-level keys with elevated permissions — they stay in your local .env only. The pipeline keys (<code class="bg-white px-1 rounded">OPENAI_API_KEY</code>, <code class="bg-white px-1 rounded">ANTHROPIC_API_KEY</code>) are what get rotated and pushed to GitHub Secrets.</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">First run</p>
+          <p class="text-xs text-slate-600">On the first rotation run, no old key ID is on record — the script skips revocation/archive and prints a reminder to retire stale keys manually. After the first run, IDs are auto-stored in .env for subsequent rotations.</p>
+        </div>
+      </div>
+
+      <!-- check_keys.py command reference -->
+      <div class="bg-slate-900 rounded-xl p-5 font-mono text-xs text-slate-300 leading-6">
+        <p class="text-slate-500 mb-2"># check_keys.py — full command reference</p>
+        <p><span class="text-cyan-400">python check_keys.py</span>                                        <span class="text-slate-500"># validate all 5 pipeline keys</span></p>
+        <p><span class="text-cyan-400">python check_keys.py --generate-openai</span>                      <span class="text-slate-500"># fully automated OpenAI rotation (Admin API)</span></p>
+        <p><span class="text-cyan-400">python check_keys.py --generate-anthropic=sk-ant-...</span>        <span class="text-slate-500"># semi-automated Anthropic rotation</span></p>
+        <p><span class="text-cyan-400">python check_keys.py --generate-anthropic</span>                   <span class="text-slate-500"># same, but prompts for the new key interactively</span></p>
+        <p><span class="text-cyan-400">python check_keys.py --rotate TAVILY_API_KEY=tvly-...</span>        <span class="text-slate-500"># manual rotate: validate + .env + GitHub</span></p>
+        <p><span class="text-cyan-400">python check_keys.py --sync-github</span>                          <span class="text-slate-500"># push all .env values → GitHub Secrets</span></p>
+        <p><span class="text-cyan-400">python check_keys.py --interactive</span>                          <span class="text-slate-500"># prompted update for any invalid keys</span></p>
+        <p><span class="text-cyan-400">python check_keys.py --set KEY=value</span>                        <span class="text-slate-500"># write to .env only, no validation</span></p>
+      </div>
+      </div><!-- /key-rotation-safety -->
     </section>
 
   </main>
