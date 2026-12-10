@@ -244,6 +244,10 @@ def sync_all_to_github(env: dict):
             push_github_secret(key, val)
         else:
             print(f"  GitHub Secret → {key} skipped (not set locally)")
+    # ANTHROPIC_WORKSPACE_ID is required by the pipeline when using org-scoped keys
+    ws_id = env.get("ANTHROPIC_WORKSPACE_ID", "")
+    if ws_id:
+        push_github_secret("ANTHROPIC_WORKSPACE_ID", ws_id)
     print()
 
 
