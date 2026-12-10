@@ -92,6 +92,7 @@ def checkpoint_complete(stage: str) -> bool:
 def stage_research(sections: list = None) -> dict:
     stage_banner("research", "Tavily web search — all sections queried in parallel")
     from research import research_all, QUERIES
+    from run_log import log as _log
 
     targets = [k for k in (sections or list(QUERIES.keys())) if k in QUERIES]
     print(f"  Sections:  {len(targets)}")
@@ -99,6 +100,7 @@ def stage_research(sections: list = None) -> dict:
     data = research_all(sections=targets)
     elapsed = time.time() - t0
 
+    _log.stage("research", elapsed_s=elapsed, sections=len(data))
     CHECKPOINT_DIR.mkdir(exist_ok=True)
     RESEARCH_CACHE.write_text(json.dumps(data, indent=2))
     print(f"\n  Completed {len(data)} sections in {elapsed:.1f}s")
@@ -138,10 +140,12 @@ def stage_generate(research_data: dict = None, force: bool = False, sections: li
         tag = "[opus+gpt4o]" if key in RANKED_SECTIONS else "[opus only] "
         print(f"    {tag}  {key}")
 
+    from run_log import log as _log
     t0 = time.time()
     run_generation(sections=todo, research_data=research_data)
     elapsed = time.time() - t0
 
+    _log.stage("generate", elapsed_s=elapsed, sections=len(todo))
     print(f"\n  Generated {len(todo)} sections in {elapsed:.1f}s")
     save_checkpoint("generate", {
         "generated": todo,
@@ -153,15 +157,19 @@ def stage_generate(research_data: dict = None, force: bool = False, sections: li
 def stage_validate():
     stage_banner("validate", "Link relevance check + auto-fix — advisory, never blocks build")
     import validate_links
+    from run_log import log as _log
 
+    t0 = time.time()
     results = validate_links.validate_all(verbose=True)
     validate_links.print_summary(results)
 
     # Auto-fix flagged links using Tavily search
     fixed = validate_links.apply_fixes(results, dry_run=False)
 
+    elapsed = time.time() - t0
     ok = sum(1 for r in results if r["flag"] == "✅ ok")
     flagged = len(results) - ok
+    _log.stage("validate", elapsed_s=elapsed, total=len(results), ok=ok, flagged=flagged)
     save_checkpoint("validate", {
         "total": len(results),
         "ok": ok,
@@ -173,9 +181,23 @@ def stage_validate():
 def stage_build():
     stage_banner("build", "Rendering docs/index.html from content/*.json")
     import build
+    from run_log import log as _log
+    from eval import run_semantic_diff_gate
 
+    # Semantic diff gate: warn if content regressed significantly vs last eval baseline
+    diff = run_semantic_diff_gate(verbose=True)
+    if not diff.get("skipped") and not diff["passed"]:
+        print(f"\n  ⚠️  Diff gate FAILED — {len(diff['failures'])} section(s) show large content drops.")
+        print("     Proceeding anyway (advisory); run `python eval.py --save` after manual review.")
+
+    t0 = time.time()
     build.build()
-    save_checkpoint("build", {"output": "docs/index.html"})
+    elapsed = time.time() - t0
+    _log.stage("build", elapsed_s=elapsed, output="docs/index.html",
+               diff_gate_passed=diff.get("passed", True),
+               diff_gate_failures=len(diff.get("failures", [])))
+    save_checkpoint("build", {"output": "docs/index.html",
+                               "diff_gate_passed": diff.get("passed", True)})
 
 
 # ── orchestrator ───────────────────────────────────────────────────────────
@@ -212,6 +234,14 @@ def main():
     )
     args = parser.parse_args()
     sections_filter = [s.strip() for s in args.sections.split(",")] if args.sections else None
+
+    # Initialise observability run log
+    from run_log import log as _log, finish_run as _finish_run
+    mode = ("force" if args.force else
+            f"from={args.from_stage}" if args.from_stage else
+            f"only={args.only}" if args.only else
+            "sections" if sections_filter else "resume")
+    _log.init(mode=mode, sections=sections_filter)
 
     # Print header
     print()
@@ -267,6 +297,8 @@ def main():
     print(f"  [{ts()}]  Pipeline finished.")
     divider("═")
     print()
+
+    _finish_run()
 
 
 if __name__ == "__main__":

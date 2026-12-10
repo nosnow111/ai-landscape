@@ -82,7 +82,7 @@
     <p class="text-blue-200 text-sm italic mt-0.5">"AI is taking over — one benchmark at a time"</p>
     
     <p class="text-blue-300 text-xs mt-0.5">
-      Last updated: 2026-11-20 15:35:28 UTC · Curated by <span class="text-white font-semibold">Vlad Meyman</span> · Ranked by <span class="text-white font-semibold">Claude AI</span> · <a href="about.html#slide-3" class="text-blue-200 underline hover:text-white">How rankings work →</a> · <a href="https://medium.com/@nosnow111/cant-keep-up-with-ai-i-built-a-free-dashboard-that-updates-every-night-8540af8d9167" class="text-blue-200 underline hover:text-white">Project docs →</a>
+      Last updated: 2026-11-20 15:35:28 UTC · Curated by <span class="text-white font-semibold">Vlad Meyman</span> · Ranked by <span class="text-white font-semibold">Claude AI</span> · <a href="about.html#slide-3" class="text-blue-200 underline hover:text-white">How rankings work →</a> · <a href="about.html" class="text-blue-200 underline hover:text-white">Project docs →</a>
     </p>
   </div>
 </header>
@@ -181,7 +181,7 @@
       </div>
       <div class="space-y-1">
         <div class="text-blue-400 text-xs font-bold uppercase tracking-wide mb-1">
-          🏢 Vendor <span class="text-blue-600 font-normal normal-case tracking-normal">· last: 2026-12-09</span>
+          🏢 Vendor <span class="text-blue-600 font-normal normal-case tracking-normal">· last: 2026-12-10</span>
         </div>
         
           
@@ -9449,6 +9449,9 @@ function runSearch(q) {
 </script>
 
 <script>
+  // Per-section last-refreshed timestamps
+  const _sectionRefreshed = {"ai_assistants": "2026-11-20", "ai_news": "2026-12-08", "code_tools": "2026-11-20", "coding_context": "2026-12-05", "databases": "2026-12-05", "emerging_trends": "2026-11-20", "enterprise_apis": "2026-11-20", "fine_tuning": "2026-11-20", "image_gen": "2026-11-20", "llm_optimization": "2026-12-05", "local_inference": "2026-12-09", "mcp_tools": "2026-11-20", "ml_platforms": "2026-11-20", "model_pricing": "2026-12-05", "model_use_cases": "2026-12-09", "models": "2026-11-20", "observability": "2026-12-05", "repositories": "2026-12-05", "video_gen": "2026-11-20", "voice_gen": "2026-12-07", "web_scrapers": "2026-11-20", "workspace": "2026-11-20"};
+
   function showTab(id) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => {
@@ -9460,6 +9463,21 @@ function runSearch(q) {
     if (strip) strip.style.display = id === 'overview' ? '' : 'none';
     window.scrollTo(0, 0);
   }
+
+  // Inject "Updated YYYY-MM-DD" badge into every non-overview tab heading
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.tab-panel:not(#tab-overview)').forEach(panel => {
+      const key = panel.id.replace('tab-', '').replace(/-/g, '_');
+      const date = _sectionRefreshed[key];
+      if (!date) return;
+      const h2 = panel.querySelector('h2');
+      if (!h2) return;
+      const badge = document.createElement('span');
+      badge.className = 'text-xs font-normal text-gray-400 ml-2 align-middle';
+      badge.textContent = 'Updated ' + date;
+      h2.appendChild(badge);
+    });
+  });
 </script>
 </body>
 </html>

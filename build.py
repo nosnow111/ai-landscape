@@ -93,9 +93,19 @@ def build():
         vendor_cache_date = vendor_cache_date  # already set above
         sections["ai_news"]["items"] = ai_news_items + _existing_cache
 
+    # Build per-section last-refreshed map (UTC date string from _meta.generated_at)
+    section_refreshed = {}
+    for sk, sd in sections.items():
+        raw = sd.get("_meta", {}).get("generated_at", "")
+        if raw:
+            try:
+                section_refreshed[sk] = raw[:10]  # "YYYY-MM-DD"
+            except Exception:
+                pass
+
     html = env.get_template("index.html").render(
         sections=sections, refresh_hours=REFRESH_HOURS, config=SITE_CONFIG,
-        vendor_cache_date=vendor_cache_date
+        vendor_cache_date=vendor_cache_date, section_refreshed=section_refreshed
     )
     out = os.path.join(DOCS_DIR, "index.html")
     with open(out, "w") as f:

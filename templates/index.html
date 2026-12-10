@@ -1923,6 +1923,9 @@ function runSearch(q) {
 </script>
 
 <script>
+  // Per-section last-refreshed timestamps
+  const _sectionRefreshed = {{ section_refreshed | tojson }};
+
   function showTab(id) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => {
@@ -1934,6 +1937,21 @@ function runSearch(q) {
     if (strip) strip.style.display = id === 'overview' ? '' : 'none';
     window.scrollTo(0, 0);
   }
+
+  // Inject "Updated YYYY-MM-DD" badge into every non-overview tab heading
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.tab-panel:not(#tab-overview)').forEach(panel => {
+      const key = panel.id.replace('tab-', '').replace(/-/g, '_');
+      const date = _sectionRefreshed[key];
+      if (!date) return;
+      const h2 = panel.querySelector('h2');
+      if (!h2) return;
+      const badge = document.createElement('span');
+      badge.className = 'text-xs font-normal text-gray-400 ml-2 align-middle';
+      badge.textContent = 'Updated ' + date;
+      h2.appendChild(badge);
+    });
+  });
 </script>
 </body>
 </html>

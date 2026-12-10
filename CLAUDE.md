@@ -1,18 +1,22 @@
 # AI Landscape Dashboard
 
 ## What this project does
-A static website that auto-generates AI ecosystem intelligence using a multi-agent pipeline.
-Claude Opus + GPT-4o generate structured JSON content; a build script renders it to HTML;
-GitHub Actions runs on a monthly + daily schedule and commits the result to GitHub Pages.
+A static website that auto-generates AI ecosystem intelligence using an automated dual-model pipeline.
+Claude Opus 4.8 is the primary generator; GPT-4o acts as a critic on ranked sections; deterministic
+stages handle research, validation, and build. GitHub Actions runs on a monthly + daily schedule
+and commits the result to GitHub Pages.
 
 ## Project structure
 ```
 pipeline.py          # Orchestrator: research → generate → validate → build (with checkpoints)
 generator.py         # Calls Claude Opus + GPT-4o → writes content/*.json
 research.py          # Web search (Firecrawl → Tavily → Serper) — runs before generation for live grounding
-validate_links.py    # Validates all URLs via Claude Haiku; auto-fixes only broken (404) links
+validate_links.py    # Validates all URLs via Claude Haiku; auto-fixes only broken (404) links; --grounding flag
 build.py             # Reads content/*.json → renders docs/index.html via Jinja2
 build_standalone.py  # Generates self-contained offline HTML (standalone.html, about-standalone.html)
+schemas.py           # Pydantic v2 models for all 22 sections; validate_section() used in generator retry loop
+eval.py              # Eval harness: golden set, structure checks, Jaccard stability, semantic diff gate
+run_log.py           # Structured per-run observability: LLM call log, token counts, cost estimate, stage timings
 config.json          # Site identity: title, author, tagline, about URL — used by build scripts
 url_overrides.json   # Permanent fix/skip registry for known problem URLs
 include.json         # Whitelist of authoritative domains the auto-fixer may use for replacements
@@ -20,6 +24,8 @@ templates/index.html # Tailwind CSS dashboard with tab navigation
 content/             # Auto-generated JSON files (committed by GitHub Actions)
 docs/                # Auto-generated static site (served by GitHub Pages)
 checkpoints/         # Pipeline stage checkpoints (research, generate, validate, build)
+runs/                # Per-run observability logs (token counts, cost, latency, fallbacks)
+eval_results.json    # Latest eval baseline — used by diff gate and cross-run Jaccard stability
 validation_report.json  # Latest link validation results
 .github/workflows/refresh.yml  # Monthly full + daily news cron + manual trigger
 ```
@@ -134,7 +140,7 @@ Each section fires 2 queries per run (~36 total with ai_news at 6). Provider pri
 - Prompts explicitly request unbiased rankings based on actual usage data
 - Web search (Firecrawl → Tavily → Serper) runs before each Claude call to ground content in live data
 - Enterprise/aggregator reach (AWS Bedrock, Azure OpenAI, Snowflake Cortex, Google Vertex AI) is weighted as a positive ranking signal in the models prompt
-- Research and generation both parallelized with `ThreadPoolExecutor` — all sections run concurrently (~5× faster than sequential)
+- Research and generation both parallelized with `ThreadPoolExecutor` — all sections run concurrently (2–3× faster than sequential in practice; rate-limit-bound, not purely parallelism-bound)
 - Workflow stashes generated files before `git pull --rebase` to avoid "unstaged changes" error, then rebuilds with latest template before committing
 - **config.json**: centralizes site identity (title, author, tagline, about URL). Build scripts load it and pass `config=SITE_CONFIG` to all template renders. Template uses `{{ config.* }}`. Branding changes touch one file only.
 - **News strip**: dark blue bar between nav and main content; two-column Industry | Vendor layout; links to `docs/news.html` for full 20 items. Rendered only on Overview tab.
@@ -154,6 +160,14 @@ Each section fires 2 queries per run (~36 total with ai_news at 6). Provider pri
 - **Generation fallbacks**: GPT-4o promoted to primary for ranked sections if Opus returns empty. Sonnet 4.6 fallback for `ai_news` if Opus fails.
 - **`--only` flag**: always force-runs the named stage regardless of checkpoint state.
 - **`model_pricing` section**: requires research queries — without live pricing data Opus returns non-JSON. Validator skips shared pricing pages (anthropic.com/pricing, openai.com/api/pricing, etc.) via url_overrides.json skip list.
+- **Schema enforcement** (`schemas.py`): Pydantic v2 models for all 22 sections. `validate_section(key, data)` called after every `json.loads()` in generator retry loop; errors injected into re-prompt. `_meta.schema_valid` written per file. 22/22 pass on current content.
+- **Eval harness** (`eval.py`): golden set for 6 key sections + structure checks + cross-run Jaccard stability. Golden set is a sanity/regression guard, NOT true precision@k — it catches "obviously wrong" outputs only. True precision@k requires external authoritative reference rankings (Stack Overflow survey, JetBrains report); recorded as roadmap item E.
+- **Grounding check** (`validate_links.py --grounding`): Haiku-as-judge checks each ranked item against `checkpoints/research_data.json`. Returns SUPPORTED/PARTIAL/NOT_IN_CONTEXT/UNSUPPORTED. Advisory, runs on demand. Full pipeline integration with failure threshold is roadmap item G.
+- **Observability** (`run_log.py`): thread-safe `RunLog` singleton. Tracks model, role, tokens, latency, cost, schema validity per LLM call. Stage timings via `_log.stage()`. Saves to `runs/{datetime}.json`. Standalone: `python run_log.py --compare`.
+- **Spec-hash checkpoint correctness**: `_generate_and_save` now writes `_meta.prompt_hash` (SHA-256 of prompt + context[:200]). Skip guard compares current hash to stored hash — changed prompt spec correctly invalidates the skip, even without `--force`.
+- **Semantic diff gate** (`eval.py --diff-gate`, auto-runs in `stage_build`): compares new content to eval baseline. Fails if item count drops >20% or top-10 Jaccard <0.5. Advisory — never blocks build.
+- **Section staleness badges**: `build.py` extracts `_meta.generated_at` per section → `section_refreshed` dict passed to template. JS injects "Updated YYYY-MM-DD" badge next to each section heading on page load.
+- **Production roadmap** (`docs/technical.html` Section 14): documents remaining gaps (E true precision@k, F rate limiter, G grounding threshold, M CI robustness). No "implemented" section — that's in git history.
 
 ## Refresh strategy and API cost design
 
@@ -186,4 +200,4 @@ Monthly main + daily news is the preferred strategy. The main ranked sections (m
 | **Fly.io** | Free trial only — requires credit card, not permanently free |
 | **Hugging Face Spaces** | Docker tier (needed for Flask) is paid; free tiers are static or Gradio only |
 | **Google Sites** | UI-only drag-and-drop builder — no GitHub integration, no automation support |
-| **GitHub Pages** ✅ | 100% free, integrates directly with Actions workflow, zero ops overhead |
+| **GitHub Pages** ✅ | 100% free, integrates directly with Actions workflow, minimal manual ops |

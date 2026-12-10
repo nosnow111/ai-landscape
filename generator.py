@@ -618,6 +618,8 @@ _MAX_RETRIES = 3
 def generate_section(key: str, section: dict, research_context: str = "",
                      model: str = "claude-opus-4-8") -> dict:
     import time
+    from schemas import validate_section as _validate_section, format_errors_for_prompt
+    from run_log import log as _log
     short = model.split("-")[1]  # "sonnet" or "opus"
     print(f"  Generating [{short}]: {section['title']}")
     context_block = ""
@@ -629,27 +631,68 @@ def generate_section(key: str, section: dict, research_context: str = "",
             "include them — do not limit yourself only to the tools named in the prompt. "
             "Supplement with your own knowledge where the research is incomplete.\n\n"
         )
-    prompt_text = (
+    base_prompt = (
         f"{context_block}{section['prompt']}\n\n"
         "Respond with ONLY valid JSON, no markdown fences, no explanation."
     )
+    schema_error_hint = ""
     for attempt in range(_MAX_RETRIES):
+        t0 = time.time()
+        parse_ok = True
+        schema_valid = True
+        input_tokens = output_tokens = 0
         try:
+            prompt_text = base_prompt
+            if schema_error_hint:
+                prompt_text += f"\n\n{schema_error_hint}"
             message = client.messages.create(
                 model=model,
                 max_tokens=8192,
                 messages=[{"role": "user", "content": prompt_text}],
             )
+            latency_ms = int((time.time() - t0) * 1000)
+            input_tokens  = getattr(message.usage, "input_tokens",  0)
+            output_tokens = getattr(message.usage, "output_tokens", 0)
             raw = message.content[0].text.strip() if message.content else ""
             if not raw:
                 raise ValueError("empty response from API")
-            data = json.loads(raw)
+            try:
+                data = json.loads(raw)
+            except Exception:
+                parse_ok = False
+                raise
+            # Schema validation — re-prompt with specific errors on non-final attempts
+            valid, errors = _validate_section(key, data)
+            schema_valid = valid
+            if not valid:
+                schema_error_hint = format_errors_for_prompt(errors)
+                _log.llm_call(key, model, "primary", input_tokens, output_tokens,
+                              latency_ms, parse_ok=True, schema_valid=False)
+                if attempt < _MAX_RETRIES - 1:
+                    print(f"  [{short}] {section['title']} schema errors (attempt {attempt+1}) — retrying")
+                    for err in errors[:3]:
+                        print(f"    {err}")
+                    continue
+                else:
+                    print(f"  [{short}] {section['title']} schema errors on final attempt — using as-is")
+                    for err in errors[:3]:
+                        print(f"    {err}")
+            else:
+                _log.llm_call(key, model, "primary", input_tokens, output_tokens, latency_ms)
+            import hashlib
+            prompt_hash = hashlib.sha256(base_prompt.encode()).hexdigest()[:12]
             data["_meta"] = {
                 "title": section["title"],
                 "generated_at": datetime.now(timezone.utc).isoformat(),
+                "schema_valid": valid,
+                "prompt_hash": prompt_hash,
+                "model": model,
             }
             return data
         except Exception as e:
+            latency_ms = int((time.time() - t0) * 1000)
+            _log.llm_call(key, model, "primary", input_tokens, output_tokens,
+                          latency_ms, parse_ok=parse_ok, schema_valid=False)
             if attempt < _MAX_RETRIES - 1:
                 wait = 2 ** attempt
                 print(f"  [{short}] {section['title']} attempt {attempt + 1} failed ({e}) — retrying in {wait}s")
@@ -660,6 +703,7 @@ def generate_section(key: str, section: dict, research_context: str = "",
 
 def generate_section_gpt4o(key: str, section: dict, research_context: str = "") -> dict:
     import time
+    from run_log import log as _log
     if not _openai_client:
         raise RuntimeError("OPENAI_API_KEY not set — cannot run GPT-4o cross-check")
     print(f"  Generating [gpt-4o]: {section['title']}")
@@ -673,6 +717,8 @@ def generate_section_gpt4o(key: str, section: dict, research_context: str = "") 
         )
     prompt_text = f"{context_block}{section['prompt']}\n\nRespond with ONLY valid JSON, no markdown fences."
     for attempt in range(_MAX_RETRIES):
+        t0 = time.time()
+        input_tokens = output_tokens = 0
         try:
             response = _openai_client.chat.completions.create(
                 model="gpt-4o",
@@ -686,16 +732,24 @@ def generate_section_gpt4o(key: str, section: dict, research_context: str = "") 
                     {"role": "user", "content": prompt_text},
                 ],
             )
+            latency_ms    = int((time.time() - t0) * 1000)
+            usage         = getattr(response, "usage", None)
+            input_tokens  = getattr(usage, "prompt_tokens",     0) if usage else 0
+            output_tokens = getattr(usage, "completion_tokens", 0) if usage else 0
             raw = response.choices[0].message.content.strip() if response.choices else ""
             if not raw:
                 raise ValueError("empty response from API")
             data = json.loads(raw)
+            _log.llm_call(key, "gpt-4o", "critic", input_tokens, output_tokens, latency_ms)
             data["_meta"] = {
                 "title": section["title"],
                 "generated_at": datetime.now(timezone.utc).isoformat(),
             }
             return data
         except Exception as e:
+            latency_ms = int((time.time() - t0) * 1000)
+            _log.llm_call(key, "gpt-4o", "critic", input_tokens, output_tokens,
+                          latency_ms, parse_ok=False)
             if attempt < _MAX_RETRIES - 1:
                 wait = 2 ** attempt
                 print(f"  [gpt-4o] {section['title']} attempt {attempt + 1} failed ({e}) — retrying in {wait}s")
@@ -753,10 +807,29 @@ def run_generation(sections: list = None, research_data: dict = None):
         else:
             print("  No TAVILY_API_KEY found — skipping web research.")
 
+    def _prompt_hash(key: str, context: str) -> str:
+        import hashlib
+        raw = SECTIONS[key]["prompt"] + context[:200]
+        return hashlib.sha256(raw.encode()).hexdigest()[:12]
+
     def _generate_and_save(key):
         section_research = research_data.get(key, {})
         context = section_research.get("context", "") if isinstance(section_research, dict) else ""
         sources = section_research.get("sources", []) if isinstance(section_research, dict) else []
+
+        # Skip if existing content was produced with the exact same prompt spec + research context.
+        # This catches the case where --force was not passed but the prompt changed between runs.
+        existing_path = os.path.join(CONTENT_DIR, f"{key}.json")
+        current_hash = _prompt_hash(key, context)
+        if os.path.exists(existing_path):
+            try:
+                existing = json.loads(open(existing_path).read())
+                stored_hash = existing.get("_meta", {}).get("prompt_hash")
+                if stored_hash and stored_hash == current_hash:
+                    print(f"  [{key}] prompt+context unchanged — skipping (hash={stored_hash})")
+                    return
+            except Exception:
+                pass
 
         if key in GPT4O_PRIMARY_SECTIONS:
             # GPT-4o is primary (avoids Claude self-promotion bias for use-case recommendations)
@@ -781,7 +854,9 @@ def run_generation(sections: list = None, research_data: dict = None):
                     opus_err = e
                 cross_data = f_cross.result()
                 if opus_err is not None:
+                    from run_log import log as _log
                     print(f"  [{key}] Opus failed ({opus_err}) — using GPT-4o result as primary")
+                    _log.llm_call(key, "claude-opus-4-8", "fallback", 0, 0, 0, fallback_used=True, parse_ok=False)
                     data = cross_data
             data = annotate_agreement(key, data, cross_data)
         else:

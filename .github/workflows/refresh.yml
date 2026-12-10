@@ -85,3 +85,23 @@ jobs:
           git add content/ docs/ validation_report.json
           git diff --staged --quiet || git commit -m "Auto-refresh: $(date -u '+%Y-%m-%d %H:%M UTC')"
           git push
+
+      - name: Notify on failure
+        if: failure()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.mail.yahoo.com
+          server_port: 587
+          username: nosnow111@yahoo.com
+          password: ${{ secrets.YAHOO_APP_PASSWORD }}
+          subject: "AI Landscape refresh FAILED — ${{ github.run_id }}"
+          to: nosnow111@yahoo.com
+          from: nosnow111@yahoo.com
+          body: |
+            The AI Landscape refresh workflow failed.
+
+            Run:      ${{ github.run_id }}
+            Trigger:  ${{ github.event_name }} (${{ github.event.schedule || 'manual' }})
+            Branch:   ${{ github.ref_name }}
+
+            View details: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}

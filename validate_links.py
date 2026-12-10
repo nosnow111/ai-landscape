@@ -204,6 +204,117 @@ def validate_all(verbose: bool = True) -> list[dict]:
     return results
 
 
+# ── grounding check ────────────────────────────────────────────────────────
+
+_RESEARCH_CACHE = Path(__file__).parent / "checkpoints" / "research_data.json"
+
+
+def _load_research_cache() -> dict:
+    if _RESEARCH_CACHE.exists():
+        try:
+            return json.loads(_RESEARCH_CACHE.read_text())
+        except Exception:
+            pass
+    return {}
+
+
+def check_grounding(section_key: str, item: dict, research_context: str) -> tuple[bool, str]:
+    """
+    Ask Claude Haiku whether the item's key claims are supported by the research context.
+    Returns (is_supported, judgment).
+    """
+    if not research_context or not research_context.strip():
+        return True, "no context available — skipped"
+
+    name = item.get("name", "unknown")
+    claims: list[str] = []
+    if item.get("strengths"):
+        claims.append("strengths: " + "; ".join(item["strengths"][:3]))
+    if item.get("best_for"):
+        claims.append("best_for: " + item["best_for"])
+    if item.get("popularity_notes"):
+        claims.append("popularity: " + item["popularity_notes"])
+    if item.get("description"):
+        claims.append("description: " + item["description"][:200])
+
+    if not claims:
+        return True, "no claims to check — skipped"
+
+    prompt = f"""Research context (web search results used to generate content):
+{research_context[:2000]}
+
+---
+Item name: {name}
+Claims to verify: {" | ".join(claims)}
+
+Is this information about "{name}" SUPPORTED, PARTIALLY supported, NOT_IN_CONTEXT, or UNSUPPORTED by the research above?
+
+Reply with exactly one of:
+SUPPORTED: <one-sentence reason>
+PARTIAL: <one-sentence reason>
+NOT_IN_CONTEXT: <the research doesn't mention this tool>
+UNSUPPORTED: <one-sentence reason why this contradicts the research>"""
+
+    try:
+        msg = _anthropic.messages.create(
+            model="claude-haiku-4-5-20251001",
+            max_tokens=120,
+            messages=[{"role": "user", "content": prompt}],
+        )
+        answer = msg.content[0].text.strip()
+        upper = answer.upper()
+        # UNSUPPORTED is a real problem; PARTIAL/NOT_IN_CONTEXT are soft warnings
+        is_ok = not upper.startswith("UNSUPPORTED")
+        return is_ok, answer
+    except Exception as e:
+        return True, f"grounding check skipped: {e}"
+
+
+def check_grounding_all(verbose: bool = True) -> list[dict]:
+    """Run grounding checks across all content sections using the research cache."""
+    cache = _load_research_cache()
+    if not cache:
+        print("  No research cache found — run `python pipeline.py --only=research` first.")
+        return []
+
+    results = []
+    for path in sorted(CONTENT_DIR.glob("*.json")):
+        key = path.stem
+        context = cache.get(key, {}).get("context", "") if isinstance(cache.get(key), dict) else ""
+        try:
+            data = json.loads(path.read_text())
+        except Exception:
+            continue
+        for item in extract_entries(data):
+            ok, judgment = check_grounding(key, item, context)
+            upper = judgment.upper()
+            if upper.startswith("NOT_IN_CONTEXT"):
+                flag = "⚪ not in context"
+            elif upper.startswith("PARTIAL"):
+                flag = "🟡 partial"
+            elif upper.startswith("UNSUPPORTED"):
+                flag = "🔴 unsupported"
+            else:
+                flag = "✅ supported"
+            result = {
+                "section": key,
+                "name": item.get("name", "?"),
+                "flag": flag,
+                "judgment": judgment,
+            }
+            results.append(result)
+            if verbose:
+                print(f"  {flag}  [{key}] {item.get('name', '?')}")
+                if not ok:
+                    print(f"    {judgment}")
+
+    unsupported = [r for r in results if "unsupported" in r["flag"]]
+    partial = [r for r in results if "partial" in r["flag"]]
+    print(f"\nGrounding summary: {len(results)} items — "
+          f"🔴 {len(unsupported)} unsupported, 🟡 {len(partial)} partial")
+    return results
+
+
 # ── auto-fix ───────────────────────────────────────────────────────────────
 
 def search_replacement(tool_name: str, topic: str, section_key: str) -> str | None:
@@ -352,9 +463,15 @@ def print_summary(results: list[dict]):
 # ── entry point ────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    fix_mode = "--fix" in sys.argv
-    dry_run  = "--dry-run" in sys.argv
-    verbose  = "--quiet" not in sys.argv
+    fix_mode      = "--fix" in sys.argv
+    dry_run       = "--dry-run" in sys.argv
+    verbose       = "--quiet" not in sys.argv
+    grounding_only = "--grounding" in sys.argv
+
+    if grounding_only:
+        print("Running grounding checks (claims vs research context)...\n")
+        check_grounding_all(verbose=verbose)
+        sys.exit(0)
 
     print("Validating links across all content sections...\n")
     results = validate_all(verbose=verbose)

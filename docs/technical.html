@@ -53,7 +53,7 @@
       <p class="text-xl text-indigo-300 font-semibold mb-4">Multi-Agent Pipeline Architecture</p>
       <p class="text-slate-400 max-w-2xl text-sm leading-relaxed">
         An automated agentic pipeline that produces a live AI ecosystem intelligence dashboard.
-        Spec-driven generation, RAG-grounded content, dual-model cross-validation, and
+        Spec-driven generation, web-search-grounded content, dual-model cross-validation, and
         checkpoint-based orchestration — served free on GitHub Pages.
       </p>
       <!-- TOC pills -->
@@ -62,7 +62,7 @@
         <a href="#pipeline"      class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">2 Pipeline</a>
         <a href="#agents"        class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">3 Agents</a>
         <a href="#spec"          class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">4 Spec-Driven</a>
-        <a href="#rag"           class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">5 RAG</a>
+        <a href="#rag"           class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">5 Web Grounding</a>
         <a href="#crossval"      class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">6 Cross-Validation</a>
         <a href="#fallback"      class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">7 Fallbacks</a>
         <a href="#parallel"      class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">8 Parallel</a>
@@ -71,6 +71,7 @@
         <a href="#deployment"    class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">11 Deployment</a>
         <a href="#methodology"   class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">12 Methodology</a>
         <a href="#claudemd"      class="bg-slate-800 hover:bg-indigo-800 text-slate-300 text-xs px-3 py-1 rounded-full transition-colors">13 CLAUDE.md</a>
+        <a href="#roadmap"       class="bg-emerald-900 hover:bg-emerald-700 text-emerald-200 text-xs px-3 py-1 rounded-full transition-colors">14 Roadmap</a>
       </div>
     </div>
   </header>
@@ -92,11 +93,11 @@
         </div>
         <div class="bg-indigo-50 rounded-xl p-4 border border-indigo-200">
           <p class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-1">Solution</p>
-          <p class="text-sm text-slate-600">An automated multi-agent pipeline that researches, generates, validates, and publishes structured AI ecosystem intelligence on a recurring schedule.</p>
+          <p class="text-sm text-slate-600">An automated dual-model pipeline (Opus primary, GPT-4o critic, deterministic stages) that researches, generates, validates, and publishes structured AI ecosystem intelligence on a recurring schedule.</p>
         </div>
         <div class="bg-green-50 rounded-xl p-4 border border-green-200">
           <p class="text-xs font-bold text-green-600 uppercase tracking-wider mb-1">Output</p>
-          <p class="text-sm text-slate-600">18-section static dashboard (GitHub Pages) with ranked tools, model comparisons, pricing tables, and daily news — zero ops overhead.</p>
+          <p class="text-sm text-slate-600">18-section static dashboard (GitHub Pages) with ranked tools, model comparisons, pricing tables, and daily news. No dedicated server; email alert fires on any workflow failure.</p>
         </div>
       </div>
 
@@ -124,7 +125,7 @@
           <div class="flow-node bg-amber-600 text-white rounded-xl px-2 py-3 text-center w-24 flex flex-col justify-center">
             <div class="text-2xl mb-1">📄</div>
             <p class="text-xs font-bold">Context Blocks</p>
-            <p class="text-xs text-amber-200 mt-1">RAG grounding</p>
+            <p class="text-xs text-amber-200 mt-1">Web grounding</p>
           </div>
 
           <div class="arrow-right flex items-center"></div>
@@ -454,7 +455,7 @@
         </div>
         <div class="flex justify-center mt-3 text-indigo-400 text-sm font-bold">↓ composed into prompt at runtime</div>
         <div class="mt-3 bg-slate-800 rounded-xl p-3 text-center border border-indigo-700">
-          <p class="text-xs text-indigo-300 font-mono">RAG context block + section.prompt + _RANK_RULE + _URL_RULE → LLM(model) → JSON.parse()</p>
+          <p class="text-xs text-indigo-300 font-mono">web-search context block + section.prompt + _RANK_RULE + _URL_RULE → LLM(model) → JSON.parse() → schema_validate() → [retry with errors if invalid] → content/{key}.json</p>
         </div>
       </div>
 
@@ -466,6 +467,18 @@
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
           <code class="text-xs text-indigo-700 font-bold">_URL_RULE</code>
           <p class="text-xs text-slate-500 mt-1">Official domain only. No comparison sites (g2.com, capterra.com). If the official URL cannot be identified from research data, omit the item entirely.</p>
+        </div>
+      </div>
+
+      <!-- Schema enforcement + prompt hash -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-green-50 border border-green-200 rounded-xl p-4">
+          <p class="text-xs font-bold text-green-700 uppercase tracking-wider mb-2">Pydantic Schema Enforcement — <code class="bg-white px-1 rounded normal-case">schemas.py</code></p>
+          <p class="text-xs text-slate-600">Every section has a Pydantic v2 model. After <code class="bg-white px-1 rounded">JSON.parse()</code>, <code class="bg-white px-1 rounded">validate_section(key, data)</code> is called. On failure, the specific field errors are injected into the next retry prompt. <code class="bg-white px-1 rounded">_meta.schema_valid</code> is written to each content file. 22/22 sections pass on current content.</p>
+        </div>
+        <div class="bg-purple-50 border border-purple-200 rounded-xl p-4">
+          <p class="text-xs font-bold text-purple-700 uppercase tracking-wider mb-2">Prompt Hash — spec change detection</p>
+          <p class="text-xs text-slate-600">Each generated file stores <code class="bg-white px-1 rounded">_meta.prompt_hash</code> (SHA-256 of prompt + research context prefix). The skip guard compares current hash to stored hash — a changed prompt spec correctly invalidates the checkpoint without needing <code class="bg-white px-1 rounded">--force</code>. Also enables bisection when output quality regresses.</p>
         </div>
       </div>
 
@@ -485,29 +498,30 @@
       </div>
     </section>
 
-    <!-- ── 5. RAG ────────────────────────────────────────────────── -->
+    <!-- ── 5. WEB GROUNDING ──────────────────────────────────────── -->
     <section id="rag" class="bg-white rounded-2xl shadow-sm card border-teal-500 p-8">
       <h2 class="text-xl font-bold text-teal-700 mb-1 flex items-center gap-2">
         <span class="bg-teal-100 text-teal-700 text-sm font-black w-7 h-7 rounded-full flex items-center justify-center">5</span>
-        Retrieval-Augmented Generation (RAG)
+        Web-Search Grounding
       </h2>
-      <p class="text-slate-500 text-sm mb-6">Live web grounding overcomes model training cutoffs (Claude cutoff: Aug 2025)</p>
+      <p class="text-slate-500 text-sm mb-2">Live web context injected into prompts to overcome the Aug 2025 training cutoff.</p>
+      <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-1 mb-6 inline-block">Note: this is <strong>retrieval-augmented prompting</strong>, not full RAG. There is no embedding model, no vector store, no chunking strategy, and no relevance ranking. Web search results are truncated and injected as a plain-text context block. The pattern is more precisely: <em>web search → context stuffing → one-shot generation</em>.</p>
 
-      <!-- Without vs With RAG -->
+      <!-- Without vs With grounding -->
       <div class="flex flex-col md:flex-row gap-4 mb-8">
         <div class="flex-1 bg-red-50 border border-red-200 rounded-xl p-4">
-          <p class="text-xs font-bold text-red-600 uppercase tracking-wider mb-2">Without RAG</p>
-          <p class="text-sm text-slate-600">Static knowledge means stale tool rankings, outdated pricing, and no awareness of products released after August 2025.</p>
+          <p class="text-xs font-bold text-red-600 uppercase tracking-wider mb-2">Without Grounding</p>
+          <p class="text-sm text-slate-600">Static training data means stale tool rankings, outdated pricing, and no awareness of products released after August 2025.</p>
         </div>
         <div class="flex items-center justify-center text-2xl text-indigo-400 font-black">→</div>
         <div class="flex-1 bg-teal-50 border border-teal-200 rounded-xl p-4">
-          <p class="text-xs font-bold text-teal-600 uppercase tracking-wider mb-2">With RAG</p>
+          <p class="text-xs font-bold text-teal-600 uppercase tracking-wider mb-2">With Grounding</p>
           <p class="text-sm text-slate-600">Stage 1 runs before every generation. Live web context is injected as <code class="bg-white px-1 rounded text-xs">## Live research data (fetched today)</code> into every prompt.</p>
         </div>
       </div>
 
-      <!-- RAG flow diagram -->
-      <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">RAG Flow — Per Section</p>
+      <!-- Grounding flow diagram -->
+      <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">Grounding Flow — Per Section</p>
       <div class="overflow-x-auto pb-4 mb-6">
         <div class="flex items-stretch gap-1 min-w-max">
 
@@ -589,7 +603,7 @@
         </div>
       </div>
 
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm">
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm mb-4">
         <p class="font-semibold text-slate-700 mb-2">ai_news specialized retrieval</p>
         <ul class="text-slate-600 space-y-1 text-xs">
           <li>• Skips Firecrawl and Serper (no recency filter) — Tavily-only with <code class="bg-white px-1 rounded">topic="news"</code></li>
@@ -597,15 +611,28 @@
           <li>• 6 queries: 4 standard news + 1 vendor+outlet 30-day window + 1 direct vendor blogs — prevents vendor announcements being crowded out by market news</li>
         </ul>
       </div>
+
+      <!-- Grounding check -->
+      <div class="bg-teal-50 border border-teal-200 rounded-xl p-4">
+        <p class="text-xs font-bold text-teal-700 uppercase tracking-wider mb-2">Grounding Check — <code class="bg-white px-1 rounded normal-case">validate_links.py --grounding</code></p>
+        <p class="text-xs text-slate-600 mb-2">After generation, Haiku-as-judge verifies each ranked item's claims against the retrieved research context stored in <code class="bg-white px-1 rounded">checkpoints/research_data.json</code>. Returns one of four verdicts per item:</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+          <div class="bg-green-100 rounded px-2 py-1 text-center"><p class="text-xs font-bold text-green-700">SUPPORTED</p><p class="text-xs text-slate-500">claim backed by context</p></div>
+          <div class="bg-yellow-100 rounded px-2 py-1 text-center"><p class="text-xs font-bold text-yellow-700">PARTIAL</p><p class="text-xs text-slate-500">some support, gaps exist</p></div>
+          <div class="bg-orange-100 rounded px-2 py-1 text-center"><p class="text-xs font-bold text-orange-700">NOT_IN_CONTEXT</p><p class="text-xs text-slate-500">item absent from research</p></div>
+          <div class="bg-red-100 rounded px-2 py-1 text-center"><p class="text-xs font-bold text-red-700">UNSUPPORTED</p><p class="text-xs text-slate-500">contradicts context</p></div>
+        </div>
+        <p class="text-xs text-slate-500 mt-2">Advisory — never blocks build. Pipeline integration with a failure threshold is roadmap item G.</p>
+      </div>
     </section>
 
-    <!-- ── 6. MULTI-AGENT CROSS-VALIDATION ───────────────────────── -->
+    <!-- ── 6. DUAL-MODEL CROSS-VALIDATION ───────────────────────── -->
     <section id="crossval" class="bg-white rounded-2xl shadow-sm card border-blue-500 p-8">
       <h2 class="text-xl font-bold text-blue-700 mb-1 flex items-center gap-2">
         <span class="bg-blue-100 text-blue-700 text-sm font-black w-7 h-7 rounded-full flex items-center justify-center">6</span>
-        Multi-Agent Cross-Validation Pattern
+        Dual-Model Cross-Validation
       </h2>
-      <p class="text-slate-500 text-sm mb-6">Primary + Critic with agreement annotation — disagreements are meaningful signals</p>
+      <p class="text-slate-500 text-sm mb-6">Primary (Opus) + Critic (GPT-4o) with agreement annotation — disagreements are meaningful signals because the models have different training data</p>
 
       <!-- Cross-validation visual diagram -->
       <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">Cross-Validation Flow</p>
@@ -615,7 +642,7 @@
         <div class="flex justify-center mb-4">
           <div class="bg-amber-700 text-white rounded-xl px-8 py-3 text-center">
             <p class="text-xs text-amber-300 font-bold uppercase">Shared Input</p>
-            <p class="text-sm font-bold">Section Spec + RAG Context</p>
+            <p class="text-sm font-bold">Section Spec + Web-Search Context</p>
           </div>
         </div>
 
@@ -780,7 +807,7 @@
         <span class="bg-green-100 text-green-700 text-sm font-black w-7 h-7 rounded-full flex items-center justify-center">8</span>
         Parallel Execution &amp; Coordination
       </h2>
-      <p class="text-slate-500 text-sm mb-6">Nested concurrency — ~5× faster than sequential execution</p>
+      <p class="text-slate-500 text-sm mb-6">Nested concurrency — faster than sequential execution (actual speedup is rate-limit-bound, not purely parallelism-bound)</p>
 
       <!-- Concurrency diagram -->
       <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">Concurrency Model</p>
@@ -846,8 +873,8 @@
           <p class="text-xs text-slate-500 mt-1">concurrent LLM calls (Stage 2)</p>
         </div>
         <div class="text-center bg-indigo-50 border border-indigo-200 rounded-xl p-4">
-          <p class="text-3xl font-black text-indigo-700">~5×</p>
-          <p class="text-xs text-slate-500 mt-1">faster than sequential</p>
+          <p class="text-3xl font-black text-indigo-700">2–3×</p>
+          <p class="text-xs text-slate-500 mt-1">faster than sequential (rate-limit-bound in practice)</p>
         </div>
       </div>
     </section>
@@ -902,6 +929,27 @@
             <p class="text-xs font-bold text-slate-600 uppercase tracking-wider">Content Persistence</p>
           </div>
           <p class="text-xs text-slate-500">All generated JSON is committed to the repo. GitHub Pages serves committed files — the site stays live even if Anthropic or OpenAI APIs go down indefinitely.</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-lg">✅</span>
+            <p class="text-xs font-bold text-slate-600 uppercase tracking-wider">Eval Harness — <code class="bg-white px-1 rounded normal-case">eval.py</code></p>
+          </div>
+          <p class="text-xs text-slate-500">Golden set for 6 key sections checks item presence, rank, and URL on every run. Cross-run Jaccard stability detects unexpected ranking drift. <code class="bg-white px-1 rounded">python eval.py --save</code> updates the baseline; exit code 1 on failures for CI gating.</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-lg">🚦</span>
+            <p class="text-xs font-bold text-slate-600 uppercase tracking-wider">Semantic Diff Gate</p>
+          </div>
+          <p class="text-xs text-slate-500">Before every build, new content is compared against the eval baseline. Fails if item count drops &gt;20% or top-10 Jaccard similarity drops below 0.5 — both signs of a bad generation run. Advisory; never blocks build. Run standalone: <code class="bg-white px-1 rounded">python eval.py --diff-gate</code>.</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-lg">📊</span>
+            <p class="text-xs font-bold text-slate-600 uppercase tracking-wider">Run Observability — <code class="bg-white px-1 rounded normal-case">run_log.py</code></p>
+          </div>
+          <p class="text-xs text-slate-500">Every LLM call is logged: model, role, token counts, latency, cost estimate, fallback flag, parse success, schema validity. Stage timings recorded per pipeline run. Saved to <code class="bg-white px-1 rounded">runs/{datetime}.json</code>. Compare runs: <code class="bg-white px-1 rounded">python run_log.py --compare</code>.</p>
         </div>
       </div>
     </section>
@@ -1048,7 +1096,7 @@
         <span class="bg-indigo-100 text-indigo-700 text-sm font-black w-7 h-7 rounded-full flex items-center justify-center">11</span>
         Deployment Architecture
       </h2>
-      <p class="text-slate-500 text-sm mb-6">Zero-ops static hosting with automated CI/CD via GitHub Actions</p>
+      <p class="text-slate-500 text-sm mb-6">Static hosting with automated CI/CD via GitHub Actions — email alert fires on any workflow failure</p>
 
       <!-- Deployment flow visual -->
       <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">Deployment Flow</p>
@@ -1101,6 +1149,14 @@
             <p class="text-xs text-green-200 mt-1">auto-deploys docs/</p>
           </div>
 
+          <div class="arrow-right flex items-center"></div>
+
+          <div class="flow-node bg-red-700 text-white rounded-xl px-2 py-3 text-center w-24 flex flex-col justify-center">
+            <div class="text-2xl mb-1">📧</div>
+            <p class="text-xs font-bold">Email Alert</p>
+            <p class="text-xs text-red-200 mt-1">on failure only</p>
+          </div>
+
         </div>
       </div>
 
@@ -1116,6 +1172,10 @@
         <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
           <p class="text-xs font-bold text-indigo-700 uppercase tracking-wider mb-2">Standalone build</p>
           <p class="text-xs text-slate-600"><code class="bg-white px-1 rounded">build_standalone.py</code> generates a single self-contained HTML file — Tailwind inlined, all content embedded. Safe to email or share behind firewalls.</p>
+        </div>
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+          <p class="text-xs font-bold text-red-700 uppercase tracking-wider mb-2">Failure alerting</p>
+          <p class="text-xs text-slate-600"><code class="bg-white px-1 rounded">dawidd6/action-send-mail</code> step fires on any job failure — sends run ID, trigger type, and a direct link to the failed Actions run to <code class="bg-white px-1 rounded">nosnow111@yahoo.com</code> via Yahoo SMTP (<code class="bg-white px-1 rounded">YAHOO_APP_PASSWORD</code> secret).</p>
         </div>
       </div>
     </section>
@@ -1164,7 +1224,7 @@
             <p class="text-xs font-black text-indigo-300 uppercase tracking-widest mb-2">Step 2 · Generate</p>
             <p class="text-sm font-bold mb-2">LLM as Implementation</p>
             <ul class="text-xs text-indigo-100 space-y-1">
-              <li>• Prompt = spec + RAG context</li>
+              <li>• Prompt = spec + web-search context</li>
               <li>• Model produces JSON</li>
               <li>• No hand-coded logic</li>
               <li>• Two independent models</li>
@@ -1238,7 +1298,7 @@
         <div class="bg-teal-50 border border-teal-200 rounded-xl p-5">
           <div class="flex items-center gap-2 mb-3">
             <span class="bg-teal-600 text-white text-xs font-bold px-2 py-1 rounded-full">THIS PROJECT</span>
-            <p class="font-bold text-teal-800">Research-First (RAG)</p>
+            <p class="font-bold text-teal-800">Research-First (web grounding)</p>
           </div>
           <div class="space-y-2 mb-4">
             <div class="flex items-start gap-2 text-xs text-slate-600">
@@ -1454,7 +1514,7 @@
               <td class="px-4 py-3"><span class="text-yellow-600 text-xs font-semibold">Partial — prose spec, not machine schema</span></td>
             </tr>
             <tr class="hover:bg-slate-50">
-              <td class="px-4 py-3 font-semibold text-teal-700">Research-first RAG</td>
+              <td class="px-4 py-3 font-semibold text-teal-700">Research-first web grounding</td>
               <td class="px-4 py-3 text-xs text-slate-600">Retrieve live grounding before every generation call</td>
               <td class="px-4 py-3"><span class="text-green-600 text-xs font-semibold">✅ Yes</span></td>
             </tr>
@@ -1769,11 +1829,76 @@
       </div>
     </section>
 
+    <!-- ── PRODUCTION READINESS ROADMAP ─────────────────────────── -->
+    <section id="roadmap" class="bg-white rounded-2xl shadow-sm card border-amber-400 p-8">
+      <h2 class="text-xl font-bold text-amber-700 mb-1 flex items-center gap-2">
+        <span class="bg-amber-100 text-amber-700 text-sm font-black w-7 h-7 rounded-full flex items-center justify-center">14</span>
+        Production Readiness Roadmap
+      </h2>
+      <p class="text-slate-500 text-sm mb-6">Known gaps between current state and a fully production-grade system. Reviewed by DeepSeek V3 against AI engineering best practices (Dec 2026).</p>
+
+      <div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+            <div class="flex items-start gap-3">
+              <span class="text-amber-600 font-bold text-sm mt-0.5 shrink-0">E</span>
+              <div>
+                <p class="text-sm font-semibold text-slate-800">True precision@k eval</p>
+                <p class="text-xs text-slate-600 mt-1">The current golden set in <code class="bg-white px-1 rounded">eval.py</code> is a regression guard ("sanity check"), not true precision@k. It detects obviously wrong outputs but cannot measure quality against an authoritative ranking. True precision@k requires connecting to external reference data: Stack Overflow Developer Survey, JetBrains State of Developer Ecosystem, Similarweb MAU statistics. Until then, golden failures are a forcing function to investigate — not a proof of quality, and golden passes are not a quality certificate.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+            <div class="flex items-start gap-3">
+              <span class="text-amber-600 font-bold text-sm mt-0.5 shrink-0">E</span>
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Dependency pinning &amp; supply chain</p>
+                <p class="text-xs text-slate-600 mt-1"><code class="bg-white px-1 rounded">requirements.txt</code> lists minimum versions but no hash pinning — a compromised package release could silently affect a scheduled run. Gaps: (1) pin with <code class="bg-white px-1 rounded">pip-compile</code> or <code class="bg-white px-1 rounded">uv lock</code>; (2) add Dependabot for automated PR updates; (3) add a short <code class="bg-white px-1 rounded">SECURITY.md</code> documenting key rotation procedure and least-privilege Secret scoping.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+            <div class="flex items-start gap-3">
+              <span class="text-amber-600 font-bold text-sm mt-0.5 shrink-0">F</span>
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Global rate limiter</p>
+                <p class="text-xs text-slate-600 mt-1">Concurrent LLM calls use a <code class="bg-white px-1 rounded">ThreadPoolExecutor</code> but have no per-provider concurrency cap. Under a full 22-section run, Anthropic or OpenAI may return 429s. A <code class="bg-white px-1 rounded">threading.Semaphore</code> per provider with configurable max-concurrency would eliminate this risk.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+            <div class="flex items-start gap-3">
+              <span class="text-amber-600 font-bold text-sm mt-0.5 shrink-0">G</span>
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Grounding coverage &amp; thresholds</p>
+                <p class="text-xs text-slate-600 mt-1">The grounding check runs on demand (<code class="bg-white px-1 rounded">--grounding</code>), not automatically in the pipeline. Integrating it as a pipeline stage and setting a threshold (e.g., fail if &gt;30% of items are UNSUPPORTED) would make it a real quality gate rather than a manual audit tool.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+            <div class="flex items-start gap-3">
+              <span class="text-amber-600 font-bold text-sm mt-0.5 shrink-0">M</span>
+              <div>
+                <p class="text-sm font-semibold text-slate-800">CI workflow robustness</p>
+                <p class="text-xs text-slate-600 mt-1">The GitHub Actions workflow uses <code class="bg-white px-1 rounded">git stash + pull --rebase + stash pop</code> to avoid conflicts when committing generated content. This is fragile under concurrent runs (two jobs racing to push). A dedicated <code class="bg-white px-1 rounded">content</code> branch with a merge-to-main PR step would be fully safe.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+    </section>
+
   </main>
 
   <!-- ── FOOTER ──────────────────────────────────────────────────── -->
   <footer class="bg-slate-900 text-slate-500 text-xs text-center py-8 mt-10">
-    <p class="mb-1">AI Landscape Dashboard · Technical Reference v1.2.0</p>
+    <p class="mb-1">AI Landscape Dashboard · Technical Reference v1.3.0</p>
     <p><a href="index.html" class="text-indigo-400 hover:underline">← Dashboard</a> · <a href="https://github.com/nosnow111/ai-landscape" class="text-indigo-400 hover:underline" target="_blank" rel="noopener">GitHub</a></p>
   </footer>
 
