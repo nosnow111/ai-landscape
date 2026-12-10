@@ -192,13 +192,13 @@ Monthly main + daily news is the preferred strategy. The main ranked sections (m
 `pipeline.py --sections=<keys>` scopes research + generate to named sections and skips validate. `refresh.yml` has two cron entries: monthly full (`--force`) and daily news-only (`--sections=ai_news --force`). `research_all(sections=)` and `stage_generate(sections=)` both accept the filter.
 
 ## Medium article adaptation
-`~/GITHUB/ai_dashboard_medium_drafts/technical_medium.html` — screenshot-based version of `docs/technical.html` for Medium publication. Each section is a captured PNG from `medium_images/`. Repo: `github.com/nosnow111/ai_dashboard_medium_drafts`.
+`~/GITHUB_medium/ai_dashboard_medium_drafts/technical_medium.html` — screenshot-based version of `docs/technical.html` for Medium publication. Each section is a captured PNG from `medium_images/`. Repo: `github.com/nosnow111/ai_dashboard_medium_drafts`.
 
 When `technical.html` changes (new sections, corrected terminology, roadmap updates), this file needs two updates:
 1. Text — section titles, subtitles, header copy in the HTML
 2. Images — regenerate with `python screenshot_sections.py --sections <id,...>` from `ai-landscape/`
 
-`screenshot_sections.py` (in the ai-landscape repo) writes directly to `~/GITHUB/ai_dashboard_medium_drafts/medium_images/`.
+`screenshot_sections.py` (in the ai-landscape repo) writes directly to `~/GITHUB_medium/ai_dashboard_medium_drafts/medium_images/`.
 
 ## Hosting platforms evaluated (and why rejected)
 | Platform | Reason rejected |

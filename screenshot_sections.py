@@ -6,7 +6,7 @@ import os, json, re
 from playwright.sync_api import sync_playwright
 
 DOCS_DIR  = os.path.join(os.path.dirname(__file__), "docs")
-STAFF_DIR = os.path.expanduser("~/GITHUB/ai_dashboard_medium_drafts")
+STAFF_DIR = os.path.expanduser("~/GITHUB_medium/ai_dashboard_medium_drafts")
 IMG_DIR   = os.path.join(STAFF_DIR, "medium_images")
 os.makedirs(IMG_DIR, exist_ok=True)
 
