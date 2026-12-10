@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.3.0] - 2026-12-09
+
+### Added
+- **`local_inference` section** — Top 10 local model runners (Ollama, LM Studio, llama.cpp, Jan, etc.) ranked by adoption; covers platforms, formats, and use cases
+- **`model_use_cases` section** — 18 real-world tasks (Writing, Learning, Work, Coding, Data, Personal) each with best model + runner-up recommendation and free option
+- **`coding_context` section** — Best practices guide for AI coding context files (CLAUDE.md, .cursorrules, copilot-instructions.md, Windsurf rules)
+- **`schemas.py`** — Pydantic v2 models for all 22 sections; `validate_section()` called after every generation attempt; schema errors injected into retry prompt; 22/22 PASS on current content; `_meta.schema_valid` written per file
+- **`eval.py`** — Eval harness: golden set (6 key sections), structure checks, cross-run Jaccard stability, semantic diff gate (`--diff-gate`); auto-runs before build as advisory check
+- **`run_log.py`** — Thread-safe `RunLog` singleton: per-call model, tokens, latency, cost, schema validity; stage timings; saves to `runs/{datetime}.json`; `python run_log.py --compare` for cross-run comparison
+- **`validate_links.py --grounding`** — Haiku-as-judge checks each ranked item against `checkpoints/research_data.json`; returns SUPPORTED/PARTIAL/NOT_IN_CONTEXT/UNSUPPORTED; advisory, runs on demand
+- **Spec-hash checkpoint guard** — `_meta.prompt_hash` (SHA-256 of prompt + context); skip guard invalidates checkpoint when prompt spec changes even without `--force`
+- **Section staleness badges** — `build.py` extracts `_meta.generated_at` per section; JS injects "Updated YYYY-MM-DD" badge next to each section heading
+- **`docs/technical.html`** — Full interactive technical reference (14 sections); deployed at `nosnow111.github.io/ai-landscape/technical.html`; Section 14 is production roadmap (reviewed by DeepSeek V3)
+- **`docs/about.html`** — 7-slide project overview (what it is, how it works, pipeline, quality stack, recovery); linked from dashboard header
+- **Email failure alerting** — GitHub Actions sends email (via Yahoo SMTP) on workflow failure; `YAHOO_APP_PASSWORD` secret required
+- **"Technical design →" link** in dashboard header; "← Live Dashboard" link in technical.html header
+
+### Changed
+- **URL blocklist** — `_URL_RULE` now blocks bizz.ai, opsworks.co, alphacorp.ai, baeseokjae.github.io in addition to prior blocked domains
+- **GPT-4o as primary** for `model_use_cases` to remove Claude self-bias in model recommendations
+- **Section count**: 19 → 22
+- Removed "How Rankings Are Calculated" expandable from dashboard footer (redundant with header "How rankings work →" link)
+
+---
+
 ## [1.2.0] - 2026-11-20
 
 ### Added
