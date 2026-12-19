@@ -1,248 +1,273 @@
 {
-  "summary": "The Model Context Protocol (MCP) ecosystem has exploded past 500+ servers by 2026, becoming the standard way AI agents connect to external tools, data, and APIs. The ecosystem spans aggregator platforms that host hundreds of servers, gateways that add auth and governance for enterprise deployments, and individual servers that unlock specific capabilities like browser automation or code access. This matters because MCP turns isolated LLMs into agents that can act in the real world through a consistent, interoperable interface.",
-  "ecosystem_note": "Aggregators are marketplaces/registries that bundle and distribute many MCP servers, gateways are proxy layers that add authentication, access control, and observability across servers, while individual servers each expose one specific integration or capability to an agent.",
+  "summary": "The Model Context Protocol (MCP) ecosystem has exploded to over 22,000 servers by mid-2026, with governance transferred to the Linux Foundation's AAIF, becoming the standard way for AI agents to call external tools, APIs, and data sources. MCP matters because it provides a universal interface between LLMs and real-world capabilities\u2014filesystems, browsers, databases, SaaS apps\u2014turning passive chatbots into agents that can act. Adoption now spans aggregator marketplaces, enterprise gateways, and thousands of individual servers competing to become the 'app store of the agentic era.'",
+  "ecosystem_note": "Individual MCP servers expose one tool or integration (e.g., Playwright for browsers), aggregators are registries/marketplaces that package and distribute many servers with connection management (e.g., Smithery, Composio), and gateways are proxy/routing layers that handle auth, security, and multiplexing many servers in production (e.g., agentgateway, Cloudflare MCP).",
   "tools": [
     {
-      "name": "Playwright MCP",
-      "vendor": "Microsoft",
+      "name": "Context7 MCP",
+      "vendor": "Upstash",
       "rank": 1,
       "type": "server",
-      "connects_to": "Browser automation \u2014 navigation, form filling, scraping, and end-to-end testing via accessibility tree",
+      "connects_to": "Pulls up-to-date, version-specific library documentation and code examples directly into the LLM context to fix stale training data during coding",
       "pricing_free": true,
-      "pricing_paid": "Free and open source",
+      "pricing_paid": "Free; higher-tier Upstash plans for hosted usage",
       "strengths": [
-        "Highest adoption of any MCP server with 6.6M+ weekly npm downloads",
-        "40.7k GitHub stars",
-        "Leads global MCP search volume (35k-82k monthly searches)",
-        "Backed by Microsoft and the vendor-recommended path for browsing loops"
+        "54,000+ GitHub stars",
+        "890,000 weekly npm downloads",
+        "Essential coding combo with GitHub MCP",
+        "Remote server available"
       ],
-      "best_for": "AI agents that need reliable browser automation and persistent web browsing loops",
-      "url": "https://github.com/microsoft/playwright-mcp",
+      "best_for": "Developers who need current, accurate library docs inside AI coding assistants",
+      "url": "https://github.com/upstash/context7",
       "sonnet_rank": 1,
       "rank_agreement": "strong"
     },
     {
-      "name": "Filesystem MCP Server",
-      "vendor": "Anthropic",
+      "name": "Playwright MCP",
+      "vendor": "Microsoft",
       "rank": 2,
       "type": "server",
-      "connects_to": "Local file read/write, directory navigation, and file manipulation",
+      "connects_to": "Exposes Playwright browser automation through structured accessibility snapshots so AI agents can navigate, click, fill forms, and scrape the web",
       "pricing_free": true,
-      "pricing_paid": "Free and open source",
+      "pricing_paid": "Free (Apache-2.0); self-hosted or cloud",
       "strengths": [
-        "Most universally installed MCP server (15,000+ GitHub stars)",
-        "First server most developers add",
-        "Essential across coding, writing, and research workflows"
+        "35,000 monthly global searches \u2014 highest of any server",
+        "Apache-2.0 open source",
+        "Accessibility-tree approach avoids screenshots",
+        "Self-hosted or cloud deployment"
       ],
-      "best_for": "Any agent workflow requiring local file access as a foundational capability",
+      "best_for": "AI agents performing web automation, testing, and browser-based tasks",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "sonnet_rank": 2,
+      "rank_agreement": "strong"
+    },
+    {
+      "name": "Filesystem MCP Server",
+      "vendor": "Anthropic (modelcontextprotocol)",
+      "rank": 3,
+      "type": "server",
+      "connects_to": "Secure local file read/write/search access for reading, editing, and managing files on disk",
+      "pricing_free": true,
+      "pricing_paid": "Free (open source)",
+      "strengths": [
+        "15,000+ GitHub stars",
+        "Most universally installed server",
+        "First server most developers add",
+        "Reference implementation"
+      ],
+      "best_for": "Virtually every workflow \u2014 coding, writing, research \u2014 needing local file access",
       "url": "https://github.com/modelcontextprotocol/servers",
-      "sonnet_rank": 4,
+      "sonnet_rank": null,
+      "rank_agreement": "excluded"
+    },
+    {
+      "name": "Figma MCP",
+      "vendor": "Figma",
+      "rank": 4,
+      "type": "server",
+      "connects_to": "Gives AI agents access to Figma design files, components, and layout data to generate code from designs",
+      "pricing_free": true,
+      "pricing_paid": "Free with Figma account; paid Figma plans for team features",
+      "strengths": [
+        "23,000 monthly global searches",
+        "Official remote server",
+        "Design-to-code workflows",
+        "First-party vendor support"
+      ],
+      "best_for": "Turning Figma designs into production code via AI agents",
+      "url": "https://www.figma.com/",
+      "sonnet_rank": 5,
       "rank_agreement": "minor"
     },
     {
       "name": "GitHub MCP Server",
       "vendor": "GitHub",
-      "rank": 3,
-      "type": "server",
-      "connects_to": "GitHub repos, issues, pull requests, code search, and Actions",
-      "pricing_free": true,
-      "pricing_paid": "Free; included with GitHub plans",
-      "strengths": [
-        "Third-highest search volume (17k-69k monthly searches)",
-        "Official remote server with OAuth support",
-        "Deep integration with the world's largest code host"
-      ],
-      "best_for": "Coding agents managing repositories, issues, and pull requests",
-      "url": "https://github.com/github/github-mcp-server",
-      "sonnet_rank": null,
-      "rank_agreement": "excluded"
-    },
-    {
-      "name": "Figma MCP Server",
-      "vendor": "Figma",
-      "rank": 4,
-      "type": "server",
-      "connects_to": "Figma design files, components, and design-to-code context",
-      "pricing_free": true,
-      "pricing_paid": "Free with Figma account; paid Figma plans for team features",
-      "strengths": [
-        "Second-highest search volume (23k-74k monthly searches)",
-        "Offers remote server",
-        "Bridges design and code for AI-assisted UI generation"
-      ],
-      "best_for": "Design-to-code workflows and translating Figma designs into implementation",
-      "url": "https://www.figma.com/blog/introducing-figmas-dev-mode-mcp-server/",
-      "sonnet_rank": null,
-      "rank_agreement": "excluded"
-    },
-    {
-      "name": "Composio",
-      "vendor": "Composio",
       "rank": 5,
-      "type": "aggregator",
-      "connects_to": "250+ app integrations (Gmail, Slack, Notion, Jira, etc.) with managed auth",
-      "pricing_free": true,
-      "pricing_paid": "Usage-based paid tiers for higher volume and enterprise features",
-      "strengths": [
-        "Large library of managed integrations with built-in authentication",
-        "Handles OAuth and token management for agents",
-        "SDK-first developer experience"
-      ],
-      "best_for": "Developers who want one platform to give agents authenticated access to many SaaS tools",
-      "url": "https://composio.dev",
-      "sonnet_rank": null,
-      "rank_agreement": "excluded"
-    },
-    {
-      "name": "Context7",
-      "vendor": "Upstash",
-      "rank": 6,
       "type": "server",
-      "connects_to": "Up-to-date library and framework documentation injected into agent context",
+      "connects_to": "Access the GitHub API for file operations, repository management, issues, PRs, and code search",
       "pricing_free": true,
-      "pricing_paid": "Free tier with paid plans for higher limits",
+      "pricing_paid": "Free; enterprise features via GitHub plans",
       "strengths": [
-        "Strong search volume (13k monthly searches)",
-        "Offers remote server",
-        "Solves stale documentation problem for coding agents"
+        "17,000 monthly global searches",
+        "Official remote server",
+        "Essential coding combo with Context7",
+        "First-party vendor support"
       ],
-      "best_for": "Coding agents needing current, version-accurate library documentation",
-      "url": "https://context7.com",
-      "sonnet_rank": null,
-      "rank_agreement": "excluded"
-    },
-    {
-      "name": "Supabase MCP Server",
-      "vendor": "Supabase",
-      "rank": 7,
-      "type": "server",
-      "connects_to": "Supabase Postgres databases, auth, storage, and edge functions",
-      "pricing_free": true,
-      "pricing_paid": "Free; paid Supabase project tiers",
-      "strengths": [
-        "11k monthly searches",
-        "Offers remote server",
-        "Full-stack backend access for agents"
-      ],
-      "best_for": "Agents building and managing full-stack apps on Supabase",
-      "url": "https://supabase.com/docs/guides/getting-started/mcp",
+      "best_for": "AI-driven repository management, code review, and development workflows",
+      "url": "https://github.com/github/github-mcp-server",
       "sonnet_rank": null,
       "rank_agreement": "excluded"
     },
     {
       "name": "Smithery",
       "vendor": "Smithery",
-      "rank": 8,
+      "rank": 6,
       "type": "aggregator",
-      "connects_to": "Registry of thousands of MCP servers with one-click hosted deployment",
+      "connects_to": "MCP registry and connection layer handling OAuth, credentials, and session management across thousands of servers",
       "pricing_free": true,
-      "pricing_paid": "Paid hosting tiers for private and high-usage servers",
+      "pricing_paid": "Freemium \u2014 paid tiers for hosted/managed connections",
       "strengths": [
-        "Largest MCP server registry and discovery platform",
-        "Hosted deployment removes local setup friction",
-        "Central hub for finding and installing servers"
+        "Largest MCP registry and marketplace",
+        "Handles OAuth and credential management",
+        "One-click server installs",
+        "Zaira Base Score 53"
       ],
-      "best_for": "Discovering, hosting, and deploying MCP servers without manual configuration",
-      "url": "https://smithery.ai",
-      "sonnet_rank": null,
-      "rank_agreement": "excluded"
+      "best_for": "Developers who want to discover, install, and manage many MCP servers from one hub",
+      "url": "https://smithery.ai/",
+      "sonnet_rank": 6,
+      "rank_agreement": "strong"
     },
     {
-      "name": "Notion MCP Server",
-      "vendor": "Notion",
+      "name": "Composio",
+      "vendor": "Composio",
+      "rank": 7,
+      "type": "aggregator",
+      "connects_to": "Managed integration platform providing hundreds of pre-built tool connections (SaaS apps, APIs) with auth handled for agents",
+      "pricing_free": true,
+      "pricing_paid": "Freemium \u2014 usage-based and enterprise tiers",
+      "strengths": [
+        "Raised hundreds of millions in funding",
+        "Hundreds of managed integrations",
+        "Enterprise-grade auth and observability",
+        "Leading marketplace contender"
+      ],
+      "best_for": "Teams building production agents that need many authenticated SaaS integrations",
+      "url": "https://composio.dev/",
+      "sonnet_rank": 3,
+      "rank_agreement": "disagree"
+    },
+    {
+      "name": "Supabase MCP",
+      "vendor": "Supabase",
+      "rank": 8,
+      "type": "server",
+      "connects_to": "Lets AI agents query and manage Supabase Postgres databases, auth, and storage directly",
+      "pricing_free": true,
+      "pricing_paid": "Free tier; paid Supabase plans for scale",
+      "strengths": [
+        "11,000 monthly global searches",
+        "Official remote server",
+        "Full backend-as-a-service access",
+        "First-party vendor support"
+      ],
+      "best_for": "Agents that need to read/write application databases and backend data",
+      "url": "https://supabase.com/docs/guides/getting-started/mcp",
+      "sonnet_rank": 7,
+      "rank_agreement": "minor"
+    },
+    {
+      "name": "n8n MCP",
+      "vendor": "n8n",
       "rank": 9,
       "type": "server",
-      "connects_to": "Notion pages, databases, and workspace content",
+      "connects_to": "Connects AI agents to n8n workflow automation, letting them trigger and orchestrate multi-step automations across 400+ apps",
       "pricing_free": true,
-      "pricing_paid": "Free; paid Notion workspace plans",
+      "pricing_paid": "Free self-hosted; paid cloud plans",
       "strengths": [
-        "9,500 monthly searches",
-        "Official remote server with OAuth",
-        "Popular knowledge-base and documentation integration"
+        "9,200 monthly global searches",
+        "Bridges agents to huge automation library",
+        "Self-hostable",
+        "Workflow orchestration"
       ],
-      "best_for": "Agents reading from and writing to Notion workspaces and knowledge bases",
-      "url": "https://developers.notion.com/docs/mcp",
-      "sonnet_rank": null,
-      "rank_agreement": "excluded"
+      "best_for": "Agents that need to trigger complex automation workflows across many apps",
+      "url": "https://n8n.io/mcp/",
+      "sonnet_rank": 8,
+      "rank_agreement": "minor"
     },
     {
-      "name": "n8n MCP Server",
-      "vendor": "n8n",
+      "name": "Notion MCP",
+      "vendor": "Notion",
       "rank": 10,
       "type": "server",
-      "connects_to": "n8n workflow automation with 400+ app nodes triggered by agents",
+      "connects_to": "Read and write Notion pages, databases, and docs so agents can manage knowledge bases and project data",
       "pricing_free": true,
-      "pricing_paid": "Free self-hosted; paid n8n Cloud plans",
+      "pricing_paid": "Free with Notion account; paid Notion plans",
       "strengths": [
-        "9,200 monthly searches",
-        "Bridges agents to a full workflow automation engine",
-        "Enables complex multi-step automations"
+        "9,500 monthly global searches",
+        "Official remote server",
+        "Knowledge-base integration",
+        "First-party vendor support"
       ],
-      "best_for": "Connecting AI agents to automated multi-app workflows",
-      "url": "https://n8n.io/mcp/",
+      "best_for": "Agents managing docs, wikis, and project databases in Notion",
+      "url": "https://www.notion.so/",
       "sonnet_rank": null,
       "rank_agreement": "excluded"
     },
     {
-      "name": "Cloudflare MCP Server",
-      "vendor": "Cloudflare",
+      "name": "Cursor MCP",
+      "vendor": "Anysphere (Cursor)",
       "rank": 11,
-      "type": "gateway",
-      "connects_to": "Remote MCP server hosting with OAuth, Workers, and edge deployment",
+      "type": "server",
+      "connects_to": "Integrates MCP servers into the Cursor AI code editor, exposing custom tools to the in-editor agent",
       "pricing_free": true,
-      "pricing_paid": "Free tier; paid Workers usage-based pricing",
+      "pricing_paid": "Free tier; Pro and Business plans",
       "strengths": [
-        "Managed remote MCP hosting with built-in auth",
-        "Edge-deployed low latency",
-        "Strong enterprise security and observability"
+        "12,000 monthly global searches",
+        "Deep IDE integration",
+        "Remote server support",
+        "Large existing Cursor user base"
       ],
-      "best_for": "Teams deploying production remote MCP servers with auth and scaling",
-      "url": "https://developers.cloudflare.com/agents/model-context-protocol/",
+      "best_for": "Developers extending the Cursor editor's agent with custom MCP tools",
+      "url": "https://cursor.com/",
       "sonnet_rank": null,
       "rank_agreement": "excluded"
+    },
+    {
+      "name": "Cloudflare MCP",
+      "vendor": "Cloudflare",
+      "rank": 12,
+      "type": "gateway",
+      "connects_to": "Hosts and routes remote MCP servers on Cloudflare's edge with built-in OAuth, auth, and global deployment",
+      "pricing_free": true,
+      "pricing_paid": "Free tier; Workers paid plans for scale",
+      "strengths": [
+        "Edge-deployed remote MCP hosting",
+        "Built-in OAuth and security",
+        "Global low-latency delivery",
+        "First-party platform support"
+      ],
+      "best_for": "Teams deploying production remote MCP servers at the edge",
+      "url": "https://developers.cloudflare.com/agents/model-context-protocol/",
+      "sonnet_rank": 10,
+      "rank_agreement": "minor"
     },
     {
       "name": "Zapier MCP",
       "vendor": "Zapier",
-      "rank": 12,
-      "type": "aggregator",
-      "connects_to": "8,000+ app integrations through Zapier's automation platform",
+      "rank": 13,
+      "type": "server",
+      "connects_to": "Exposes Zapier's 7,000+ app integrations to AI agents for triggering actions across SaaS tools",
       "pricing_free": true,
-      "pricing_paid": "Usage-based paid tiers beyond free actions",
+      "pricing_paid": "Free tier; paid Zapier plans by task volume",
       "strengths": [
-        "6,700 monthly searches",
-        "Largest integration catalog of any platform",
-        "Offers remote server with no-code setup"
+        "6,700 monthly global searches",
+        "Largest app integration catalog",
+        "Remote server",
+        "No-code action triggers"
       ],
-      "best_for": "Giving agents instant access to thousands of apps without custom integration",
+      "best_for": "Agents that need to act across thousands of SaaS apps without custom code",
       "url": "https://zapier.com/mcp",
-      "sonnet_rank": 10,
-      "rank_agreement": "minor"
+      "sonnet_rank": null,
+      "rank_agreement": "excluded"
     }
   ],
   "_meta": {
     "title": "MCP Tools & Servers",
-    "generated_at": "2026-12-10T01:08:54.097648+00:00",
+    "generated_at": "2026-12-19T05:06:10.780771+00:00",
     "schema_valid": true,
-    "prompt_hash": "4b8d4ab81f51",
+    "prompt_hash": "2d773d5c7a1a",
     "model": "claude-opus-4-8"
   },
   "notable_sonnet_additions": [
     "GitHub MCP",
-    "Figma MCP",
-    "Supabase MCP",
-    "Notion MCP",
-    "Jira MCP",
-    "Cursor MCP",
-    "n8n MCP"
+    "Seqential Thinking MCP"
   ],
   "cross_checked": true,
   "sources": [
-    "https://www.mcpmanager.ai/blog/mcp-adoption-statistics",
     "https://mymcptools.vercel.app/blog/top-mcp-servers-2026",
-    "https://docs.bswen.com/blog/2026-03-26-most-popular-mcp-servers-2026",
-    "https://docs.bswen.com/blog/2026-03-26-playwright-top-mcp-server",
-    "https://agentsindex.ai/playwright-mcp",
-    "https://skillselion.com/compare/mcp/ship/io.github.microsoft/playwright-mcp/vs/io.github.executeautomation/mcp-playwright"
+    "https://mcpmanager.ai/blog/mcp-adoption-statistics#content",
+    "https://www.shareuhack.com/en/posts/best-mcp-servers-guide-2026",
+    "https://zairalabs.ai/guide/guides/mcp-server-compared",
+    "https://github.com/pedrojaques99/popular-mcp-servers",
+    "https://www.youtube.com/watch?v=CiBwgsM-_ck"
   ]
 }

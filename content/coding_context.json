@@ -1,168 +1,190 @@
 {
-  "summary": "AI coding context files are project-level instruction files that coding assistants automatically load to understand a codebase's conventions, architecture, and constraints before generating code. Each major tool reads a different file (CLAUDE.md for Claude Code, .cursor/rules for Cursor, .github/copilot-instructions.md for Copilot, and so on), though the industry is converging on the shared AGENTS.md standard. The best files are concise, explain the 'why' behind decisions, and capture context the model cannot infer by reading the code itself.",
+  "summary": "AI coding context files are project-level instruction files that coding assistants read before touching your code, giving them the architecture, conventions, and constraints they cannot reliably infer from the source alone. Each major tool reads its own file format and location \u2014 Claude Code uses CLAUDE.md, Cursor uses .cursor/rules, Copilot uses .github/copilot-instructions.md, and so on \u2014 but the underlying discipline is identical: concise, specific, high-signal context that steers generation. The biggest differences are file location, layering behavior (global vs project vs subdirectory), and how aggressively each tool loads the file into the context window on every request.",
   "tools": [
     {
       "name": "CLAUDE.md",
       "tool": "Claude Code",
-      "file_path": "Project root ./CLAUDE.md, ~/.claude/CLAUDE.md (global), subdirectory CLAUDE.md files, and CLAUDE.local.md (personal, gitignored)",
-      "purpose": "Persistent project memory automatically loaded at the start of every Claude Code session, providing build/test/lint commands, code style, architecture summary, workflow permissions, and domain vocabulary.",
-      "limits": "No hard limit, but keep root file under ~200 lines / ~400 tokens of essentials; beyond that rules start getting dropped or ignored.",
+      "file_path": "./CLAUDE.md (project root), ~/.claude/CLAUDE.md (global), and nested CLAUDE.md in subdirectories; CLAUDE.local.md for personal/gitignored overrides",
+      "purpose": "Loaded into Claude Code's context as project memory so Claude knows build/test commands, tech stack, architecture, and team conventions without re-deriving them. Files load top-down: global first, then project root, then subdirectory files lazily.",
+      "limits": "No hard limit, but community guidance is to keep project files under ~200 lines and global files under ~100 lines before rules start dropping or diluting; every line consumes tokens on each session.",
       "tips": [
-        "Include specific bash commands for build, test, and lint rather than vague descriptions.",
-        "Explicitly flag dangerous commands Claude must never run (DROP TABLE, git push --force, data-reset seed scripts).",
-        "Explain the 'why' behind conventions, not just the rule itself.",
-        "Files load top-down: global rules, then project root, then subdirectory (lazy-loaded), then personal CLAUDE.local.md.",
-        "Don't duplicate content the model can infer from the code (e.g. 'Use TypeScript' when the repo is already TypeScript)."
+        "Run /init to scaffold the file, then rewrite it by hand.",
+        "Open with a one-line project description, then the tech stack (facts Claude can't guess like framework and DB versions).",
+        "Document exact command invocations for build, test, lint, run, and deploy \u2014 not the conventional ones.",
+        "Point to the 3\u20135 directories that matter rather than describing them in long prose.",
+        "Use the # key to append instructions on the fly as you work.",
+        "Keep global ~/.claude/CLAUDE.md to universal preferences like commit format and 'never commit directly to main'."
       ],
-      "url": "https://claude.com/resources/articles/using-claude-md-files"
+      "url": "https://docs.anthropic.com/en/docs/claude-code/memory"
     },
     {
-      "name": ".cursor/rules",
+      "name": ".cursor/rules (and legacy .cursorrules)",
       "tool": "Cursor",
-      "file_path": ".cursor/rules/*.mdc (modern, per-rule files) or legacy .cursorrules in project root",
-      "purpose": "Project rules that guide Cursor's AI behavior, allowing scoped, composable instructions with metadata to control when each rule applies (always, auto-attached by glob, agent-requested, or manual).",
-      "limits": "No documented hard limit; individual .mdc rule files should be focused and scoped rather than monolithic.",
+      "file_path": ".cursor/rules/ directory with per-rule .mdc files (current), or a single .cursorrules file in the project root (legacy)",
+      "purpose": "Provides project-specific instructions Cursor follows when generating or editing code \u2014 coding style preferences, framework-specific patterns, and file-structure conventions. The newer .cursor/rules format supports scoped, auto-attached, and always-on rules via MDC metadata.",
+      "limits": "No officially documented hard character limit; keep individual rules focused and scoped to avoid context bloat. Prefer multiple small scoped rules over one large file.",
       "tips": [
-        "Prefer the newer .cursor/rules directory with .mdc files over the deprecated single .cursorrules file.",
-        "Use glob patterns to auto-attach rules only to relevant file types or directories.",
-        "Keep each rule file focused on one concern for better composition.",
-        "Mark foundational conventions as 'always apply' and niche ones as agent-requested."
+        "Migrate from a single .cursorrules file to the .cursor/rules directory for glob-scoped, composable rules.",
+        "Use MDC frontmatter to control when a rule applies (always, auto-attached by file glob, or agent-requested).",
+        "Keep rules prescriptive and testable rather than vague aspirations.",
+        "Store framework-specific patterns and file-structure conventions here rather than generic style already enforced by a linter."
       ],
-      "url": "https://docs.cursor.com/context/rules"
+      "url": "https://www.cursor.com/",
+      "url_auto_fixed": true
     },
     {
       "name": "copilot-instructions.md",
       "tool": "GitHub Copilot",
-      "file_path": ".github/copilot-instructions.md (repo-wide), plus .github/instructions/*.instructions.md for path-scoped rules",
-      "purpose": "Custom repository instructions automatically added to Copilot Chat and agent context to describe coding standards, frameworks, and project conventions.",
-      "limits": "No documented hard character limit; keep concise since instructions are injected into every request.",
+      "file_path": ".github/copilot-instructions.md (repository root, inside .github)",
+      "purpose": "Repository-wide custom instructions automatically added to Copilot Chat and agent requests so suggestions match your project's conventions, preferred libraries, and coding standards.",
+      "limits": "No published hard character limit; GitHub recommends short, self-contained statements since overly long instructions can be ignored or truncated.",
       "tips": [
-        "Place the file at .github/copilot-instructions.md so it applies across the whole repository.",
-        "Use .github/instructions/*.instructions.md with applyTo frontmatter to scope rules to specific paths.",
-        "Write short, self-contained statements rather than long prose.",
-        "Avoid references to external resources the model cannot access."
+        "Keep instructions concise and declarative \u2014 one standard per line or short bullet.",
+        "Describe conventions and preferred libraries, not step-by-step tasks.",
+        "Supplement with path-specific .github/instructions/*.instructions.md files using applyTo globs for scoped rules.",
+        "Avoid references to external resources Copilot can't access at request time."
       ],
       "url": "https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"
     },
     {
-      "name": ".windsurf/rules",
-      "tool": "Windsurf (Cascade)",
-      "file_path": ".windsurf/rules/*.md (workspace rules) or legacy .windsurfrules in project root; global rules via global_rules.md",
-      "purpose": "Rules that steer Windsurf's Cascade agent, defining coding standards and project context with activation modes (always on, manual, model-decision, or glob-based).",
-      "limits": "Roughly 6,000 characters per rules file and 12,000 characters combined across global and workspace rules.",
+      "name": ".windsurf/rules (and legacy .windsurfrules)",
+      "tool": "Windsurf / Cascade",
+      "file_path": ".windsurf/rules/ directory with per-rule files (current), or a single .windsurfrules file in the project root (legacy); global rules configurable in settings",
+      "purpose": "Project-specific instructions the Cascade agent uses for context-aware, agentic multi-step workflows \u2014 enforcing conventions and framework patterns across edits.",
+      "limits": "Windsurf documents a character cap per rules file (historically around 6,000 characters per file, with a combined global+workspace budget); keep rules tight to stay within it.",
       "tips": [
-        "Migrate from the single .windsurfrules file to the .windsurf/rules directory for granular control.",
-        "Use activation modes to control when each rule set is applied.",
-        "Keep rules under the character budget so none are silently truncated.",
-        "Use glob triggers to scope language- or framework-specific rules."
+        "Split rules into the .windsurf/rules directory with activation modes (always-on, manual, model-decided, glob).",
+        "Lean on this for agentic/Cascade workflows where multi-file context matters.",
+        "Stay within the per-file character budget \u2014 trim prose aggressively.",
+        "Use glob-scoped rules so only relevant conventions load per file type."
       ],
       "url": "https://docs.windsurf.com/windsurf/cascade/memories"
     },
     {
       "name": "CONVENTIONS.md / .aider.conf.yml",
       "tool": "Aider",
-      "file_path": "CONVENTIONS.md (referenced via config or --read) and .aider.conf.yml in project root or home directory",
-      "purpose": "CONVENTIONS.md holds coding conventions loaded into the chat as read-only context; .aider.conf.yml configures model, auto-loaded files, and default behavior.",
-      "limits": "No hard limit, but conventions consume context tokens on every request, so keep them tight.",
+      "file_path": "CONVENTIONS.md (any path, loaded via --read or config) and .aider.conf.yml in the project root or home directory",
+      "purpose": "CONVENTIONS.md supplies coding conventions Aider should follow and is typically added as a read-only context file; .aider.conf.yml configures defaults including which files to always load, model settings, and auto-read conventions.",
+      "limits": "No hard limit, but since Aider counts context toward the model's token window, keep conventions short to preserve room for code.",
       "tips": [
-        "Add CONVENTIONS.md to the config so it is loaded read-only on every run.",
-        "Use the 'read' key in .aider.conf.yml to auto-include convention files.",
-        "Keep conventions short and specific to maximize adherence and minimize token cost.",
-        "Store model and API settings in .aider.conf.yml to keep conventions file purely about coding style."
+        "Add conventions as read-only via 'read: CONVENTIONS.md' in .aider.conf.yml so they load every session.",
+        "Keep conventions prescriptive \u2014 language version, preferred libraries, patterns to avoid.",
+        "Use .aider.conf.yml to pin model, edit format, and auto-loaded files for reproducibility.",
+        "Because Aider is token-sensitive, trim anything inferable from the code."
       ],
       "url": "https://aider.chat/docs/usage/conventions.html"
     },
     {
       "name": "AGENTS.md",
-      "tool": "Cross-tool standard (Cursor, Copilot, Aider, Codex, and others)",
-      "file_path": "AGENTS.md in project root (and nested directories); often symlinked from CLAUDE.md to dual-target.",
-      "purpose": "An open, tool-agnostic instruction file adopted by many agents to share one source of project context instead of maintaining tool-specific files.",
-      "limits": "No hard limit; same conciseness principles apply as other context files.",
+      "tool": "Cross-tool (OpenAI Codex, Cursor agent mode, and other AGENTS.md-compatible tools)",
+      "file_path": "AGENTS.md in the project root (and nested directories for scoped guidance)",
+      "purpose": "An emerging cross-tool standard for high-level, task-oriented agent context \u2014 build/test instructions and multi-step workflow guidance \u2014 designed to be shared across multiple AI coding agents. Some teams symlink CLAUDE.md to AGENTS.md to dual-target.",
+      "limits": "No formal limit; follows the same concise-context discipline as other files.",
       "tips": [
-        "Symlink CLAUDE.md to AGENTS.md to serve both Claude Code and AGENTS.md-aware tools from one file.",
-        "Use it when a repo is worked on with multiple assistants (Cursor, Copilot, Codex).",
-        "Keep nested AGENTS.md files for subprojects with distinct conventions.",
-        "Include build/test commands, conventions, and the 'why' as with any context file."
+        "Use AGENTS.md if you want a single file read by multiple agents rather than per-tool duplicates.",
+        "Symlink CLAUDE.md to AGENTS.md to serve Claude Code and AGENTS.md-aware tools from one source.",
+        "Focus on agentic, multi-step instructions (how to run, test, and validate) over static style notes."
       ],
       "url": "https://agents.md"
+    },
+    {
+      "name": ".clinerules",
+      "tool": "Cline",
+      "file_path": ".clinerules file or .clinerules/ directory in the project root",
+      "purpose": "Project instructions that Cline (open-source VS Code agent) loads to follow coding conventions, workflow rules, and project constraints.",
+      "limits": "No documented hard limit; keep concise to conserve context.",
+      "tips": [
+        "Use a .clinerules/ folder to split rules into topic files that can be toggled.",
+        "Document workflow permissions and constraints the agent must respect.",
+        "Keep it code-complementary rather than restating what the repo already shows."
+      ],
+      "url": "https://docs.cline.bot/features/cline-rules"
     }
   ],
   "best_practices": [
     {
-      "title": "Document non-obvious constraints and the 'why'",
-      "description": "Capture context the model cannot infer from reading code: architectural decisions, business constraints, and the reasoning behind conventions. Roughly 90% of ignored-file problems trace back to length, vagueness, or a missing 'why'."
+      "title": "Include only what the tool can't infer from code",
+      "description": "Put build/test/lint/deploy commands, tech-stack facts, architecture decisions, and domain vocabulary that aren't derivable from reading two or three files. If the assistant would figure it out by reading the source, leave it out."
     },
     {
-      "title": "Keep it concise and scannable",
-      "description": "A focused ~400-token file that covers essentials precisely outperforms a sprawling 4,000-token file. Keep root files under ~200 lines so rules aren't dropped from context."
+      "title": "Document non-obvious constraints and rejected alternatives",
+      "description": "Record the 'why' behind decisions \u2014 why a library was chosen, which approaches were tried and rejected and for what reason. This prevents the assistant from re-proposing solutions you've already ruled out."
     },
     {
-      "title": "Include exact commands",
-      "description": "List the precise bash commands for build, test, and lint, and explicitly name commands the agent must never run in production (DROP TABLE, git push --force, data-reset scripts)."
+      "title": "Be specific, prescriptive, and testable",
+      "description": "Write instructions that can be checked against output ('use named exports', 'all API handlers return a typed Result'), not vague aspirations like 'write clean code'. Specificity is what makes the file actually change behavior."
     },
     {
-      "title": "Record rejected alternatives",
-      "description": "Note approaches you deliberately rejected and why, so the agent doesn't reintroduce patterns you've already ruled out."
+      "title": "Keep it short and layered",
+      "description": "Keep project files tight (around 200 lines for Claude Code, under 100 for global) and split by scope \u2014 global preferences, project root, and subdirectory/glob-scoped rules \u2014 so each request loads only relevant context and rules don't get dropped."
     },
     {
-      "title": "Layer and scope your rules",
-      "description": "Use top-down loading: global rules, project root, lazy-loaded subdirectory files, and personal gitignored overrides (e.g. CLAUDE.local.md). Scope tool-specific rules with globs where supported."
+      "title": "Give exact commands, not conventional ones",
+      "description": "Document the precise invocations your project uses (e.g. 'pnpm test:unit', not 'run the tests') so the assistant executes the right thing without guessing or asking."
     },
     {
-      "title": "Define domain vocabulary and conventions",
-      "description": "Document project-specific terms, naming conventions, and the output artifacts/formats the tool should produce, so generated code matches your team's language and expectations."
+      "title": "Point to files instead of describing them in prose",
+      "description": "Reference the 3\u20135 directories or key files that matter and let the assistant read them, rather than writing long explanatory paragraphs that consume tokens and go stale."
     },
     {
-      "title": "Consolidate with AGENTS.md when using multiple tools",
-      "description": "If you run Cursor or Copilot alongside Claude Code, adopt the shared AGENTS.md standard and symlink tool-specific files to it to avoid maintaining divergent copies."
+      "title": "Iterate and treat it like a living prompt",
+      "description": "The file becomes part of every prompt, so refine it based on where the assistant goes wrong, and update it as the codebase and conventions evolve."
+    },
+    {
+      "title": "Dual-target with symlinks when using multiple tools",
+      "description": "If your team uses several assistants, symlink CLAUDE.md to AGENTS.md (or otherwise share one source) so you maintain one set of conventions instead of divergent copies."
     }
   ],
   "common_mistakes": [
     {
-      "mistake": "Duplicating content already evident in the code (e.g. 'Use TypeScript' in a TypeScript repo, or restating ESLint rules).",
-      "fix": "Only document context the model cannot infer by reading the codebase and its config files."
+      "mistake": "Restating things already visible in the code or config",
+      "fix": "Remove anything derivable from the source, package.json, or linter config \u2014 'use TypeScript' when the repo is already TypeScript is pure noise."
     },
     {
-      "mistake": "Writing an overly long file so rules get truncated or ignored.",
-      "fix": "Trim to the essentials and keep root files under ~200 lines; move niche rules to scoped subdirectory files."
+      "mistake": "Writing long explanatory prose",
+      "fix": "Replace paragraphs with concise bullets and file references; prose burns context-window tokens without improving behavior."
     },
     {
-      "mistake": "Being vague ('write clean code', 'follow best practices').",
-      "fix": "Replace vague guidance with specific, testable instructions and concrete commands."
+      "mistake": "Using the file for task tracking or TODOs",
+      "fix": "Keep ephemeral work items in issues or a tracker; the context file is for durable conventions and constraints, not transient tasks."
     },
     {
-      "mistake": "Using the context file as a task tracker or todo list.",
-      "fix": "Keep tasks in issues or a planning doc; reserve context files for durable conventions and constraints."
+      "mistake": "Dumping debugging notes or git history",
+      "fix": "Leave debugging logs and commit history out \u2014 they're transient and the tool can read git itself; keep only lasting decisions."
     },
     {
-      "mistake": "Dumping debugging notes and git history into the file.",
-      "fix": "Exclude ephemeral debugging logs and commit history; they add noise and consume context budget."
+      "mistake": "Being vague and missing the 'why'",
+      "fix": "When a file is ignored, it's usually length, vagueness, or a missing rationale \u2014 make instructions specific and explain the reason behind constraints."
     },
     {
-      "mistake": "Stating rules without explaining why they exist.",
-      "fix": "Add the rationale so the agent applies the rule correctly in novel situations instead of overfitting."
+      "mistake": "Letting the file grow unbounded until rules get dropped",
+      "fix": "Enforce a line budget and split into scoped/subdirectory rules so critical instructions stay within the model's effective context."
     },
     {
-      "mistake": "Maintaining separate, drifting instruction files per tool.",
-      "fix": "Centralize on AGENTS.md (symlinking tool-specific files) so all assistants read one source of truth."
+      "mistake": "Duplicating README or package.json content",
+      "fix": "Don't copy what already lives in standard files; reference them instead and reserve the context file for what those files don't say."
+    },
+    {
+      "mistake": "Maintaining divergent per-tool files by hand",
+      "fix": "Share one source of truth (symlink or a common AGENTS.md) so conventions don't drift between Cursor, Copilot, Claude, and others."
     }
   ],
   "_meta": {
     "title": "AI Coding Context Files",
-    "generated_at": "2026-12-10T01:09:04.071135+00:00",
+    "generated_at": "2026-12-19T05:06:30.338862+00:00",
     "schema_valid": true,
-    "prompt_hash": "ef0a6ab0b2e5",
+    "prompt_hash": "f29a9b8c175c",
     "model": "claude-opus-4-8"
   },
   "sources": [
     "https://www.aiforanything.io/blog/how-to-write-claude-md-file-best-practices",
-    "https://packmind.com/context-engineering-ai-coding/context-engineering-best-practices",
+    "https://baeseokjae.github.io/posts/claude-code-context-management-2026",
     "https://techsy.io/en/blog/claude-md-best-practices",
+    "https://rulesforai.vercel.app/blog/best-ai-coding-rules-2026",
+    "https://aipromptarchitect.co.uk/blog/ai-coding-assistant-comparison-cursor-copilot-windsurf-2026",
     "https://www.keeborg.com/blog/ai-coding-instruction-files-complete-guide",
-    "https://agentrulegen.com/guides/cursorrules-vs-claude-md",
-    "https://skillwright.app/blog/skill-md-vs-cursorrules-vs-windsurf-rules",
-    "https://www.developersdigest.tech/blog/how-to-write-claudemd-the-complete-guide",
-    "https://ikh4ever.medium.com/claude-md-best-practices-the-complete-guide-for-2026-e35e1408cef2",
-    "https://claude.com/resources/articles/using-claude-md-files"
+    "https://dev.to/nishilbhave/claudemd-best-practices-the-complete-2026-guide-435j",
+    "https://www.claudemdeditor.com/what-is-claude-md",
+    "https://thepromptshelf.dev/blog/claude-md-guide"
   ]
 }

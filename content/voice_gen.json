@@ -1,23 +1,21 @@
 {
-  "summary": "The AI voice landscape in 2026 has bifurcated into two mature markets: text-to-speech led by ElevenLabs, whose September 2026 model refresh and 1,200+ voice library make it the quality leader, while hyperscaler offerings (Google, Amazon, Microsoft) dominate on cost and enterprise integration. On the speech-to-text side, Deepgram leads production streaming use cases, OpenAI's Whisper remains the open-source accuracy standard for batch workloads, and AssemblyAI differentiates on low-latency real-time plus speaker diarization and entity recognition. Pricing has largely shifted to per-character (TTS) and per-minute/hour (STT) models, with real-time streaming and voice cloning now the key competitive differentiators.",
+  "summary": "In 2026, the AI voice landscape has matured into near-human quality across both generation and recognition. For text-to-speech, ElevenLabs leads on realism and voice cloning, OpenAI TTS wins on developer simplicity, and the cloud giants (Google, Azure, AWS) dominate on language breadth and volume pricing, while open-source options like Coqui/XTTS and Piper eliminate per-character costs. For speech-to-text, OpenAI Whisper rules private/self-hosted use, Deepgram leads real-time streaming latency, AssemblyAI offers the richest audio-intelligence layer, and challengers like Gladia compete aggressively on price and accuracy.",
   "tts_tools": [
     {
       "name": "ElevenLabs",
       "vendor": "ElevenLabs",
       "rank": 1,
       "pricing_free": true,
-      "pricing_paid": "$40-$80 per million characters (API rates); subscription tiers from ~$5/mo",
+      "pricing_paid": "Starter $5/mo, Creator $22/mo, Pro $99/mo, Scale/Business and enterprise tiers",
       "voice_cloning": true,
-      "languages": "30+ native-quality languages",
+      "languages": "32+ languages",
       "streaming": true,
       "strengths": [
-        "#1 quality in blind tests",
-        "1,200+ voices",
-        "Instant and professional voice cloning",
-        "Full audio platform (dubbing, sound effects)",
-        "Newest models launched September 2026"
+        "Industry-leading voice naturalness and expressiveness",
+        "Instant and professional voice cloning from seconds of audio",
+        "Multiple models to trade off quality, latency, and cost"
       ],
-      "best_for": "Highest-quality voice generation, new TTS builds, content creation",
+      "best_for": "Podcasts, audiobooks, and high-quality expressive narration",
       "url": "https://elevenlabs.io"
     },
     {
@@ -25,222 +23,239 @@
       "vendor": "OpenAI",
       "rank": 2,
       "pricing_free": false,
-      "pricing_paid": "$15 per million characters (tts-1)",
+      "pricing_paid": "$15 per 1M characters (tts-1), $30 per 1M characters (tts-1-hd)",
       "voice_cloning": false,
-      "languages": "Multilingual (follows Whisper language set); ~13 voices",
+      "languages": "Multilingual (follows Whisper language coverage, ~50+)",
       "streaming": true,
       "strengths": [
-        "Extremely clean single-endpoint API",
-        "tts-1-hd competitive naturalness",
-        "Same API key as GPT/Whisper",
-        "Cheap at low volumes",
-        "Stream support for real-time apps"
+        "Best quality-to-simplicity ratio for developers",
+        "Seamless integration with the OpenAI API stack",
+        "Simple pricing and clean preset voices"
       ],
-      "best_for": "Developers already in the OpenAI stack needing simple, low-cost TTS",
+      "best_for": "App and product voice interfaces built within the OpenAI ecosystem",
       "url": "https://platform.openai.com/docs/guides/text-to-speech"
     },
     {
-      "name": "Google Cloud Text-to-Speech / WaveNet",
+      "name": "Google Cloud TTS / WaveNet",
       "vendor": "Google Cloud",
       "rank": 3,
       "pricing_free": true,
-      "pricing_paid": "~$16 per million characters (WaveNet/Neural2); Standard voices cheaper",
-      "voice_cloning": true,
-      "languages": "50+ languages and variants",
+      "pricing_paid": "Standard $4/1M chars, WaveNet/Neural2 $16/1M chars, free tier up to 1M chars/mo",
+      "voice_cloning": false,
+      "languages": "50+ languages, 380+ voices",
       "streaming": true,
       "strengths": [
-        "WaveNet and Neural2 high-quality voices",
-        "Deep GCP integration",
-        "Custom Voice option",
-        "SSML support",
-        "Reliable global scale"
+        "Massive language and voice breadth",
+        "Volume pricing and enterprise compliance",
+        "Reliable, scalable cloud infrastructure"
       ],
-      "best_for": "Enterprise apps on Google Cloud needing broad language coverage",
+      "best_for": "Large-scale multilingual deployments needing language coverage",
       "url": "https://cloud.google.com/text-to-speech"
+    },
+    {
+      "name": "Microsoft Azure TTS (Neural TTS)",
+      "vendor": "Microsoft",
+      "rank": 4,
+      "pricing_free": true,
+      "pricing_paid": "$16 per 1M characters for neural voices, free tier 0.5M chars/mo",
+      "voice_cloning": true,
+      "languages": "140+ languages and locales, 400+ voices",
+      "streaming": true,
+      "strengths": [
+        "Widest language and locale coverage",
+        "Custom Neural Voice cloning with enterprise controls",
+        "Strong compliance and enterprise integration"
+      ],
+      "best_for": "Enterprise applications needing broad language and compliance support",
+      "url": "https://azure.microsoft.com/en-us/products/ai-services/text-to-speech"
     },
     {
       "name": "Amazon Polly",
       "vendor": "Amazon Web Services",
-      "rank": 4,
+      "rank": 5,
       "pricing_free": true,
-      "pricing_paid": "$4 per million characters (standard); $16 per million (neural)",
+      "pricing_paid": "$4/1M chars standard, $16/1M chars neural, free tier 5M chars/mo first year",
       "voice_cloning": false,
       "languages": "40+ languages and variants",
       "streaming": true,
       "strengths": [
-        "Lowest per-character cost among majors",
-        "Neural TTS voices",
-        "Native AWS/S3/Lambda integration",
-        "Speech marks and SSML",
-        "Highly scalable"
+        "Deep AWS ecosystem integration",
+        "Cost-effective at scale",
+        "Reliable neural voices with SSML control"
       ],
-      "best_for": "Budget-conscious, high-volume TTS within the AWS ecosystem",
+      "best_for": "AWS-native applications needing cost-effective TTS at scale",
       "url": "https://aws.amazon.com/polly/"
     },
     {
-      "name": "Microsoft Azure Neural TTS",
-      "vendor": "Microsoft",
-      "rank": 5,
-      "pricing_free": true,
-      "pricing_paid": "~$16 per million characters (neural); custom neural voice higher",
-      "voice_cloning": true,
-      "languages": "140+ languages and variants",
-      "streaming": true,
-      "strengths": [
-        "Largest language/locale coverage",
-        "Custom Neural Voice",
-        "Enterprise compliance and security",
-        "SSML and styles/emotions",
-        "Deep Azure integration"
-      ],
-      "best_for": "Enterprise and global applications requiring maximum language coverage",
-      "url": "https://azure.microsoft.com/en-us/products/ai-services/text-to-speech"
-    },
-    {
-      "name": "Cartesia",
+      "name": "Cartesia (Sonic)",
       "vendor": "Cartesia",
       "rank": 6,
       "pricing_free": true,
-      "pricing_paid": "Usage-based; from ~$5/mo tiers",
+      "pricing_paid": "Pro from $49/mo, usage-based API pricing, enterprise tiers",
       "voice_cloning": true,
       "languages": "15+ languages",
       "streaming": true,
       "strengths": [
-        "Ultra-low latency real-time synthesis",
-        "Sonic streaming models",
-        "Voice cloning",
-        "Optimized for conversational/voice agents"
+        "Ultra-low latency (~90ms) real-time streaming",
+        "High-quality voice cloning",
+        "Optimized for conversational voice agents"
       ],
-      "best_for": "Real-time voice agents and low-latency streaming applications",
+      "best_for": "Real-time conversational voice agents requiring minimal latency",
       "url": "https://cartesia.ai"
+    },
+    {
+      "name": "PlayHT (Play.ai)",
+      "vendor": "PlayHT",
+      "rank": 7,
+      "pricing_free": true,
+      "pricing_paid": "Creator $31.20/mo, Unlimited $99/mo, enterprise API tiers",
+      "voice_cloning": true,
+      "languages": "100+ languages",
+      "streaming": true,
+      "strengths": [
+        "Low-latency real-time voice generation",
+        "Instant voice cloning",
+        "Strong API for voice agents"
+      ],
+      "best_for": "Developers building real-time voice AI agents",
+      "url": "https://play.ht"
     },
     {
       "name": "Murf AI",
       "vendor": "Murf AI",
-      "rank": 7,
-      "pricing_free": true,
-      "pricing_paid": "From ~$29/mo (Creator); Enterprise custom",
-      "voice_cloning": true,
-      "languages": "20+ languages",
-      "streaming": false,
-      "strengths": [
-        "Polished browser studio for non-technical users",
-        "120+ voices",
-        "Voice editing and sync with media",
-        "Collaboration features"
-      ],
-      "best_for": "Marketers and creators producing voiceovers without coding",
-      "url": "https://murf.ai"
-    },
-    {
-      "name": "PlayHT",
-      "vendor": "PlayHT (Play.ai)",
       "rank": 8,
       "pricing_free": true,
-      "pricing_paid": "From ~$31/mo; API usage-based",
+      "pricing_paid": "Creator $29/mo, Business $99/mo, enterprise tiers",
       "voice_cloning": true,
-      "languages": "30+ languages",
-      "streaming": true,
+      "languages": "20+ languages, 200+ voices",
+      "streaming": false,
       "strengths": [
-        "Low-latency streaming voice models",
-        "Instant voice cloning",
-        "800+ voices",
-        "API-first for voice agents"
+        "Studio-focused workflow for voiceovers",
+        "Easy-to-use editor with timing and emphasis controls",
+        "Good for business and marketing content"
       ],
-      "best_for": "Developers building conversational and real-time voice products",
-      "url": "https://play.ht"
+      "best_for": "Business voiceovers, e-learning, and marketing videos",
+      "url": "https://murf.ai"
     },
     {
       "name": "Resemble AI",
       "vendor": "Resemble AI",
       "rank": 9,
       "pricing_free": true,
-      "pricing_paid": "From ~$29/mo; usage-based API",
+      "pricing_paid": "Usage-based from $0.006/sec, Pro and enterprise tiers",
       "voice_cloning": true,
-      "languages": "50+ languages",
+      "languages": "100+ languages",
       "streaming": true,
       "strengths": [
-        "High-fidelity voice cloning",
-        "Real-time speech-to-speech",
-        "Deepfake/audio watermark detection",
-        "Localization and dubbing"
+        "High-quality rapid voice cloning",
+        "Real-time speech-to-speech and emotion control",
+        "Deepfake detection and watermarking tools"
       ],
-      "best_for": "Custom branded voice cloning and enterprise localization",
+      "best_for": "Custom branded voices and real-time voice conversion",
       "url": "https://www.resemble.ai"
     },
     {
-      "name": "Lovo AI",
-      "vendor": "Lovo (Genny)",
+      "name": "Lovo AI (Genny)",
+      "vendor": "Lovo AI",
       "rank": 10,
       "pricing_free": true,
-      "pricing_paid": "From ~$24/mo; Pro and Enterprise tiers",
+      "pricing_paid": "Basic $24/mo, Pro $24-48/mo, enterprise tiers",
       "voice_cloning": true,
-      "languages": "100+ languages",
+      "languages": "100+ languages, 500+ voices",
       "streaming": false,
       "strengths": [
-        "500+ voices",
-        "Genny studio with video/subtitle tools",
-        "Emotional voice styles",
-        "Easy content-creator workflow"
+        "Large voice library with emotional range",
+        "Integrated video and subtitle editing",
+        "Content-creator focused workflow"
       ],
-      "best_for": "Content creators and video producers needing a full studio",
+      "best_for": "Content creators producing videos and voiceovers",
       "url": "https://lovo.ai"
+    },
+    {
+      "name": "Coqui / XTTS",
+      "vendor": "Coqui (open-source)",
+      "rank": 11,
+      "pricing_free": true,
+      "pricing_paid": "Free and open-source (self-hosted, GPU costs only)",
+      "voice_cloning": true,
+      "languages": "17+ languages",
+      "streaming": true,
+      "strengths": [
+        "Production-viable open-source quality",
+        "Voice cloning without per-character costs",
+        "Full control and self-hosting"
+      ],
+      "best_for": "Self-hosted TTS and voice cloning without per-character fees",
+      "url": "https://github.com/coqui-ai/TTS"
+    },
+    {
+      "name": "Piper",
+      "vendor": "Rhasspy (open-source)",
+      "rank": 12,
+      "pricing_free": true,
+      "pricing_paid": "Free and open-source (self-hosted)",
+      "voice_cloning": false,
+      "languages": "30+ languages",
+      "streaming": true,
+      "strengths": [
+        "Extremely fast, lightweight, runs on edge devices",
+        "Offline capable with no per-use cost",
+        "Great for accessibility and local assistants"
+      ],
+      "best_for": "Accessibility, offline, and low-resource edge deployments",
+      "url": "https://github.com/rhasspy/piper"
     }
   ],
   "stt_tools": [
     {
-      "name": "Deepgram Nova-2",
-      "vendor": "Deepgram",
+      "name": "OpenAI Whisper",
+      "vendor": "OpenAI (open-source + API)",
       "rank": 1,
       "pricing_free": true,
-      "pricing_paid": "$0.0043/min (pay-as-you-go); custom enterprise pricing",
-      "word_error_rate": "~3.2% WER clean podcast; 7.8% meetings; 11.4% field recordings",
-      "real_time": true,
-      "languages": "50+ languages",
-      "strengths": [
-        "WebSocket real-time streaming",
-        "Low latency, high accuracy",
-        "Diarization support",
-        "Custom models",
-        "Best overall for production"
-      ],
-      "best_for": "Production real-time transcription for live audio pipelines",
-      "url": "https://deepgram.com"
-    },
-    {
-      "name": "OpenAI Whisper (open-source + API)",
-      "vendor": "OpenAI",
-      "rank": 2,
-      "pricing_free": true,
-      "pricing_paid": "$0.006/min (API); open-source free to self-host",
-      "word_error_rate": "~6.0% WER (large model)",
+      "pricing_paid": "API $0.006/min; open-source weights free (self-hosted)",
+      "word_error_rate": "~5-10% on clean English audio",
       "real_time": false,
       "languages": "99 languages",
       "strengths": [
-        "Most accurate for batch processing",
-        "Open-source self-hosting option",
-        "Excellent multilingual coverage",
-        "Simple API"
+        "Free, self-hosted, and offline-capable",
+        "Only option when audio cannot leave infrastructure",
+        "Strong multilingual accuracy"
       ],
-      "best_for": "Batch transcription and broad multilingual accuracy",
-      "url": "https://platform.openai.com/docs/guides/speech-to-text"
+      "best_for": "Private, local, low-cost batch transcription",
+      "url": "https://github.com/openai/whisper"
+    },
+    {
+      "name": "Deepgram",
+      "vendor": "Deepgram",
+      "rank": 2,
+      "pricing_free": true,
+      "pricing_paid": "Pay-as-you-go from $0.0043/min, $200 free credit, enterprise tiers",
+      "word_error_rate": "~8-12% depending on model and audio",
+      "real_time": true,
+      "languages": "36+ languages",
+      "strengths": [
+        "Best-in-class real-time streaming latency (sub-second)",
+        "Nova models with strong accuracy and speed",
+        "Scalable, developer-friendly API"
+      ],
+      "best_for": "Real-time voice products, live captions, and voice interfaces",
+      "url": "https://deepgram.com"
     },
     {
       "name": "AssemblyAI",
       "vendor": "AssemblyAI",
       "rank": 3,
       "pricing_free": true,
-      "pricing_paid": "$0.15/hour streaming; batch pay-as-you-go",
-      "word_error_rate": "Low (~5-7% on clean audio); strong real-time accuracy",
+      "pricing_paid": "From $0.12/hr async, $0.15/hr real-time, free credits for new users",
+      "word_error_rate": "~5-9% on clean audio",
       "real_time": true,
       "languages": "99+ languages",
       "strengths": [
-        "~300ms latency real-time",
-        "Speaker diarization",
-        "Entity recognition and audio intelligence",
-        "Summarization and LeMUR models"
+        "Deepest audio-intelligence layer: sentiment, entities, summaries",
+        "Built-in PII redaction and speaker labels",
+        "Strong accuracy with rich transcript enrichment"
       ],
-      "best_for": "Real-time applications needing audio intelligence features",
+      "best_for": "Enriched transcripts with summaries, sentiment, and PII redaction",
       "url": "https://www.assemblyai.com"
     },
     {
@@ -248,123 +263,134 @@
       "vendor": "Google Cloud",
       "rank": 4,
       "pricing_free": true,
-      "pricing_paid": "~$0.024/min (standard); Chirp models usage-based",
-      "word_error_rate": "~4.5% WER (lowest published; may overstate real-world)",
+      "pricing_paid": "$0.016/min standard, free tier 60 min/mo, Chirp models available",
+      "word_error_rate": "~7-12% varies by language",
       "real_time": true,
       "languages": "125+ languages and variants",
       "strengths": [
-        "Chirp foundation models",
-        "Streaming and batch",
-        "Broad language coverage",
-        "Deep GCP integration"
+        "Very broad language coverage",
+        "Chirp universal speech models",
+        "Enterprise scalability and compliance"
       ],
-      "best_for": "Enterprise transcription on Google Cloud with wide language needs",
+      "best_for": "Large-scale multilingual transcription with enterprise needs",
       "url": "https://cloud.google.com/speech-to-text"
-    },
-    {
-      "name": "AWS Transcribe",
-      "vendor": "Amazon Web Services",
-      "rank": 5,
-      "pricing_free": true,
-      "pricing_paid": "$0.024/min (tiered down at volume)",
-      "word_error_rate": "Competitive (~7-9% real-world)",
-      "real_time": true,
-      "languages": "100+ languages",
-      "strengths": [
-        "Serverless with native S3/Lambda integration",
-        "Streaming and batch",
-        "Custom vocabulary and PII redaction",
-        "Call analytics"
-      ],
-      "best_for": "Teams already building within the AWS ecosystem",
-      "url": "https://aws.amazon.com/transcribe/"
     },
     {
       "name": "Microsoft Azure Speech-to-Text",
       "vendor": "Microsoft",
-      "rank": 6,
+      "rank": 5,
       "pricing_free": true,
-      "pricing_paid": "~$0.024/min (standard); custom speech higher",
-      "word_error_rate": "Moderate (~8-10% real-world)",
+      "pricing_paid": "$1/hr (~$0.016/min), free tier 5 hrs/mo",
+      "word_error_rate": "~7-11% depending on language",
       "real_time": true,
-      "languages": "100+ languages and variants",
+      "languages": "140+ languages and locales",
       "strengths": [
-        "Enterprise features and compliance",
-        "Custom Speech models",
-        "Real-time and batch",
-        "Deep Azure integration"
+        "Broad language and locale coverage",
+        "Custom speech models and enterprise compliance",
+        "Strong Azure ecosystem integration"
       ],
-      "best_for": "Enterprise deployments requiring compliance and customization",
+      "best_for": "Enterprise transcription within the Microsoft ecosystem",
       "url": "https://azure.microsoft.com/en-us/products/ai-services/speech-to-text"
     },
     {
-      "name": "Speechmatics",
-      "vendor": "Speechmatics",
-      "rank": 7,
+      "name": "AWS Transcribe",
+      "vendor": "Amazon Web Services",
+      "rank": 6,
       "pricing_free": true,
-      "pricing_paid": "Usage-based; from ~$0.30/hour batch tiers",
-      "word_error_rate": "Low WER, strong on accents and diverse speech",
+      "pricing_paid": "$0.024/min tiered down with volume, free tier 60 min/mo first year",
+      "word_error_rate": "~8-13% depending on audio",
       "real_time": true,
-      "languages": "50+ languages",
+      "languages": "100+ languages",
       "strengths": [
-        "Best-in-class accent and dialect handling",
-        "Real-time and batch",
-        "Self-hosted/on-prem options",
-        "Strong enterprise support"
+        "Deep AWS ecosystem integration",
+        "Custom vocabulary and medical/call analytics variants",
+        "Scalable batch and streaming support"
       ],
-      "best_for": "Global, accent-diverse transcription needing on-prem options",
-      "url": "https://www.speechmatics.com"
-    },
-    {
-      "name": "Rev.ai",
-      "vendor": "Rev.com",
-      "rank": 8,
-      "pricing_free": true,
-      "pricing_paid": "$0.02/min async; human transcription higher (premium accuracy)",
-      "word_error_rate": "Very low with human option; AI ~8-10%",
-      "real_time": true,
-      "languages": "30+ languages",
-      "strengths": [
-        "Human and AI transcription options",
-        "High accuracy for media/legal",
-        "Captioning workflows",
-        "Streaming API"
-      ],
-      "best_for": "Media and legal transcription needing highest accuracy",
-      "url": "https://www.rev.ai"
+      "best_for": "AWS-native transcription and call analytics pipelines",
+      "url": "https://aws.amazon.com/transcribe/"
     },
     {
       "name": "Gladia",
       "vendor": "Gladia",
-      "rank": 9,
+      "rank": 7,
       "pricing_free": true,
-      "pricing_paid": "Usage-based; from ~$0.00017/sec tiers",
-      "word_error_rate": "Low (Whisper-based enhanced models)",
+      "pricing_paid": "From ~$0.0017/min (volume), free tier available, enterprise tiers",
+      "word_error_rate": "~6-10% strong accuracy",
       "real_time": true,
       "languages": "100+ languages",
       "strengths": [
-        "Enhanced Whisper-based engine",
-        "Real-time streaming",
-        "Speaker diarization and translation",
-        "Developer-friendly API"
+        "Strong accuracy at the most aggressive price",
+        "Whisper-based with added speed optimizations",
+        "Competitive challenger keeping incumbents honest"
       ],
-      "best_for": "Developers needing fast, multilingual real-time transcription",
+      "best_for": "High-volume transcription needing accuracy at low cost",
       "url": "https://www.gladia.io"
+    },
+    {
+      "name": "Speechmatics",
+      "vendor": "Speechmatics",
+      "rank": 8,
+      "pricing_free": true,
+      "pricing_paid": "From $0.30/hr tiered, free tier 8 hrs/mo, enterprise tiers",
+      "word_error_rate": "~5-9% strong on accents",
+      "real_time": true,
+      "languages": "50+ languages",
+      "strengths": [
+        "Excellent accuracy on diverse accents and dialects",
+        "Strong multilingual and real-time support",
+        "Flexible deployment including on-prem"
+      ],
+      "best_for": "Accent-heavy and multilingual transcription work",
+      "url": "https://www.speechmatics.com"
+    },
+    {
+      "name": "Rev.ai",
+      "vendor": "Rev",
+      "rank": 9,
+      "pricing_free": true,
+      "pricing_paid": "$0.02/min async, $0.035/min streaming, human transcription options",
+      "word_error_rate": "~7-10% async",
+      "real_time": true,
+      "languages": "58+ languages",
+      "strengths": [
+        "Backed by large human transcription dataset",
+        "Both AI and human-grade accuracy options",
+        "Reliable API with good documentation"
+      ],
+      "best_for": "Media and professional transcription with accuracy guarantees",
+      "url": "https://www.rev.ai"
+    },
+    {
+      "name": "Otter.ai",
+      "vendor": "Otter.ai",
+      "rank": 10,
+      "pricing_free": true,
+      "pricing_paid": "Pro $16.99/mo, Business $30/mo, enterprise tiers",
+      "word_error_rate": "~10-15% in meetings",
+      "real_time": true,
+      "languages": "English-focused (plus limited others)",
+      "strengths": [
+        "Excellent live meeting notes and summaries",
+        "Automatic speaker identification",
+        "Integrations with Zoom, Teams, and calendars"
+      ],
+      "best_for": "Meeting notes, live captions, and collaboration",
+      "url": "https://otter.ai"
     }
   ],
   "_meta": {
     "title": "AI Voice \u2014 TTS & STT",
-    "generated_at": "2026-12-10T01:09:10.837776+00:00",
+    "generated_at": "2026-12-19T05:06:33.437470+00:00",
     "schema_valid": true,
-    "prompt_hash": "226db225b673",
+    "prompt_hash": "48090b7ee118",
     "model": "claude-opus-4-8"
   },
   "sources": [
-    "https://www.bland.ai/blog/elevenlabs-vs-openai-tts",
-    "https://voxbooster.com/blog/ai-text-to-speech-best-tools-2026",
-    "https://elevenlabs.io/blog/openai-tts-alternatives",
-    "https://sipsip.ai/blog/learn/best-speech-to-text-api-2026",
-    "https://usevoicy.com/blog/best-speech-to-text-api",
-    "https://deploybase.ai/articles/best-speech-to-text-api"
+    "https://glyphsignal.com/guides/best-text-to-speech-ai",
+    "https://think4ai.com/best-ai-text-to-speech-tools-2026",
+    "https://monid.ai/blog/best-text-to-speech-api-2026",
+    "https://l8bites.com/blog/ai-transcription-tools-compared-whisper-deepgram-assemblyai-gladia-2026",
+    "https://www.aitoolsrecap.com/Comparisons/whisper-vs-assemblyai-vs-deepgram",
+    "https://diyai.io/ai-tools/reddit/best-ai-speech-to-text-tools-on-reddit"
   ]
 }

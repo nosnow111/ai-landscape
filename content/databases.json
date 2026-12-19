@@ -1,90 +1,90 @@
 {
-  "summary": "Modern data platforms have rapidly integrated AI/ML capabilities directly into the database layer, driven by the explosion of enterprise LLM deployments and RAG architectures. Gartner forecasts a 75.3% CAGR for the vector database segment, projecting that 30% of companies will use vector databases by 2026 (up from 2% in 2022), with adoption in some surveys jumping from 20% to 63.6% in a single year. Platforms now differentiate by offering native vector search, in-database ML, and tight LLM integration, with PostgreSQL + pgvector emerging as a popular default for AI workloads while warehouse-native options like Snowflake Cortex and Databricks Mosaic AI serve analytical AI use cases.",
+  "summary": "Modern databases and data platforms have embedded AI/ML capabilities directly into their engines, ranging from native LLM functions and managed ML training to vector similarity search for retrieval-augmented generation (RAG). By 2026, vector search has moved from experiment to default component of enterprise AI architecture, with Gartner projecting over 30% of enterprises adopting vector databases and PostgreSQL (via pgvector) emerging as the de-facto open-source standard for AI-ready relational workloads. Platforms increasingly differentiate on whether vector search is natively built in versus provided through extensions, and on how tightly they integrate hosted foundation models for in-database inference.",
   "databases": [
     {
       "name": "Snowflake (Cortex AI)",
       "ai_feature": "Snowflake Cortex AI",
-      "description": "Cortex AI provides serverless LLM functions (COMPLETE, SUMMARIZE, TRANSLATE, SENTIMENT, EXTRACT_ANSWER) over warehouse data, Cortex Search for RAG-style retrieval, Cortex Analyst for natural-language-to-SQL, and Document AI. It brings hosted foundation models (from Anthropic, Meta, Mistral, and others) directly to data without moving it out of the warehouse.",
+      "description": "Cortex provides serverless LLM functions (COMPLETE, SUMMARIZE, TRANSLATE, SENTIMENT, EXTRACT_ANSWER), Cortex Search for RAG, Cortex Analyst for natural-language-to-SQL, and ML forecasting/anomaly-detection functions, all callable directly from SQL without moving data out of the warehouse.",
       "vector_search": true,
-      "vector_search_notes": "Native. Snowflake provides a built-in VECTOR data type with VECTOR_COSINE_SIMILARITY / VECTOR_L2_DISTANCE functions, plus Cortex Search as a managed hybrid vector + keyword retrieval service.",
-      "llm_integration": "Native hosted LLMs via Cortex (Anthropic Claude, Meta Llama, Mistral, Snowflake Arctic) callable through SQL and Python; supports RAG via Cortex Search.",
-      "pricing_notes": "Consumption-based pricing in Snowflake credits; Cortex LLM functions billed per token processed and Cortex Search billed on serving/indexing compute. Added to normal warehouse compute and storage costs.",
-      "url": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/overview"
+      "vector_search_notes": "Native built-in. Snowflake supports a VECTOR data type with VECTOR_L2_DISTANCE / VECTOR_COSINE_SIMILARITY / VECTOR_INNER_PRODUCT functions, and Cortex Search provides a managed hybrid (vector + keyword) retrieval service.",
+      "llm_integration": "First-party hosted LLMs (including Anthropic Claude, Meta Llama, Mistral, and Snowflake Arctic) invoked via Cortex SQL/Python functions; supports Cortex Agents for orchestration.",
+      "pricing_notes": "Consumption-based pricing measured in credits; Cortex LLM functions billed per token (credits per million tokens vary by model), plus serving/compute for Cortex Search indices.",
+      "url": "https://docs.snowflake.com/en/guides-overview-ai-features"
     },
     {
       "name": "Google BigQuery (BigQuery ML + Vertex AI)",
-      "ai_feature": "BigQuery ML + Vertex AI integration",
-      "description": "BigQuery ML lets users create and run ML models (regression, classification, clustering, time-series, deep learning) using standard SQL. It integrates with Vertex AI for generative AI, remote model inference via ML.GENERATE_TEXT, and ML.GENERATE_EMBEDDING for embeddings generation directly in SQL.",
+      "ai_feature": "BigQuery ML with Vertex AI integration",
+      "description": "BigQuery ML lets users create and run ML models (regression, classification, clustering, time-series, matrix factorization) using SQL, and the ML.GENERATE_TEXT / ML.GENERATE_EMBEDDING functions call Vertex AI foundation models (Gemini) and embedding models directly from BigQuery for generative and embedding tasks.",
       "vector_search": true,
-      "vector_search_notes": "Native. BigQuery offers VECTOR_SEARCH function and CREATE VECTOR INDEX for approximate nearest-neighbor search over embedding columns.",
-      "llm_integration": "Native integration with Vertex AI foundation models (Gemini, PaLM, text-embedding models) accessible via remote models and SQL functions like ML.GENERATE_TEXT.",
-      "pricing_notes": "Billed on BigQuery compute (on-demand per TB scanned or capacity slots) plus storage; generative AI and embedding calls incur Vertex AI model usage charges.",
+      "vector_search_notes": "Native built-in. BigQuery supports a VECTOR_SEARCH function and CREATE VECTOR INDEX (IVF and TreeAH) for approximate nearest-neighbor search over embedding columns.",
+      "llm_integration": "Deep integration with Vertex AI (Gemini models, text-embedding models, and PaLM) via remote models and ML.GENERATE_* functions callable in SQL.",
+      "pricing_notes": "BigQuery on-demand (per TB scanned) or capacity (slot-based) pricing; Vertex AI model calls billed separately per token/characters, and vector index storage/query consumes standard BigQuery compute.",
       "url": "https://cloud.google.com/bigquery/docs/bqml-introduction"
     },
     {
       "name": "PostgreSQL (pgvector + pgai)",
-      "ai_feature": "pgvector + pgai extensions",
-      "description": "PostgreSQL has become a popular default AI database by adding pgvector for storing and querying embeddings alongside relational data, and pgai (from Timescale) for calling embedding and LLM APIs from within SQL. This lets embeddings, retrieval, and application data live in one database, with Apache AGE optionally adding graph queries.",
-      "vector_search": true,
-      "vector_search_notes": "Native-via-core-extension. pgvector is an officially supported, widely bundled PostgreSQL extension providing a vector type with HNSW and IVFFlat indexes; it is not part of the base engine but is first-party within the Postgres ecosystem. For managed Postgres (e.g. RDS/Cloud SQL) it is enabled as an extension.",
-      "llm_integration": "Via the pgai extension and external APIs: pgai enables calling OpenAI, Ollama, Anthropic, and other models for embeddings and completions directly from SQL.",
-      "pricing_notes": "PostgreSQL itself is open-source and free; costs come from hosting/managed service (e.g. Timescale, RDS, Supabase) plus any external LLM API token charges.",
+      "ai_feature": "pgvector extension plus pgai",
+      "description": "PostgreSQL extends into AI workloads through pgvector (vector similarity) and pgai (which brings embedding generation, LLM calls, and RAG workflows into SQL). PostgreSQL is widely regarded as the leading open-source relational and AI-ready database in 2026 thanks to advanced SQL, JSONB, and its extension ecosystem.",
+      "vector_search": false,
+      "vector_search_notes": "Not native to core PostgreSQL \u2014 vector search is provided by the pgvector extension (supporting exact search plus HNSW and IVFFlat ANN indexes with L2/cosine/inner-product distance). It is the de-facto standard and ships in managed Postgres offerings like Neon, Supabase, and AlloyDB, but technically an extension rather than built-in core functionality.",
+      "llm_integration": "Via the pgai extension, which can generate embeddings and call hosted LLMs (OpenAI, Anthropic, Cohere, Ollama, etc.) from SQL; otherwise integration is application-side.",
+      "pricing_notes": "Core PostgreSQL and pgvector are free open source (PostgreSQL/BSD-like license); cost depends on self-hosting infrastructure or the managed provider (Neon, Supabase, RDS, AlloyDB) chosen.",
       "url": "https://github.com/pgvector/pgvector"
     },
     {
       "name": "Amazon Aurora ML",
       "ai_feature": "Aurora Machine Learning",
-      "description": "Aurora ML allows SQL queries to invoke ML models hosted in Amazon SageMaker and Amazon Comprehend (and Bedrock) directly, enabling in-database inference such as sentiment analysis, fraud detection, and predictions without exporting data.",
+      "description": "Aurora ML enables SQL queries in Aurora (PostgreSQL- and MySQL-compatible) to call machine learning models hosted in Amazon SageMaker and Amazon Bedrock (for generative AI/LLMs) and Amazon Comprehend (for sentiment/NLP), returning predictions inline with query results.",
       "vector_search": false,
-      "vector_search_notes": "Not natively built into Aurora ML. Vector search on Aurora PostgreSQL is provided only through the pgvector extension, which is separate from the Aurora ML feature set; Aurora ML itself does not provide a native vector index.",
-      "llm_integration": "SQL-level integration with Amazon SageMaker, Comprehend, and Amazon Bedrock foundation models invoked via SQL functions.",
-      "pricing_notes": "No extra charge for the Aurora ML feature itself; you pay standard Aurora instance/storage/IO costs plus underlying SageMaker, Comprehend, or Bedrock inference charges.",
+      "vector_search_notes": "Not native. Aurora PostgreSQL-Compatible Edition supports vector search only through the third-party pgvector extension, not as a built-in Aurora capability; Aurora MySQL has no equivalent native vector search.",
+      "llm_integration": "Integrates with Amazon Bedrock foundation models and SageMaker-hosted models via SQL functions, enabling in-database inference including generative AI calls.",
+      "pricing_notes": "Standard Aurora instance/storage/I/O pricing; ML inference costs are passed through to the underlying SageMaker, Bedrock, or Comprehend service calls.",
       "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-ml.html"
     },
     {
       "name": "Amazon Redshift ML",
-      "ai_feature": "Redshift Machine Learning",
-      "description": "Redshift ML lets analysts create, train, and deploy ML models using SQL CREATE MODEL statements, automatically leveraging Amazon SageMaker (including Autopilot) behind the scenes. It supports regression, classification, and remote inference against SageMaker-hosted and Bedrock models for in-warehouse predictions.",
+      "ai_feature": "Amazon Redshift ML",
+      "description": "Redshift ML lets analysts create, train, and deploy ML models using SQL CREATE MODEL statements, leveraging Amazon SageMaker (including Autopilot) under the hood, and supports in-database prediction functions as well as LLM integration via Amazon Bedrock for generative tasks in SQL.",
       "vector_search": false,
-      "vector_search_notes": "Not native in the core engine's ML service. Redshift has been adding vector capabilities, but Redshift ML as a service focuses on in-database model training/inference rather than ANN vector search; native HNSW-style vector indexing is not a core guaranteed feature here, so marked false for Redshift ML.",
-      "llm_integration": "Integrates with Amazon SageMaker and Amazon Bedrock for LLM-based inference invoked from SQL.",
-      "pricing_notes": "No additional charge for Redshift ML feature; costs include Redshift compute/storage plus SageMaker training and inference usage for models built via the service.",
+      "vector_search_notes": "Not natively a dedicated vector database engine in the ANN sense; while Redshift has introduced limited vector data handling and embedding support, production-grade native approximate vector search is not a core built-in feature \u2014 AWS typically directs vector/RAG use cases to OpenSearch or Aurora/pgvector.",
+      "llm_integration": "Integrates with Amazon SageMaker for model training and Amazon Bedrock for generative AI inference invoked from SQL.",
+      "pricing_notes": "Redshift provisioned (node-hour) or Serverless (RPU-hour) pricing; model training/inference incurs additional SageMaker and Bedrock charges.",
       "url": "https://docs.aws.amazon.com/redshift/latest/dg/machine_learning.html"
     },
     {
       "name": "Databricks (Mosaic AI + Vector Search)",
-      "ai_feature": "Mosaic AI + Databricks Vector Search",
-      "description": "Databricks Mosaic AI provides end-to-end tooling for building, fine-tuning, and serving ML and generative AI models, including Model Serving, Foundation Model APIs, agent frameworks, and MLflow integration. Databricks Vector Search provides a managed vector index integrated with Unity Catalog and Delta tables for RAG.",
+      "ai_feature": "Mosaic AI with Databricks Vector Search",
+      "description": "Databricks Mosaic AI provides end-to-end tooling for building, fine-tuning, serving, and governing generative AI and ML models (Model Serving, Agent Framework, foundation model fine-tuning), while Databricks Vector Search delivers a managed vector index synced with Delta/Unity Catalog tables for RAG.",
       "vector_search": true,
-      "vector_search_notes": "Native. Databricks Vector Search is a built-in managed service that creates and serves vector indexes synced from Delta tables, with automatic embedding generation. Databricks telemetry showed usage growing 377% year-over-year and 186% in three months after its vector search preview.",
-      "llm_integration": "Native Foundation Model APIs and Model Serving (Llama, DBRX, external models), plus Mosaic AI Agent Framework for building RAG and agentic applications.",
-      "pricing_notes": "Consumption-based using Databricks Units (DBUs); Vector Search and Model Serving billed on compute/serving plus storage, on top of cloud infrastructure costs.",
+      "vector_search_notes": "Native built-in. Databricks Vector Search is a first-party managed service providing real-time, auto-synced vector indexes over Delta tables with ANN retrieval and hybrid search, governed through Unity Catalog.",
+      "llm_integration": "Mosaic AI Model Serving hosts foundation models (including fine-tuned open models and external models like OpenAI/Anthropic via external endpoints), with an Agent Framework for RAG and tool-calling.",
+      "pricing_notes": "DBU-based consumption pricing across compute, model serving, and vector search endpoints; serverless Vector Search and Model Serving billed per usage.",
       "url": "https://docs.databricks.com/en/generative-ai/vector-search.html"
     },
     {
       "name": "MongoDB Atlas Vector Search",
       "ai_feature": "Atlas Vector Search",
-      "description": "MongoDB Atlas Vector Search enables semantic and similarity search over embeddings stored alongside operational JSON documents, supporting RAG applications and hybrid search that combines vector and traditional filters within the same query engine.",
+      "description": "MongoDB Atlas Vector Search enables semantic and similarity search over embeddings stored alongside operational JSON documents, supporting approximate nearest-neighbor queries, hybrid (vector + full-text) search, and pre-filtering within the standard Atlas aggregation pipeline for RAG applications.",
       "vector_search": true,
-      "vector_search_notes": "Native. Atlas Vector Search is a built-in capability using the $vectorSearch aggregation stage with approximate nearest-neighbor (HNSW) indexing on embedding fields stored in documents.",
-      "llm_integration": "Integrates via application frameworks (LangChain, LlamaIndex) and partner models (OpenAI, Anthropic, AWS Bedrock, Google Vertex) for embedding generation and RAG; no proprietary hosted LLM.",
-      "pricing_notes": "Part of MongoDB Atlas managed service; priced on cluster tier/compute plus dedicated Search nodes for vector workloads, with storage and data transfer charges.",
+      "vector_search_notes": "Native built-in (within Atlas). Vector Search is integrated into the Atlas platform using HNSW indexing and the $vectorSearch aggregation stage, storing vectors next to documents rather than requiring a separate vector store.",
+      "llm_integration": "No hosted LLMs of its own, but offers first-class integrations and reference architectures with LangChain, LlamaIndex, OpenAI, Amazon Bedrock, and other embedding/LLM providers for RAG.",
+      "pricing_notes": "Available on Atlas (cloud managed); vector search runs on dedicated Search Nodes or shared cluster resources, billed as part of Atlas cluster/compute and storage consumption.",
       "url": "https://www.mongodb.com/docs/atlas/atlas-vector-search/vector-search-overview/"
     }
   ],
   "_meta": {
     "title": "AI in Major Databases",
-    "generated_at": "2026-12-10T01:09:00.752347+00:00",
+    "generated_at": "2026-12-19T05:06:16.189576+00:00",
     "schema_valid": true,
-    "prompt_hash": "84d8f32a0c62",
+    "prompt_hash": "3277c66650aa",
     "model": "claude-opus-4-8"
   },
   "sources": [
-    "https://www.snowflake.com/en/developers/postgres/ai-in-postgres/",
-    "https://synapcores.com/blog/best-ai-native-databases-2026",
-    "https://www.softwareseni.com/why-postgres-is-becoming-the-default-ai-database-in-2026/",
-    "https://atlan.com/know/what-is-a-vector-database",
-    "https://voxbooster.com/blog/vector-database-enterprise-adoption-statistics-2026",
-    "https://www.gensten.com/insights/the-2026-enterprise-ai-stack-vector-databases-embeddings-and-rag-architecture-trends"
+    "https://data.prompt20.com/leaderboard/databases",
+    "https://www.wirewiz.blog/top-10-databases-to-use-in-2026",
+    "https://checkthat.ai/answers/what-are-the-best-database-management-system-platforms",
+    "https://www.beehivestrategy.com/blog/articles/vector-databases-enterprise-search-2026-practical-guide",
+    "https://www.ud.hk/en-US/resources/ai/2026-04-23-what-is-vector-database",
+    "https://www.komprise.com/glossary_terms/vector-database"
   ]
 }
