@@ -6,6 +6,18 @@ Claude Opus 4.8 is the primary generator; GPT-4o acts as a critic on ranked sect
 stages handle research, validation, and build. GitHub Actions runs on a monthly + daily schedule
 and commits the result to GitHub Pages.
 
+## Working rules (git sync)
+A GitHub Actions bot (daily news + monthly full refresh) commits to `main` on its own schedule,
+so the local checkout goes stale quickly and editing stale files causes rebase conflicts.
+
+- **Before making any changes:** sync with origin first — `git pull --rebase origin main`
+  (stash or commit local work first if the tree is dirty). If the incoming commit is a full
+  refresh that regenerated `content/*.json`, prefer the freshly-generated content and re-apply
+  any manual edits on top of it, then rebuild (`python pipeline.py --only=build`).
+- **When the work is done:** commit in logical groups and `git push origin main` so local and
+  GitHub stay in sync. Leave `content/vendor_news_cache.json` (auto-managed) and local `runs/*.json`
+  logs out of commits.
+
 ## Project structure
 ```
 pipeline.py          # Orchestrator: research → generate → validate → build (with checkpoints)
