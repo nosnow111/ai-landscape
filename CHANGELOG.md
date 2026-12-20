@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0] - 2026-12-19
+
+### Added
+- **Rename / acquisition watch** (`rename_watch.py`) — monthly watcher that detects products renamed, acquired, or discontinued. Neutral Tavily search per product → Haiku classifies → strict second-pass verification requires an explicit supporting quote (cuts false positives ~80%). Report-only (never edits content); findings ≥0.7 confidence open a GitHub issue assigned to the maintainer (email notification). `rename_watch_ack.json` suppresses already-handled renames. Wired into `refresh.yml` (monthly + manual only, not the daily news cron).
+
+### Changed
+- **Cursor → Grok Build** — SpaceX acquired Anysphere (Aug 2026) and renamed Cursor to Grok Build (Nov 30 2026). Updated `code_tools` (rank #2 now "Grok Build (formerly Cursor)", vendor SpaceXAI, url x.ai/build) and `emerging_trends`; generator prompt + research query updated; `url_overrides.json` maps `cursor.com` → `x.ai/build` and `docs.cursor.com` → `docs.grok.com/build`.
+
 ## [1.3.1] - 2026-12-10
 
 ### Added

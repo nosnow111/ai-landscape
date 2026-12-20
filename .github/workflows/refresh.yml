@@ -39,6 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      issues: write
 
     steps:
       - uses: actions/checkout@v4
@@ -75,6 +76,16 @@ jobs:
             python pipeline.py --force
           fi
 
+      # Monthly (and manual) only — detect renamed/acquired/discontinued products.
+      # Report-only: writes rename_watch.json + rename_watch_issue.md; never edits content.
+      - name: Rename / acquisition watch
+        if: github.event.schedule == '0 0 1 * *' || github.event_name == 'workflow_dispatch'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+        run: python rename_watch.py
+
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
@@ -84,8 +95,30 @@ jobs:
           git stash pop
           python build.py
           git add content/ docs/ validation_report.json
+          [ -f rename_watch.json ] && git add rename_watch.json || true
           git diff --staged --quiet || git commit -m "Auto-refresh: $(date -u '+%Y-%m-%d %H:%M UTC')"
           git push
+
+      # If the watch flagged anything, open an issue assigned to the maintainer
+      # (GitHub emails assignees) for human confirmation before any change.
+      - name: Open rename-watch issue
+        if: github.event.schedule == '0 0 1 * *' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f rename_watch_issue.md ]; then
+            gh issue create \
+              --title "🔎 Rename/acquisition watch — $(date -u '+%Y-%m')" \
+              --body-file rename_watch_issue.md \
+              --assignee nosnow111 \
+              --label "rename-watch" || \
+            gh issue create \
+              --title "🔎 Rename/acquisition watch — $(date -u '+%Y-%m')" \
+              --body-file rename_watch_issue.md \
+              --assignee nosnow111
+          else
+            echo "rename-watch: nothing flagged — no issue opened."
+          fi
 
       - name: Notify on failure
         if: failure()

@@ -17,6 +17,8 @@ build_standalone.py  # Generates self-contained offline HTML (standalone.html, a
 schemas.py           # Pydantic v2 models for all 22 sections; validate_section() used in generator retry loop
 eval.py              # Eval harness: golden set, structure checks, Jaccard stability, semantic diff gate
 run_log.py           # Structured per-run observability: LLM call log, token counts, cost estimate, stage timings
+rename_watch.py      # Monthly watcher: detects renamed/acquired/discontinued products → opens a GitHub issue (report-only)
+rename_watch_ack.json # Acknowledged/handled renames the watcher should stop flagging
 config.json          # Site identity: title, author, tagline, about URL — used by build scripts
 url_overrides.json   # Permanent fix/skip registry for known problem URLs
 include.json         # Whitelist of authoritative domains the auto-fixer may use for replacements
@@ -33,7 +35,8 @@ validation_report.json  # Latest link validation results
 ## How to run locally
 ```bash
 pip install -r requirements.txt
-cp .env.example .env          # add ANTHROPIC_API_KEY, TAVILY_API_KEY, OPENAI_API_KEY
+# Preferred: start Vault (vault-start.sh) — keys load automatically
+# Fallback:  cp .env.example .env  # add keys manually (temporary, .env will be removed)
 python pipeline.py            # full pipeline: research → generate → validate → build
 open docs/index.html
 ```
@@ -52,12 +55,14 @@ python validate_links.py --fix        # validate + auto-fix broken (404) links
 python validate_links.py --dry-run    # show what would be fixed without applying
 
 python check_keys.py                                    # validate all 5 API keys live
-python check_keys.py --rotate KEY=newvalue              # validate + write .env + push to GitHub Secret
+python check_keys.py --rotate KEY=newvalue              # validate + write .env + Vault + push to GitHub Secret
 python check_keys.py --generate-openai                  # fully automated OpenAI rotation (Admin API, 90-day TTL)
 python check_keys.py --generate-openai --openai-key-ttl=30  # same with custom TTL
 python check_keys.py --generate-anthropic=sk-ant-...    # semi-automated Anthropic rotation (validate + archive old)
 python check_keys.py --generate-anthropic               # same, prompts for new key interactively
 python check_keys.py --sync-github                      # push all .env values to GitHub Secrets
+python check_keys.py --vault-push                       # push all .env values to local Vault
+python check_keys.py --vault-pull                       # pull all keys from Vault → .env
 python check_keys.py --interactive                      # prompted update for any invalid keys
 ```
 
@@ -118,13 +123,12 @@ Human-authored (edit these):
   - `FIRECRAWL_API_KEY` — web research primary (1,000 free/month)
   - `TAVILY_API_KEY` — web research fallback (1,000 free/month)
   - `SERPER_API_KEY` — web research tertiary fallback
-- **Local-only .env keys** (key rotation — never pushed to GitHub Secrets):
+- **Local-only keys** (stored in Vault + .env — never pushed to GitHub Secrets):
   - `OPENAI_ADMIN_KEY` — org-level admin key for `--generate-openai` (platform.openai.com)
   - `OPENAI_PROJECT_ID` — OpenAI project ID for service account creation
   - `OPENAI_SA_ID` — auto-set by `--generate-openai`; used to revoke old service account
-  - `ANTHROPIC_ADMIN_KEY` — `sk-ant-admin01-...` for auto-archive of old keys (requires Console org)
-  - `ANTHROPIC_KEY_ID` — auto-set by `--generate-anthropic`; used to archive old key
   - `ANTHROPIC_WORKSPACE_ID` — required for org-scoped Anthropic keys (e.g. `wrkspc_...`)
+- **Anthropic key rotation** is always semi-manual: create a new key at console.anthropic.com, then run `python check_keys.py --generate-anthropic=sk-ant-...` to validate + update .env + Vault + GitHub Secret. Old key must be archived manually in the console. `ANTHROPIC_ADMIN_KEY` / `ANTHROPIC_KEY_ID` are not used (require a Claude Console org account).
 
 ## Ranking rule (all sections)
 Rankings use a 10–15 smart cutoff defined in `_RANK_RULE` in `generator.py`:
@@ -146,6 +150,7 @@ Each section fires 2 queries per run (~36 total with ai_news at 6). Provider pri
 
 ## Key decisions
 - **API key rotation**: OpenAI is fully automated via Admin API (`--generate-openai`, 90-day TTL, service account create + revoke). Anthropic is semi-automated (`--generate-anthropic` — manual create in console, then auto-validate + archive old key via Admin API if `ANTHROPIC_ADMIN_KEY` is set). Tavily/Firecrawl/Serper are manual (`--rotate KEY=val`). Firecrawl returns HTTP 410 for org-scoped keys (endpoint moved) — treated as valid, not an error.
+- **Vault secret storage**: Vault is the **primary secret store** for all local runs. All 9 keys are stored in a local HashiCorp Vault instance (Docker, `http://127.0.0.1:8200`) at `secret/data/ai-landscape` (KV v2). Pipeline scripts load secrets via `vault_client.load_secrets()` — Vault first, `.env` fallback if Vault is unreachable. `.env` is kept temporarily as a backup during transition and will be removed once Vault is confirmed stable. GitHub Actions still uses GitHub Secrets (Vault is local-only). Other projects import `vault_client.py` (in `~/GITHUB/vxm/sf_vault_terraforms/`) to read keys without copying `.env`. Start Vault: `bash ~/GITHUB/vxm/sf_vault_terraforms/vault-start.sh`.
 - **Anthropic org-scoped keys** require `anthropic-workspace-id` header for non-Admin API calls; `ANTHROPIC_WORKSPACE_ID` in .env enables this in `_check_anthropic`. Workspace-scoped keys don't need the header but are tied to one workspace.
 - Static site (no server) keeps hosting free forever on GitHub Pages
 - Content JSON is committed to the repo so the site survives even if the API is unavailable
@@ -180,6 +185,8 @@ Each section fires 2 queries per run (~36 total with ai_news at 6). Provider pri
 - **Spec-hash checkpoint correctness**: `_generate_and_save` now writes `_meta.prompt_hash` (SHA-256 of prompt + context[:200]). Skip guard compares current hash to stored hash — changed prompt spec correctly invalidates the skip, even without `--force`.
 - **Semantic diff gate** (`eval.py --diff-gate`, auto-runs in `stage_build`): compares new content to eval baseline. Fails if item count drops >20% or top-10 Jaccard <0.5. Advisory — never blocks build.
 - **Section staleness badges**: `build.py` extracts `_meta.generated_at` per section → `section_refreshed` dict passed to template. JS injects "Updated YYYY-MM-DD" badge next to each section heading on page load.
+- **Rename / acquisition watch** (`rename_watch.py`): the pipeline *propagates* a known rename (via generator prompts + `url_overrides.json`) but did not *detect* one — Cursor→Grok Build, Windsurf→Devin, Codeium→Devin, Weights&Biases→CoreWeave were all caught by a human then hard-coded. This watcher closes the detection gap. Monthly (piggybacks the full-refresh cron in `refresh.yml`, also runs on manual dispatch — never on the daily news cron). For each product name across the ranked sections it runs a *neutral* Tavily search (a leading "renamed OR acquired" query made everything look changed) → Haiku classifies UNCHANGED/RENAMED/ACQUIRED/DISCONTINUED → a strict second Haiku pass must find an explicit supporting quote (this verification step cut false positives ~80% in testing, 10→2 on code_tools). **Report-only — never edits content.** Findings ≥0.7 confidence and not in `rename_watch_ack.json` are written to `rename_watch_issue.md`; the workflow opens a GitHub issue assigned to `nosnow111` (assignee = email notification). Human confirms, then propagates the rename the same way (prompt + override). After acting on or dismissing a finding, add the product name to `rename_watch_ack.json` so it stops re-appearing monthly. `rename_watch.json` (full report) is committed for history; `rename_watch_issue.md` is gitignored (transient).
+- **Confirmed rename — Cursor → Grok Build**: SpaceX/SpaceXAI acquired Anysphere (Aug 2026) and renamed the Cursor app **Grok Build** on 2026-11-30 (editor keeps its features, still supports rival models). Official page is **x.ai/build**; docs moved to **docs.grok.com/build**. Listed in content as "Grok Build (formerly Cursor)"; `cursor.com`/`www.cursor.com` → `x.ai/build` in `url_overrides.json`.
 - **Production roadmap** (`docs/technical.html` Section 14): documents remaining gaps (E true precision@k, F rate limiter, G grounding threshold, M CI robustness). No "implemented" section — that's in git history.
 
 ## Refresh strategy and API cost design
