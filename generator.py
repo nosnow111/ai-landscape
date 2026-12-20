@@ -4,9 +4,9 @@ import anthropic
 import openai as _openai
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
-from dotenv import load_dotenv
+from vault_client import load_secrets
 
-load_dotenv()
+load_secrets()
 
 _ws_id = os.environ.get("ANTHROPIC_WORKSPACE_ID", "")
 client = anthropic.Anthropic(
@@ -24,7 +24,7 @@ _RANK_RULE = (
 
 _URL_RULE = (
     "URL REQUIREMENT: every item's 'url' field MUST be the official product or documentation page "
-    "for that exact tool — hosted on the tool's own domain (e.g. cursor.com, github.com/org/repo, "
+    "for that exact tool — hosted on the tool's own domain (e.g. x.ai/build, github.com/org/repo, "
     "docs.anthropic.com). "
     "Do NOT use URLs from comparison articles, roundup blogs, press release aggregators, or "
     "third-party review sites (e.g. g2.com, capterra.com, technologymatch.com, kingdee.com, "
@@ -42,7 +42,8 @@ SECTIONS = {
             "List the TOP 10 AI code generation and agentic coding tools ranked by actual developer adoption. "
             "Be completely objective — base rankings on developer surveys (Stack Overflow, JetBrains), "
             "download stats, and public adoption data. Consider all major tools including: "
-            "GitHub Copilot, Cursor, Claude Code, OpenAI Codex (the actively-maintained agentic coding agent — CLI at github.com/openai/codex; NOT the deprecated 2021 completions API), "
+            "GitHub Copilot, Grok Build (formerly Cursor — Anysphere was acquired by SpaceX/SpaceXAI in Aug 2026 and the Cursor app was renamed Grok Build on 2026-11-30; list it as 'Grok Build (formerly Cursor)' with vendor SpaceXAI and url https://x.ai/build, NOT cursor.com), "
+            "Claude Code, OpenAI Codex (the actively-maintained agentic coding agent — CLI at github.com/openai/codex; NOT the deprecated 2021 completions API), "
             "Devin/Devin Desktop (by Cognition AI, formerly Windsurf, formerly Codeium — codeium.com now "
             "redirects to devin.ai/desktop so list as Devin Desktop, NOT Codeium), Amazon Q Developer, "
             "Tabnine (acquired by Tricentis — include only if still active under new owner), "

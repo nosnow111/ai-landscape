@@ -7,7 +7,7 @@ Provider priority:
   3. Serper    — Google results fallback; uses SERPER_API_KEY
   4. None      — skips research; Claude generates from training data only
 
-Set whichever key(s) you have in .env. Firecrawl is tried first (1,000 free/month),
+Set whichever key(s) you have in Vault or .env. Firecrawl is tried first (1,000 free/month),
 then Tavily, then Serper. All three give the same 1,000 free queries/month or better.
 """
 
@@ -15,9 +15,9 @@ import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
-from dotenv import load_dotenv
+from vault_client import load_secrets
 
-load_dotenv()
+load_secrets()
 
 # Current month/year injected into time-sensitive queries at module load
 _THIS_MONTH = datetime.now().strftime("%B %Y")   # e.g. "October 2026"
@@ -45,7 +45,7 @@ _VENDOR_BLOGS_ONLY = [
 QUERIES = {
     "code_tools": [
         "most popular AI code generation tools developer adoption 2026",
-        "GitHub Copilot vs Cursor vs Claude Code usage statistics 2026",
+        "GitHub Copilot vs Grok Build (formerly Cursor) vs Claude Code usage statistics 2026",
     ],
     "models": [
         "most used large language models developers 2026 currently available not retired",
