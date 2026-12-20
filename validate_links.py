@@ -20,9 +20,9 @@ from pathlib import Path
 
 import anthropic
 import requests
-from dotenv import load_dotenv
+from vault_client import load_secrets
 
-load_dotenv()
+load_secrets()
 
 CONTENT_DIR = Path(__file__).parent / "content"
 OVERRIDES_PATH = Path(__file__).parent / "url_overrides.json"

@@ -12,9 +12,9 @@ import json
 import os
 import requests
 import anthropic
-from dotenv import load_dotenv
+from vault_client import load_secrets
 
-load_dotenv()
+load_secrets()
 
 QUERIES = [
     "best web search API developers 2026 free tier",

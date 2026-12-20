@@ -1928,7 +1928,7 @@
           <div class="bg-slate-900 rounded-lg p-3 font-mono text-xs text-slate-300 mb-3">
             <p class="text-green-400">python check_keys.py --generate-openai</p>
           </div>
-          <p class="text-xs font-semibold text-slate-600 mb-1">Prerequisites (.env):</p>
+          <p class="text-xs font-semibold text-slate-600 mb-1">Prerequisites (Vault / .env):</p>
           <ul class="text-xs text-slate-500 space-y-1">
             <li>• <code class="bg-white px-1 rounded">OPENAI_ADMIN_KEY</code></li>
             <li>• <code class="bg-white px-1 rounded">OPENAI_PROJECT_ID</code></li>
@@ -1937,23 +1937,18 @@
         </div>
         <div class="bg-blue-50 border border-blue-200 rounded-xl p-5">
           <p class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-1">Semi-Automated</p>
-          <p class="text-xs text-blue-600 mb-3">Anthropic Admin API</p>
-          <p class="text-xs text-slate-600 mb-3">Creation is still manual (Anthropic has no create-key endpoint). But validation + .env update + archiving the old key all happen automatically via the Admin API.</p>
+          <p class="text-xs text-blue-600 mb-3">GUI + script</p>
+          <p class="text-xs text-slate-600 mb-3">Create the new key manually in the Anthropic console, then pass it to the script. Validates the key + writes to Vault (primary), .env (backup), and GitHub Secret. Old key must be archived manually in the console.</p>
           <div class="bg-slate-900 rounded-lg p-3 font-mono text-xs text-slate-300 mb-3">
             <p class="text-slate-400 mb-1"># 1. Create key at console.anthropic.com</p>
             <p class="text-blue-400">python check_keys.py --generate-anthropic=sk-ant-...</p>
           </div>
-          <p class="text-xs font-semibold text-slate-600 mb-1">Prerequisites (.env):</p>
-          <ul class="text-xs text-slate-500 space-y-1">
-            <li>• <code class="bg-white px-1 rounded">ANTHROPIC_ADMIN_KEY</code> — <code class="bg-white px-1 rounded">sk-ant-admin...</code></li>
-            <li>• <code class="bg-white px-1 rounded">ANTHROPIC_KEY_ID</code> — auto-set</li>
-            <li>• Requires Claude Console organization</li>
-          </ul>
+          <p class="text-xs font-semibold text-slate-600 mb-1">No prerequisites — no admin key needed.</p>
         </div>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
           <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Manual</p>
           <p class="text-xs text-slate-500 mb-3">Tavily · Firecrawl · Serper</p>
-          <p class="text-xs text-slate-600 mb-3">No key-management API. Generate a new key in the dashboard, then run <code class="bg-white px-1 rounded">--rotate</code> to validate, write .env, and push to GitHub Secret.</p>
+          <p class="text-xs text-slate-600 mb-3">No key-management API. Generate a new key in the dashboard, then run <code class="bg-white px-1 rounded">--rotate</code> to validate, write to Vault (primary) + .env (backup), and push to GitHub Secret.</p>
           <div class="bg-slate-900 rounded-lg p-3 font-mono text-xs text-slate-300 mb-3">
             <p class="text-cyan-400">python check_keys.py --rotate TAVILY_API_KEY=tvly-...</p>
           </div>
@@ -1995,7 +1990,7 @@
             <p class="text-xs text-blue-100">Live API call confirms</p>
             <p class="text-xs text-blue-100">the new key works</p>
             <div class="mt-2 bg-blue-800 rounded px-2 py-1">
-              <p class="text-xs text-blue-300">Writes .env + GitHub Secret</p>
+              <p class="text-xs text-blue-300">Writes Vault (primary) + .env (backup) + GitHub Secret</p>
             </div>
           </div>
 
@@ -2044,7 +2039,7 @@
             <p class="text-xs text-blue-100">Live API call confirms</p>
             <p class="text-xs text-blue-100">the new key works</p>
             <div class="mt-2 bg-blue-800 rounded px-2 py-1">
-              <p class="text-xs text-blue-300">Writes .env + GitHub Secret</p>
+              <p class="text-xs text-blue-300">Writes Vault (primary) + .env (backup) + GitHub Secret</p>
             </div>
           </div>
 
@@ -2079,11 +2074,11 @@
         </div>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
           <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Admin key vs pipeline key</p>
-          <p class="text-xs text-slate-600"><code class="bg-white px-1 rounded">OPENAI_ADMIN_KEY</code> and <code class="bg-white px-1 rounded">ANTHROPIC_ADMIN_KEY</code> are org-level keys with elevated permissions — they stay in your local .env only. The pipeline keys (<code class="bg-white px-1 rounded">OPENAI_API_KEY</code>, <code class="bg-white px-1 rounded">ANTHROPIC_API_KEY</code>) are what get rotated and pushed to GitHub Secrets.</p>
+          <p class="text-xs text-slate-600"><code class="bg-white px-1 rounded">OPENAI_ADMIN_KEY</code> is an org-level key with elevated permissions — Vault is the primary store; .env is a temporary backup pending removal. Never pushed to GitHub Secrets. Anthropic rotation is always GUI-first: create a new key at console.anthropic.com, provide it to <code class="bg-white px-1 rounded">--generate-anthropic</code>, archive the old key manually. No Anthropic admin key required.</p>
         </div>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
           <p class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">First run</p>
-          <p class="text-xs text-slate-600">On the first rotation run, no old key ID is on record — the script skips revocation/archive and prints a reminder to retire stale keys manually. After the first run, IDs are auto-stored in .env for subsequent rotations.</p>
+          <p class="text-xs text-slate-600">On the first rotation run, no old key ID is on record — the script skips revocation/archive and prints a reminder to retire stale keys manually. After the first run, IDs are auto-stored in Vault (and .env as backup) for subsequent rotations.</p>
         </div>
       </div>
 
@@ -2094,8 +2089,10 @@
         <p><span class="text-cyan-400">python check_keys.py --generate-openai</span>                      <span class="text-slate-500"># fully automated OpenAI rotation (Admin API)</span></p>
         <p><span class="text-cyan-400">python check_keys.py --generate-anthropic=sk-ant-...</span>        <span class="text-slate-500"># semi-automated Anthropic rotation</span></p>
         <p><span class="text-cyan-400">python check_keys.py --generate-anthropic</span>                   <span class="text-slate-500"># same, but prompts for the new key interactively</span></p>
-        <p><span class="text-cyan-400">python check_keys.py --rotate TAVILY_API_KEY=tvly-...</span>        <span class="text-slate-500"># manual rotate: validate + .env + GitHub</span></p>
-        <p><span class="text-cyan-400">python check_keys.py --sync-github</span>                          <span class="text-slate-500"># push all .env values → GitHub Secrets</span></p>
+        <p><span class="text-cyan-400">python check_keys.py --rotate TAVILY_API_KEY=tvly-...</span>        <span class="text-slate-500"># manual rotate: validate + Vault (primary) + .env (backup) + GitHub</span></p>
+        <p><span class="text-cyan-400">python check_keys.py --sync-github</span>                          <span class="text-slate-500"># push all keys → GitHub Secrets</span></p>
+        <p><span class="text-cyan-400">python check_keys.py --vault-push</span>                           <span class="text-slate-500"># push all keys → Vault (use after manual .env edits)</span></p>
+        <p><span class="text-cyan-400">python check_keys.py --vault-pull</span>                           <span class="text-slate-500"># pull all keys from Vault → .env (temporary backup)</span></p>
         <p><span class="text-cyan-400">python check_keys.py --interactive</span>                          <span class="text-slate-500"># prompted update for any invalid keys</span></p>
         <p><span class="text-cyan-400">python check_keys.py --set KEY=value</span>                        <span class="text-slate-500"># write to .env only, no validation</span></p>
       </div>

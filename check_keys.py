@@ -5,30 +5,38 @@ Validate, rotate, and sync API keys for the ai-landscape pipeline.
 Workflow for rotating a key manually:
   1. Log into the provider dashboard and generate a new key.
   2. Run:  python check_keys.py --rotate TAVILY_API_KEY=newvalue
-     This validates the new key, writes it to .env, and pushes it to GitHub Secrets.
+     This validates the new key, writes it to .env, Vault, and GitHub Secrets.
 
 Workflow for rotating OpenAI key programmatically (no dashboard needed):
   Prerequisites: set OPENAI_ADMIN_KEY and OPENAI_PROJECT_ID in .env once.
   Then run:  python check_keys.py --generate-openai
   This creates a new service account key via the OpenAI Admin API, validates it,
-  updates .env + GitHub Secret, and revokes the old service account if OPENAI_SA_ID is set.
+  updates .env + Vault + GitHub Secret, and revokes the old service account if OPENAI_SA_ID is set.
 
 Workflow for rotating Anthropic key (semi-automated — creation is still manual):
   Prerequisites: set ANTHROPIC_ADMIN_KEY (sk-ant-admin...) in .env for auto-archive of old key.
   Step 1: create a new key at console.anthropic.com/settings/keys
   Step 2: python check_keys.py --generate-anthropic=sk-ant-...
-  This validates the new key, updates .env + GitHub Secret, and archives the old key
+  This validates the new key, updates .env + Vault + GitHub Secret, and archives the old key
   via the Anthropic Admin API if ANTHROPIC_ADMIN_KEY + ANTHROPIC_KEY_ID are set.
 
 Usage:
   python check_keys.py                                     # validate all keys
-  python check_keys.py --rotate KEY=value                  # update .env + GitHub Secret (repeatable)
+  python check_keys.py --rotate KEY=value                  # update .env + Vault + GitHub Secret (repeatable)
   python check_keys.py --generate-openai                   # programmatic OpenAI key rotation (Admin API)
   python check_keys.py --generate-anthropic=sk-ant-...     # semi-automated Anthropic rotation
   python check_keys.py --generate-anthropic                # same, but prompts for the new key
   python check_keys.py --sync-github                       # push all current .env values → GitHub Secrets
+  python check_keys.py --vault-push                        # push all current .env values → Vault
+  python check_keys.py --vault-pull                        # pull all keys from Vault → .env
   python check_keys.py --interactive                       # prompted update for any invalid keys
-  python check_keys.py --set KEY=value                     # update .env only (no GitHub push)
+  python check_keys.py --set KEY=value                     # update .env only (no GitHub/Vault push)
+
+Vault setup (local Docker):
+  Vault runs at http://127.0.0.1:8200 (started via vault-start.sh).
+  Set VAULT_TOKEN in your environment or rely on the .vault-credentials file written by vault-start.sh.
+  Keys are stored at secret/data/ai-landscape (KV v2).
+  Other projects can read keys from Vault using vault_client.py (in sf_vault_terraforms/).
 
 Provider dashboards (key rotation must be done manually there):
   Anthropic  → https://console.anthropic.com/settings/keys
@@ -56,6 +64,16 @@ KEYS = [
     "TAVILY_API_KEY",
     "SERPER_API_KEY",
 ]
+
+# Local-only keys — go to Vault but never to GitHub Secrets
+LOCAL_KEYS = [
+    "OPENAI_ADMIN_KEY",
+    "OPENAI_PROJECT_ID",
+    "OPENAI_SA_ID",
+    "ANTHROPIC_WORKSPACE_ID",
+]
+
+ALL_VAULT_KEYS = KEYS + LOCAL_KEYS
 
 DASHBOARDS = {
     "ANTHROPIC_API_KEY": "https://console.anthropic.com/settings/keys",
@@ -208,6 +226,127 @@ def write_env(key: str, value: str):
     print(f"  .env         → {key} updated")
 
 
+# ── Vault integration ────────────────────────────────────────────────────────
+
+_VAULT_CREDS_FILE = Path("/Users/nosnow111/GITHUB/vxm/sf_vault_terraforms/.vault-credentials")
+_VAULT_PATH       = "secret/data/ai-landscape"   # KV v2
+
+
+def _vault_addr() -> str:
+    return os.environ.get("VAULT_ADDR", "http://127.0.0.1:8200")
+
+
+def _vault_token() -> str:
+    token = os.environ.get("VAULT_TOKEN", "")
+    if token:
+        return token
+    if _VAULT_CREDS_FILE.exists():
+        for line in _VAULT_CREDS_FILE.read_text().splitlines():
+            if line.startswith("ROOT_TOKEN="):
+                return line.split("=", 1)[1].strip()
+    return ""
+
+
+def _vault_headers() -> dict | None:
+    token = _vault_token()
+    if not token:
+        return None
+    return {"X-Vault-Token": token, "Content-Type": "application/json"}
+
+
+def _vault_available() -> bool:
+    try:
+        r = requests.get(f"{_vault_addr()}/v1/sys/health", timeout=3)
+        return r.status_code in (200, 429, 472, 473)
+    except Exception:
+        return False
+
+
+def _read_vault() -> dict:
+    headers = _vault_headers()
+    if not headers:
+        return {}
+    try:
+        r = requests.get(f"{_vault_addr()}/v1/{_VAULT_PATH}", headers=headers, timeout=5)
+        if r.status_code == 200:
+            return r.json().get("data", {}).get("data", {})
+        if r.status_code == 404:
+            return {}
+    except Exception:
+        pass
+    return {}
+
+
+def write_vault(key: str, value: str) -> bool:
+    """Update a single key in Vault, preserving all other keys at the same path."""
+    headers = _vault_headers()
+    if not headers or not _vault_available():
+        return False
+    current = _read_vault()
+    current[key] = value
+    try:
+        r = requests.post(
+            f"{_vault_addr()}/v1/{_VAULT_PATH}",
+            headers=headers,
+            json={"data": current},
+            timeout=5,
+        )
+        if r.status_code in (200, 204):
+            print(f"  Vault           → {key} updated  ({_vault_addr()}/{_VAULT_PATH})")
+            return True
+        print(f"  Vault           → {key} FAILED: HTTP {r.status_code}")
+    except Exception as e:
+        print(f"  Vault           → {key} FAILED: {e}")
+    return False
+
+
+def push_all_to_vault(env: dict):
+    """Write all pipeline keys from env to Vault in a single request."""
+    headers = _vault_headers()
+    if not headers:
+        print("  Vault           → skipped (VAULT_TOKEN not set)")
+        return
+    if not _vault_available():
+        print(f"  Vault           → skipped (not reachable at {_vault_addr()})")
+        return
+    data = {k: v for k, v in env.items() if k in ALL_VAULT_KEYS and v and not v.startswith("your_")}
+    try:
+        r = requests.post(
+            f"{_vault_addr()}/v1/{_VAULT_PATH}",
+            headers=headers,
+            json={"data": data},
+            timeout=5,
+        )
+        if r.status_code in (200, 204):
+            print(f"  Vault           → {len(data)} keys written to {_VAULT_PATH}")
+        else:
+            print(f"  Vault           → FAILED: HTTP {r.status_code}: {r.text[:120]}")
+    except Exception as e:
+        print(f"  Vault           → FAILED: {e}")
+
+
+def pull_from_vault():
+    """Pull all pipeline keys from Vault and write them to .env."""
+    headers = _vault_headers()
+    if not headers:
+        print("  Vault           → cannot pull: VAULT_TOKEN not set")
+        return {}
+    if not _vault_available():
+        print(f"  Vault           → cannot pull: not reachable at {_vault_addr()}")
+        return {}
+    data = _read_vault()
+    if not data:
+        print("  Vault           → no keys found (run --vault-push first)")
+        return {}
+    written = 0
+    for k, v in data.items():
+        if k in ALL_VAULT_KEYS and v:
+            write_env(k, v)
+            written += 1
+    print(f"  Vault → .env    → {written} keys written")
+    return data
+
+
 # ── GitHub Secrets via gh CLI ─────────────────────────────────────────────────
 
 def _gh_available() -> bool:
@@ -334,6 +473,7 @@ def generate_openai(ttl_days: int = _OPENAI_DEFAULT_TTL_DAYS) -> bool:
     print("  ✅ Valid")
     write_env("OPENAI_API_KEY", new_key)
     write_env("OPENAI_SA_ID", new_sa_id)
+    write_vault("OPENAI_API_KEY", new_key)
     if _gh_available():
         push_github_secret("OPENAI_API_KEY", new_key)
 
@@ -386,6 +526,7 @@ def generate_anthropic(new_key: str = "") -> bool:
         return False
     print("  ✅ Valid")
     write_env("ANTHROPIC_API_KEY", new_key)
+    write_vault("ANTHROPIC_API_KEY", new_key)
     if _gh_available():
         push_github_secret("ANTHROPIC_API_KEY", new_key)
 
@@ -488,6 +629,7 @@ def rotate(key: str, value: str):
         return False
     print(f"  ✅ Valid")
     write_env(key, value)
+    write_vault(key, value)
     if _gh_available():
         push_github_secret(key, value)
     else:
@@ -533,6 +675,10 @@ def main():
                         help="Write to .env only (no GitHub push, no validation)")
     parser.add_argument("--sync-github", action="store_true",
                         help="Push all current .env values to GitHub Secrets")
+    parser.add_argument("--vault-push", action="store_true",
+                        help="Push all current .env values to Vault (secret/data/ai-landscape)")
+    parser.add_argument("--vault-pull", action="store_true",
+                        help="Pull all keys from Vault into .env")
     parser.add_argument("--interactive", action="store_true",
                         help="Prompt to replace any invalid keys (also pushes to GitHub)")
     args = parser.parse_args()
@@ -567,6 +713,12 @@ def main():
             print(f"Warning: {k} is not a recognized pipeline key")
         rotate(k, v)
 
+    # --vault-pull: pull keys from Vault into .env (do this before loading env)
+    if args.vault_pull:
+        print("Pulling keys from Vault…")
+        pull_from_vault()
+        print()
+
     # Always load .env fresh after any writes
     load_dotenv(ENV_FILE, override=True)
     env = {k: os.environ.get(k, "") for k in KEYS}
@@ -574,6 +726,13 @@ def main():
     # --sync-github: push everything to GitHub
     if args.sync_github:
         sync_all_to_github(env)
+
+    # --vault-push: push everything to Vault (pipeline keys + local-only admin keys)
+    if args.vault_push:
+        print("Pushing all keys to Vault…")
+        full_env = {k: os.environ.get(k, "") for k in ALL_VAULT_KEYS}
+        push_all_to_vault(full_env)
+        print()
 
     # Validate and print status
     print("Validating API keys…")
