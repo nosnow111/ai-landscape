@@ -35,6 +35,14 @@ _URL_RULE = (
     "Use the live research data to verify correct official URLs."
 )
 
+# Verified by hand; update when Anthropic changes its pricing page
+_CLAUDE_PRICES = (
+    "Anthropic prices confirmed on its pricing page 2026-12-22 (input / output / cached input per 1M): "
+    "Claude Opus 5.6 $4.00 / $20.00 / $0.20, Claude Sonnet 5.6 $2.00 / $10.00 / $0.10, both 1M context; "
+    "Claude Haiku 4.5 $1.00 / $5.00 / $0.10, 200K context. Use these unless research data from "
+    "Anthropic's own pricing page shows a newer price; ignore older $15/$75 Opus and $3/$15 Sonnet figures."
+)
+
 SECTIONS = {
     "code_tools": {
         "title": "Code Generation Tools",
@@ -89,6 +97,7 @@ SECTIONS = {
             "open source flag, usage rank (integer 1=most used), popularity_notes (1 sentence citing the "
             "specific data or reason for this rank, including aggregator availability if relevant), "
             "key strengths (list), best use case, vendor website URL. "
+            f"{_CLAUDE_PRICES} "
             f"{_RANK_RULE} {_URL_RULE} "
             "Return a JSON object with two keys: "
             "'summary' (2-3 sentence overview of the LLM landscape today) and "
@@ -447,10 +456,7 @@ SECTIONS = {
             "Meta (Llama via hosted APIs — Together AI, Groq, Fireworks), Mistral (Mistral Large, Mistral Small), "
             "xAI (Grok), Cohere (Command R+), and others with confirmed published API pricing. "
             "Use live research data above to verify current prices — these change frequently. "
-            "Anthropic prices confirmed on its pricing page 2026-12-22 (input / output / cached input per 1M): "
-            "Claude Opus 5.6 $4.00 / $20.00 / $0.20, Claude Sonnet 5.6 $2.00 / $10.00 / $0.10, both 1M context; "
-            "Claude Haiku 4.5 $1.00 / $5.00 / $0.10, 200K context. Use these unless research data from "
-            "Anthropic's own pricing page shows a newer price; ignore older $15/$75 Opus and $3/$15 Sonnet figures. "
+            f"{_CLAUDE_PRICES} "
             "For each model include: name, vendor, context_window, input_per_1m (price string e.g. '$2.50'), "
             "output_per_1m (price string), cached_input_per_1m (if the vendor offers prompt caching discount, "
             "otherwise null), free_tier (bool — true if a free tier or free trial exists), "
