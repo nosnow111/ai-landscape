@@ -7,6 +7,7 @@
 
 ### Fixed
 - **Cost estimates** — `run_log.py` rates now match Anthropic's published pricing (Opus 4.x was overstated 3x, Haiku 4.5 slightly understated).
+- **Token Prices** — Claude Opus 5.6 ($4/$20) and Sonnet 5.6 ($2/$10) prices, cached rates, and 1M context window now match Anthropic's pricing page.
 
 ## [1.4.1] - 2026-12-22
 
