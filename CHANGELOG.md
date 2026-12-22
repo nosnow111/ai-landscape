@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.2] - 2026-12-22
+
+### Changed
+- **Generation models** — Claude Opus 5.6 is the primary generator; Sonnet 5.6 is the fallback. Output limit for Claude calls is 16,000 tokens, and thinking blocks are skipped when reading responses.
+
+### Fixed
+- **Cost estimates** — `run_log.py` rates now match Anthropic's published pricing (Opus 4.x was overstated 3x, Haiku 4.5 slightly understated).
+
 ## [1.4.1] - 2026-12-22
 
 ### Fixed
@@ -76,9 +84,9 @@ Current production state of all features below.
 - Rankings grounded by live web research before every generation run
 
 ### Generation
-- Claude Opus 4.8 primary; GPT-4o cross-check on all ranked sections
+- Claude Opus 5.6 primary; GPT-4o cross-check on all ranked sections
 - Agreement badges per tool: ✅ Consensus / 🟡 Minor diff / 🔴 Disagree / ⚪ GPT-4o excluded
-- GPT-4o promoted to primary if Opus returns empty; Sonnet 4.6 fallback for `ai_news`
+- GPT-4o promoted to primary if Opus returns empty; Sonnet 5.6 fallback for `ai_news`
 - All sections generated in parallel with `ThreadPoolExecutor`
 
 ### Pipeline

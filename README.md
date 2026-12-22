@@ -33,7 +33,7 @@ A static site that auto-generates comparisons of the AI ecosystem using a multi-
 
 Rankings use real-world adoption signals (API volume, developer surveys, GitHub stars, enterprise deployment patterns) grounded by live web research before every generation. Each ranked section is independently scored by two models from different companies:
 
-- **Claude Opus 4.8** — primary ranking
+- **Claude Opus 5.6** — primary ranking
 - **GPT-4o** — independent cross-check
 
 Each tool shows an agreement badge:
