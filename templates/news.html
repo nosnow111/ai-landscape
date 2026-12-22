@@ -87,6 +87,7 @@
 
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
+{% macro vendor_column() %}
     <!-- Vendor News -->
     <div>
       <div class="flex items-center gap-2 mb-4">
@@ -102,7 +103,8 @@
       <p class="text-sm text-gray-400 italic">No vendor announcements in this batch.</p>
       {% endif %}
     </div>
-
+{% endmacro %}
+{% macro industry_column() %}
     <!-- Industry News -->
     <div>
       <div class="flex items-center gap-2 mb-4">
@@ -118,6 +120,17 @@
       <p class="text-sm text-gray-400 italic">No industry news in this batch.</p>
       {% endif %}
     </div>
+{% endmacro %}
+    {# The column with the newest story comes first, so on a phone it is at the top #}
+    {% set newest_vendor = vendor_items | map(attribute='date') | list | max | default('', true) %}
+    {% set newest_industry = industry_items | map(attribute='date') | list | max | default('', true) %}
+    {% if newest_industry > newest_vendor %}
+    {{ industry_column() }}
+    {{ vendor_column() }}
+    {% else %}
+    {{ vendor_column() }}
+    {{ industry_column() }}
+    {% endif %}
 
   </div>
   {% else %}

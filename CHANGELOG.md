@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.1] - 2026-12-22
+
+### Fixed
+- **Duplicate vendor news** — the vendor cache matched stories by exact headline, so a reworded headline produced a second entry. Stories are now matched by article URL (`news_utils.py`).
+- **Missed vendor launches** — vendor searches now look back 4 and 7 days instead of 30, and each source's published date is passed to the generator.
+
+### Changed
+- `docs/news.html` puts the column with the newest story first.
+
 ## [1.4.0] - 2026-12-19
 
 ### Added

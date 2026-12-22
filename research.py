@@ -14,7 +14,8 @@ then Tavily, then Serper. All three give the same 1,000 free queries/month or be
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from vault_client import load_secrets
 
 load_secrets()
@@ -114,10 +115,11 @@ QUERIES = {
         f"AI news yesterday latest {_THIS_MONTH}",
         f"Anthropic OpenAI Google Meta Microsoft AI release announcement {_THIS_WEEK}",
         f"AI funding regulation enterprise deal {_THIS_WEEK}",
-        # vendor query via news outlets: 30-day window
-        (f"Anthropic OpenAI Google Meta Microsoft xAI model launch product release update {_THIS_MONTH}", 30, _VENDOR_DOMAINS_EARLY),
-        # direct pull from vendor blogs only — bypasses news outlet coverage gaps
-        (f"new model release product update announcement {_THIS_MONTH}", 30, _VENDOR_BLOGS_ONLY),
+        # Vendor queries use short windows: over 30 days, the month's biggest stories filled every
+        # result slot and new launches never surfaced. Older items stay visible via the vendor cache.
+        ("Anthropic OpenAI Google Meta Microsoft xAI launches releases new AI model product", 4, _VENDOR_DOMAINS_EARLY),
+        # direct pull from vendor blogs — "general" topic, because blogs are not indexed as news
+        ("introducing new AI model release product announcement", 7, _VENDOR_BLOGS_ONLY, "general"),
     ],
     "coding_context": [
         "CLAUDE.md best practices AI coding context file 2026 what to include",
@@ -198,7 +200,7 @@ _NEWS_DOMAINS = [
 
 
 def _tavily_search(query: str, retries: int = 3, news_mode: bool = False, days: int = 14,
-                   domains_override: list | None = None) -> dict | None:
+                   domains_override: list | None = None, topic: str = "news") -> dict | None:
     """Returns Tavily response dict, or None if unavailable/rate-limited."""
     key = os.environ.get("TAVILY_API_KEY")
     if not key:
@@ -218,8 +220,9 @@ def _tavily_search(query: str, retries: int = 3, news_mode: bool = False, days: 
                 include_answer=True,
             )
             if news_mode:
-                kwargs["topic"] = "news"
-                kwargs["days"] = days
+                kwargs["topic"] = topic
+                kwargs["start_date"] = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
+                kwargs["include_published_date"] = True
                 kwargs["max_results"] = 10
                 kwargs["include_domains"] = domains_override if domains_override is not None else _NEWS_DOMAINS
             return client.search(**kwargs)
@@ -230,6 +233,7 @@ def _tavily_search(query: str, retries: int = 3, news_mode: bool = False, days: 
                 print(f"  Tavily rate limited — retrying in {wait}s")
                 time.sleep(wait)
             else:
+                print(f"  Tavily error for '{query[:50]}': {e}")
                 return None
     return None
 
@@ -267,14 +271,14 @@ def _serper_search(query: str) -> dict | None:
 # ── unified search ─────────────────────────────────────────────────────────
 
 def _search(query: str, news_mode: bool = False, days: int = 14,
-            domains_override: list | None = None) -> dict:
+            domains_override: list | None = None, topic: str = "news") -> dict:
     """Try providers in order; for news_mode skip Firecrawl and Serper (no recency filter on either)."""
     if not news_mode:
         result = _firecrawl_search(query)
         if result is not None:
             return result
     result = _tavily_search(query, news_mode=news_mode, days=days,
-                            domains_override=domains_override)
+                            domains_override=domains_override, topic=topic)
     if result is not None:
         return result
     if not news_mode:
@@ -296,6 +300,19 @@ def _active_provider() -> str:
 
 # ── section research ───────────────────────────────────────────────────────
 
+def _published_day(result: dict) -> str:
+    """Published date of a search result as YYYY-MM-DD, or "" if unknown."""
+    raw = result.get("published_date") or ""
+    try:
+        return datetime.fromisoformat(raw[:10]).strftime("%Y-%m-%d")
+    except ValueError:
+        pass
+    try:
+        return parsedate_to_datetime(raw).strftime("%Y-%m-%d")
+    except (TypeError, ValueError):
+        return ""
+
+
 def research_section(key: str) -> tuple[str, list[str]]:
     """Returns (context_text, list_of_source_urls)"""
     queries = QUERIES.get(key, [])
@@ -305,22 +322,26 @@ def research_section(key: str) -> tuple[str, list[str]]:
     for i, query in enumerate(queries):
         if i > 0:
             time.sleep(0.3)
-        # support (query, days) or (query, days, domains) tuples
+        # support (query, days), (query, days, domains) or (query, days, domains, topic) tuples
         days_override = 14
         domains_override = None
+        topic = "news"
         if isinstance(query, tuple):
             query, days_override, *rest = query
             domains_override = rest[0] if rest else None
+            topic = rest[1] if len(rest) > 1 else "news"
         try:
             response = _search(query, news_mode=news_mode, days=days_override,
-                               domains_override=domains_override)
+                               domains_override=domains_override, topic=topic)
             if response.get("answer"):
                 results.append(f"Q: {query}\nA: {response['answer']}")
             for r in response.get("results", []):
                 url = r.get("url", "")
                 snippet = r.get("content", "")[:600]
                 if snippet:
-                    results.append(f"Source ({url}): {snippet}")
+                    day = _published_day(r)
+                    label = f"{url}, published {day}" if day else url
+                    results.append(f"Source ({label}): {snippet}")
                 if url and url not in sources:
                     sources.append(url)
         except Exception as e:
