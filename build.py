@@ -1,12 +1,27 @@
 import os
+import re
 import json
 from jinja2 import Environment, FileSystemLoader
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 CONTENT_DIR = os.path.join(os.path.dirname(__file__), "content")
 DOCS_DIR = os.path.join(os.path.dirname(__file__), "docs")
 VENDOR_CACHE_PATH = os.path.join(CONTENT_DIR, "vendor_news_cache.json")
 REFRESH_HOURS = int(os.environ.get("REFRESH_INTERVAL_HOURS", 24))
+# Vendor cache: drop items older than this so stale announcements age out
+VENDOR_CACHE_MAX_AGE_DAYS = 30
+
+# Common filler words ignored when comparing headlines for near-duplicates
+_STOPWORDS = {"a", "an", "the", "and", "or", "of", "to", "in", "on", "for",
+              "with", "amid", "its", "as", "at", "by", "new"}
+
+
+def _dedup_key(headline):
+    """Normalize a headline so reordered/near-identical variants collapse to one key.
+    e.g. 'GPT-6.3 Astra with motion and sound' == '... with sound and motion'."""
+    words = re.findall(r"[a-z0-9]+", (headline or "").lower())
+    words = [w for w in words if w not in _STOPWORDS]
+    return " ".join(sorted(words))
 
 _CONFIG_PATH = os.path.join(os.path.dirname(__file__), "config.json")
 with open(_CONFIG_PATH) as _f:
@@ -73,25 +88,46 @@ def build():
             _existing_cache = []
 
     if vendor_items:
-        # Merge: new items first, then cached, deduplicate by headline
+        # Merge: new items first, then cached, deduplicate by normalized headline
+        # (catches reordered near-duplicates, not just exact matches)
+        _age_cutoff = (datetime.now(timezone.utc) - timedelta(days=VENDOR_CACHE_MAX_AGE_DAYS)).strftime("%Y-%m-%d")
         _seen = set()
         _merged = []
         for item in vendor_items + _existing_cache:
-            key = item.get("headline", item.get("url", ""))
+            # Drop items older than the max-age window so the cache stays fresh
+            if item.get("date", "") < _age_cutoff:
+                continue
+            key = _dedup_key(item.get("headline")) or item.get("url", "")
             if key and key not in _seen:
                 _seen.add(key)
                 _merged.append(item)
         # Keep newest 10, sorted by date desc
         _merged.sort(key=lambda x: x.get("date", ""), reverse=True)
         _merged = _merged[:10]
+        # Label the strip with the newest item's actual date (honest freshness),
+        # not the rebuild date
+        vendor_cache_date = _merged[0].get("date") if _merged else None
         with open(VENDOR_CACHE_PATH, "w") as _vf:
-            json.dump({"items": _merged, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d")}, _vf, indent=2)
+            json.dump({"items": _merged, "date": vendor_cache_date}, _vf, indent=2)
         # Inject full merged vendor list back so strip has up to 5 to show
         non_vendor = [i for i in ai_news_items if i.get("category") != "vendor"]
         sections["ai_news"]["items"] = non_vendor + _merged
     elif _existing_cache:
         vendor_cache_date = vendor_cache_date  # already set above
         sections["ai_news"]["items"] = ai_news_items + _existing_cache
+
+    # Final safety pass: drop any near-duplicate headlines across the whole
+    # combined list (vendor + industry) before rendering index + news pages
+    if sections.get("ai_news", {}).get("items"):
+        _seen_all = set()
+        _unique = []
+        for item in sections["ai_news"]["items"]:
+            key = _dedup_key(item.get("headline")) or item.get("url", "")
+            if key and key in _seen_all:
+                continue
+            _seen_all.add(key)
+            _unique.append(item)
+        sections["ai_news"]["items"] = _unique
 
     # Build per-section last-refreshed map (UTC date string from _meta.generated_at)
     section_refreshed = {}
