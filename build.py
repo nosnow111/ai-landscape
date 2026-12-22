@@ -1,7 +1,7 @@
 import os
 import json
 from jinja2 import Environment, FileSystemLoader
-from datetime import datetime, timezone
+from news_utils import merge_vendor_cache
 
 CONTENT_DIR = os.path.join(os.path.dirname(__file__), "content")
 DOCS_DIR = os.path.join(os.path.dirname(__file__), "docs")
@@ -25,12 +25,6 @@ def build():
     os.makedirs(DOCS_DIR, exist_ok=True)
     env = Environment(loader=FileSystemLoader("templates"))
 
-    def load_news_sorted(key):
-        data = load_content(key)
-        if "items" in data:
-            data["items"] = sorted(data["items"], key=lambda x: x.get("date", ""), reverse=True)
-        return data
-
     sections = {
         "code_tools": load_content("code_tools"),
         "models": load_content("models"),
@@ -51,47 +45,16 @@ def build():
         "coding_context": load_content("coding_context"),
         "emerging_trends": load_content("emerging_trends"),
         "model_pricing": load_content("model_pricing"),
-        "ai_news": load_news_sorted("ai_news"),
+        "ai_news": load_content("ai_news"),
         "local_inference": load_content("local_inference"),
         "model_use_cases": load_content("model_use_cases"),
     }
 
-    # Vendor news rolling cache — merge today's vendor items with previous cache,
-    # keep newest 10 unique items so the strip always has at least 5 to show
-    ai_news_items = sections.get("ai_news", {}).get("items", [])
-    vendor_items = [i for i in ai_news_items if i.get("category") == "vendor"]
+    # Vendor news rolling cache — one entry per story, so the strip always has at least 5 to show
     vendor_cache_date = None
-
-    # Load existing cache
-    _existing_cache = []
-    if os.path.exists(VENDOR_CACHE_PATH):
-        try:
-            _cache = json.load(open(VENDOR_CACHE_PATH))
-            _existing_cache = _cache.get("items", [])
-            vendor_cache_date = _cache.get("date")
-        except Exception:
-            _existing_cache = []
-
-    if vendor_items:
-        # Merge: new items first, then cached, deduplicate by headline
-        _seen = set()
-        _merged = []
-        for item in vendor_items + _existing_cache:
-            key = item.get("headline", item.get("url", ""))
-            if key and key not in _seen:
-                _seen.add(key)
-                _merged.append(item)
-        # Keep newest 10, sorted by date desc
-        _merged.sort(key=lambda x: x.get("date", ""), reverse=True)
-        _merged = _merged[:10]
-        with open(VENDOR_CACHE_PATH, "w") as _vf:
-            json.dump({"items": _merged, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d")}, _vf, indent=2)
-        # Inject full merged vendor list back so strip has up to 5 to show
-        non_vendor = [i for i in ai_news_items if i.get("category") != "vendor"]
-        sections["ai_news"]["items"] = non_vendor + _merged
-    elif _existing_cache:
-        vendor_cache_date = vendor_cache_date  # already set above
-        sections["ai_news"]["items"] = ai_news_items + _existing_cache
+    if sections["ai_news"]:
+        sections["ai_news"]["items"], vendor_cache_date = merge_vendor_cache(
+            sections["ai_news"].get("items", []), VENDOR_CACHE_PATH)
 
     # Build per-section last-refreshed map (UTC date string from _meta.generated_at)
     section_refreshed = {}

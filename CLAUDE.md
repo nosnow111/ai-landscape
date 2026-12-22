@@ -25,6 +25,7 @@ generator.py         # Calls Claude Opus + GPT-4o → writes content/*.json
 research.py          # Web search (Firecrawl → Tavily → Serper) — runs before generation for live grounding
 validate_links.py    # Validates all URLs via Claude Haiku; auto-fixes only broken (404) links; --grounding flag
 build.py             # Reads content/*.json → renders docs/index.html via Jinja2
+news_utils.py        # News dedupe + rolling vendor cache, shared by both build scripts
 build_standalone.py  # Generates self-contained offline HTML (standalone.html, about-standalone.html)
 schemas.py           # Pydantic v2 models for all 22 sections; validate_section() used in generator retry loop
 eval.py              # Eval harness: golden set, structure checks, Jaccard stability, semantic diff gate
@@ -184,8 +185,9 @@ Each section fires 2 queries per run (~36 total with ai_news at 6). Provider pri
 - **URL rule** (`_URL_RULE`): injected into all ranked section prompts — models must have verifiable official pages or be omitted. Blocks comparison article domains (g2.com, capterra.com, technologymatch.com, kingdee.com, shivojha.com, techradar.com).
 - **News source policy**: `ai_news` Tier 1 sources: Reuters, AP News, TechCrunch, The Verge, Wired, Ars Technica, MIT Technology Review, VentureBeat, Fortune, Forbes, CNBC, MarketWatch, BBC, The Guardian, Bloomberg, WSJ, FT, NYT, Washington Post, Axios, The Economist, Fast Company, Business Insider, Nature, Science. Tier 2: official vendor blogs for first-party product announcements only.
 - **Tavily news mode**: `ai_news` skips Firecrawl and Serper. Uses Tavily with `topic="news"`, `days=14`, `max_results=10`, and `include_domains=_NEWS_DOMAINS`. Without `include_domains`, Tavily returned junk domains instead of Reuters/WSJ/Bloomberg.
-- **ai_news vendor queries**: 6 total queries — 4 standard news, 1 vendor+news-outlet 30-day window (`_VENDOR_DOMAINS_EARLY`), 1 direct vendor blogs only 30-day window (`_VENDOR_BLOGS_ONLY`). Ensures vendor announcements aren't crowded out by market news.
-- **News two-column layout**: items tagged `category: "vendor"` or `"industry"`. Dashboard strip shows Industry | Vendor side-by-side. Full summaries on news.html only.
+- **ai_news vendor queries**: 6 total queries — 4 standard news, 1 vendor+news-outlet 4-day window (`_VENDOR_DOMAINS_EARLY`), 1 direct vendor blogs only 7-day window with `topic="general"` (`_VENDOR_BLOGS_ONLY`). Windows are short on purpose: over 30 days, older big stories filled every result slot and new launches were missed. Ensures vendor announcements aren't crowded out by market news.
+- **News dedupe** (`news_utils.py`): used by `build.py` and `build_standalone.py`. A story is identified by its article URL, not its headline (the model rewords headlines daily); shared pages such as release notes also need a matching headline. The date comes from the URL if present, else the earliest one seen.
+- **News two-column layout**: items tagged `category: "vendor"` or `"industry"`. Dashboard strip shows Industry | Vendor side-by-side. Full summaries on news.html only, where the column with the newest story comes first.
 - **ai_news post-gen filter**: items older than 14 days dropped if ≥5 remain; falls back to 30-day; keeps all if fewer than 5 pass. `ai_news.json` never overwritten if 0 items generated.
 - **Generation fallbacks**: GPT-4o promoted to primary for ranked sections if Opus returns empty. Sonnet 4.6 fallback for `ai_news` if Opus fails.
 - **`--only` flag**: always force-runs the named stage regardless of checkpoint state.

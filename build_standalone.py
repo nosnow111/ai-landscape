@@ -11,6 +11,7 @@ import json
 import urllib.request
 from bs4 import BeautifulSoup
 from jinja2 import Environment, FileSystemLoader
+from news_utils import merge_vendor_cache
 from datetime import datetime, timezone
 
 CONTENT_DIR = os.path.join(os.path.dirname(__file__), "content")
@@ -94,22 +95,14 @@ def build_standalone():
         "model_pricing":    load_content("model_pricing"),
         "local_inference":  load_content("local_inference"),
         "model_use_cases":  load_content("model_use_cases"),
-        "ai_news":          dict(load_content("ai_news"), items=sorted(load_content("ai_news").get("items", []), key=lambda x: x.get("date", ""), reverse=True)),
+        "ai_news":          load_content("ai_news"),
     }
 
     # Vendor news rolling cache — same logic as build.py
-    ai_news_items = sections.get("ai_news", {}).get("items", [])
-    vendor_items = [i for i in ai_news_items if i.get("category") == "vendor"]
     vendor_cache_date = None
-    if vendor_items:
-        with open(VENDOR_CACHE_PATH, "w") as _vf:
-            json.dump({"items": vendor_items, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d")}, _vf, indent=2)
-    elif os.path.exists(VENDOR_CACHE_PATH):
-        _cache = json.load(open(VENDOR_CACHE_PATH))
-        _cached = _cache.get("items", [])
-        vendor_cache_date = _cache.get("date")
-        if _cached:
-            sections["ai_news"]["items"] = ai_news_items + _cached
+    if sections["ai_news"]:
+        sections["ai_news"]["items"], vendor_cache_date = merge_vendor_cache(
+            sections["ai_news"].get("items", []), VENDOR_CACHE_PATH)
 
     env = Environment(loader=FileSystemLoader("templates"))
     refresh_hours = int(os.environ.get("REFRESH_INTERVAL_HOURS", 24))
