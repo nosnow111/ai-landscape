@@ -624,7 +624,7 @@ _MAX_RETRIES = 3
 
 
 def generate_section(key: str, section: dict, research_context: str = "",
-                     model: str = "claude-opus-4-8") -> dict:
+                     model: str = "claude-opus-5-6") -> dict:
     import time
     from schemas import validate_section as _validate_section, format_errors_for_prompt
     from run_log import log as _log
@@ -655,13 +655,14 @@ def generate_section(key: str, section: dict, research_context: str = "",
                 prompt_text += f"\n\n{schema_error_hint}"
             message = client.messages.create(
                 model=model,
-                max_tokens=8192,
+                max_tokens=16000,  # leaves room for thinking tokens, which count toward the limit
                 messages=[{"role": "user", "content": prompt_text}],
             )
             latency_ms = int((time.time() - t0) * 1000)
             input_tokens  = getattr(message.usage, "input_tokens",  0)
             output_tokens = getattr(message.usage, "output_tokens", 0)
-            raw = message.content[0].text.strip() if message.content else ""
+            # Newer models may return thinking blocks before the text
+            raw = "".join(b.text for b in message.content if b.type == "text").strip()
             if not raw:
                 raise ValueError("empty response from API")
             try:
@@ -846,15 +847,15 @@ def run_generation(sections: list = None, research_data: dict = None):
                 data = generate_section_gpt4o(key, SECTIONS[key], context)
             else:
                 print(f"  [{key}] No OpenAI key — falling back to Opus for GPT-4o-primary section")
-                data = generate_section(key, SECTIONS[key], context, "claude-opus-4-8")
+                data = generate_section(key, SECTIONS[key], context, "claude-opus-5-6")
         elif key in RANKED_SECTIONS:
             # Opus is primary; GPT-4o cross-checks (falls back to Sonnet if no OpenAI key)
             with ThreadPoolExecutor(max_workers=2) as ex:
-                f_opus = ex.submit(generate_section, key, SECTIONS[key], context, "claude-opus-4-8")
+                f_opus = ex.submit(generate_section, key, SECTIONS[key], context, "claude-opus-5-6")
                 if _openai_client:
                     f_cross = ex.submit(generate_section_gpt4o, key, SECTIONS[key], context)
                 else:
-                    f_cross = ex.submit(generate_section, key, SECTIONS[key], context, "claude-sonnet-4-6")
+                    f_cross = ex.submit(generate_section, key, SECTIONS[key], context, "claude-sonnet-5-6")
                 opus_err = None
                 try:
                     data = f_opus.result()
@@ -864,7 +865,7 @@ def run_generation(sections: list = None, research_data: dict = None):
                 if opus_err is not None:
                     from run_log import log as _log
                     print(f"  [{key}] Opus failed ({opus_err}) — using GPT-4o result as primary")
-                    _log.llm_call(key, "claude-opus-4-8", "fallback", 0, 0, 0, fallback_used=True, parse_ok=False)
+                    _log.llm_call(key, "claude-opus-5-6", "fallback", 0, 0, 0, fallback_used=True, parse_ok=False)
                     data = cross_data
             data = annotate_agreement(key, data, cross_data)
         else:
@@ -873,7 +874,7 @@ def run_generation(sections: list = None, research_data: dict = None):
             except Exception as e:
                 if key == "ai_news":
                     print(f"  [ai_news] Opus failed ({e}) — trying Sonnet fallback")
-                    data = generate_section(key, SECTIONS[key], context, "claude-sonnet-4-6")
+                    data = generate_section(key, SECTIONS[key], context, "claude-sonnet-5-6")
                 else:
                     raise
 

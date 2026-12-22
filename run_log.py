@@ -7,7 +7,7 @@ Usage (automatic when pipeline.py runs):
     log.init(mode="force", sections=["ai_news"])
 
     # inside generator.py, per LLM call:
-    log.llm_call(section="code_tools", model="claude-opus-4-8", role="primary",
+    log.llm_call(section="code_tools", model="claude-opus-5-6", role="primary",
                  input_tokens=2500, output_tokens=1800, latency_ms=3400,
                  fallback_used=False, parse_ok=True, schema_valid=True)
 
@@ -33,11 +33,13 @@ RUNS_DIR = Path(__file__).parent / "runs"
 # ── pricing table (USD per 1M tokens) ─────────────────────────────────────
 # Update when provider pricing changes.
 _PRICING: dict[str, dict[str, float]] = {
-    "claude-opus-4-8":        {"input": 15.00, "output": 75.00},
-    "claude-opus-4-7":        {"input": 15.00, "output": 75.00},
+    "claude-opus-5-6":        {"input":  4.00, "output": 20.00},
+    "claude-sonnet-5-6":      {"input":  2.00, "output": 10.00},
+    "claude-opus-4-8":        {"input":  5.00, "output": 25.00},
+    "claude-opus-4-7":        {"input":  5.00, "output": 25.00},
     "claude-sonnet-4-6":      {"input":  3.00, "output": 15.00},
-    "claude-haiku-4-5":       {"input":  0.80, "output":  4.00},
-    "claude-haiku-4-5-20251001": {"input": 0.80, "output": 4.00},
+    "claude-haiku-4-5":       {"input":  1.00, "output":  5.00},
+    "claude-haiku-4-5-20251001": {"input": 1.00, "output": 5.00},
     "gpt-4o":                 {"input":  2.50, "output": 10.00},
     "gpt-4o-mini":            {"input":  0.15, "output":  0.60},
 }
