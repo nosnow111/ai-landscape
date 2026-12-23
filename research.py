@@ -16,6 +16,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from urllib.parse import urljoin
+from xml.etree import ElementTree
 from vault_client import load_secrets
 
 load_secrets()
@@ -57,6 +59,20 @@ _OFFICIAL_PAGES = [
     ("Together AI", "https://docs.together.ai/docs/serverless/models", "Chat models", 4500),
 ]
 _OFFICIAL_SECTIONS = {"models", "model_pricing", "model_use_cases"}
+
+# Vendors' own news feeds, newest first. Search ranks by relevance, so posts from the
+# last day or two often never show up in it; the feeds list every post with its date.
+_VENDOR_FEEDS = [
+    ("OpenAI", "https://openai.com/news/rss.xml"),
+    ("Google", "https://blog.google/innovation-and-ai/technology/ai/rss/"),
+    ("Google DeepMind", "https://deepmind.google/blog/rss.xml"),
+    ("Meta", "https://about.fb.com/news/feed/"),
+    ("Microsoft Azure", "https://azure.microsoft.com/en-us/blog/feed/"),
+    ("Mistral", "https://mistral.ai/news/rss"),
+]
+_ANTHROPIC_NEWS = "https://www.anthropic.com/news"  # no RSS feed, so the page is parsed
+_VENDOR_FEED_DAYS = 7
+_VENDOR_FEED_MAX = 12  # posts per vendor
 
 # 2-3 queries per section; ai_news gets 3 = ~28/run × 30 days = ~840/month
 QUERIES = {
@@ -365,12 +381,81 @@ def official_pages_context() -> tuple[str, list[str]]:
     return f"## Official vendor pages, fetched {_THIS_WEEK}\n" + "\n\n".join(blocks), sources
 
 
+def _rss_posts(url: str) -> list[tuple]:
+    """(day, title, link, description) for each post in an RSS feed."""
+    import requests as _requests
+    resp = _requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+    resp.raise_for_status()
+    posts = []
+    for item in ElementTree.fromstring(resp.content).iter("item"):
+        day = _published_day({"published_date": item.findtext("pubDate")})
+        posts.append((day, item.findtext("title"), item.findtext("link"), item.findtext("description")))
+    return posts
+
+
+def _anthropic_posts(url: str) -> list[tuple]:
+    """Same shape as _rss_posts, read from the dated links on Anthropic's news page."""
+    import requests as _requests
+    from bs4 import BeautifulSoup
+    resp = _requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+    resp.raise_for_status()
+    posts = []
+    for stamp in BeautifulSoup(resp.content, "html.parser").find_all("time"):
+        try:
+            day = datetime.strptime(stamp.get_text(strip=True), "%b %d, %Y").strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+        # Nearest link with text around the date. A card's <header> only links to its category.
+        link = next((a for p in stamp.parents for a in p.find_all("a", href=True)
+                     if a.get_text(strip=True) and not a.find_parent("header")), None)
+        if link:
+            posts.append((day, link.get_text(" ", strip=True), urljoin(url, link["href"]), ""))
+    return posts
+
+
+def vendor_feeds_context() -> tuple[str, list[str]]:
+    """Returns (context_text, list_of_source_urls) of recent posts from the vendors' feeds."""
+    from bs4 import BeautifulSoup
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=_VENDOR_FEED_DAYS)).strftime("%Y-%m-%d")
+    feeds = [("Anthropic", _ANTHROPIC_NEWS, _anthropic_posts)]
+    feeds += [(label, url, _rss_posts) for label, url in _VENDOR_FEEDS]
+
+    def _recent(feed):
+        label, url, read = feed
+        try:
+            posts = read(url)
+        except Exception as e:
+            print(f"  Vendor feed failed ({label}): {e}")
+            return []
+        if not posts:
+            print(f"  Vendor feed ({label}): no posts found, page layout may have changed")
+        by_link = {p[2]: p for p in posts if p[0] >= cutoff and p[1] and p[2]}
+        return sorted(by_link.values(), key=lambda p: p[0], reverse=True)[:_VENDOR_FEED_MAX]
+
+    with ThreadPoolExecutor(max_workers=len(feeds)) as ex:
+        found = list(ex.map(_recent, feeds))
+    lines, sources = [], []
+    for (label, _, _), posts in zip(feeds, found):
+        for day, title, link, desc in posts:
+            desc = " ".join(BeautifulSoup(desc or "", "html.parser").get_text(" ").split())[:300]
+            lines.append(f"- {label}, published {day}: {title.strip()} ({link}) {desc}".rstrip())
+            sources.append(link)
+    print(f"  Vendor feeds: {len(lines)} posts from the last {_VENDOR_FEED_DAYS} days")
+    if not lines:
+        return "", []
+    return "## Vendor announcement feeds\n" + "\n".join(lines), sources
+
+
 def research_section(key: str) -> tuple[str, list[str]]:
     """Returns (context_text, list_of_source_urls)"""
     queries = QUERIES.get(key, [])
     news_mode = (key == "ai_news")
     results = []
     sources = []
+    if news_mode:
+        feeds, sources = vendor_feeds_context()
+        if feeds:
+            results.append(feeds)
     for i, query in enumerate(queries):
         if i > 0:
             time.sleep(0.3)
