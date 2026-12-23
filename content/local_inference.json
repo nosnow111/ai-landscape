@@ -1,33 +1,37 @@
 {
-  "summary": "Running LLMs locally keeps your data fully private, works offline, eliminates per-token API costs, and gives you complete control over models and inference settings. Local inference is ideal for privacy-sensitive workflows, offline environments, high-volume or experimental usage, and development against a stable local API; cloud APIs remain better when you need frontier-model quality, zero setup, or more compute than your hardware can provide. The ecosystem has matured in 2026 around a few dominant runtimes (Ollama, llama.cpp, LM Studio) plus GUI frontends like Open WebUI and privacy-first apps like Jan.",
+  "summary": "Local inference keeps prompts and data on your own hardware, works offline, and replaces per-token fees with fixed hardware costs, making it a strong fit for sensitive data, high-volume or experimental workloads, and air-gapped environments. Cloud APIs remain the better choice when you need frontier-level quality, very long contexts, or elastic scale beyond your hardware. The ranking is an estimate based on GitHub activity, downloads and ecosystem usage, because install counts are not directly comparable and some vendors do not publish them.",
   "tools": [
     {
       "name": "Ollama",
       "rank": 1,
-      "description": "A dead-simple local LLM runner that downloads and runs open-weight models with a single command and exposes a local REST API on port 11434. It runs as a background service that many other tools support by default, and larger models can optionally run on Ollama's paid cloud.",
+      "description": "A local model runner that downloads, manages and serves open models through a simple CLI and a background API service. It is a common default backend for editor plugins, scripts and automation tools.",
       "platforms": [
         "Mac",
         "Windows",
         "Linux"
       ],
       "formats": [
-        "GGUF"
+        "GGUF",
+        "Safetensors (import)"
       ],
       "features": [
-        "Local REST API",
+        "One-line install",
+        "CLI",
+        "Desktop app on Mac and Windows",
+        "Model library with simple pulls",
+        "REST API server",
         "OpenAI-compatible API",
-        "One-command model pulls",
-        "Model library",
-        "Background service",
-        "Optional cloud"
+        "Modelfile customization",
+        "GPU acceleration",
+        "Docker image"
       ],
-      "best_for": "Developers who want a simple local OpenAI-compatible API that other software can call",
+      "best_for": "Developers who want a simple local API that other software can call with minimal configuration",
       "url": "https://ollama.com"
     },
     {
       "name": "llama.cpp",
       "rank": 2,
-      "description": "The foundational C/C++ inference engine that underpins much of the local LLM ecosystem \u2014 both Ollama and LM Studio run on it. It offers raw speed, maximum hardware control, and exposes every inference setting as a command-line flag, plus a built-in server.",
+      "description": "An open-source C/C++ inference engine that underpins many local LLM apps and is the home of the GGUF format. It offers fine-grained control over quantization, offloading and performance across a wide range of hardware.",
       "platforms": [
         "Mac",
         "Windows",
@@ -37,20 +41,21 @@
         "GGUF"
       ],
       "features": [
-        "CLI",
-        "Built-in HTTP server",
-        "OpenAI-compatible server",
-        "GPU/CPU/Metal acceleration",
-        "Quantization tooling",
-        "Maximum control"
+        "CLI tools",
+        "llama-server with built-in web UI",
+        "OpenAI-compatible API",
+        "CPU and GPU hybrid inference",
+        "CUDA, Metal, Vulkan, ROCm/HIP and SYCL backends",
+        "Quantization tools",
+        "Grammar-constrained output"
       ],
-      "best_for": "Performance-focused users who want full control and to squeeze maximum speed from their hardware",
+      "best_for": "Power users and developers who want maximum control, broad hardware support, or an embeddable inference engine",
       "url": "https://github.com/ggml-org/llama.cpp"
     },
     {
       "name": "LM Studio",
       "rank": 3,
-      "description": "A polished desktop app for browsing, downloading, and running open-weight models from Hugging Face. It runs models on llama.cpp or Apple's MLX engine and can serve them via a local OpenAI-compatible API, with a GUI-first experience for interactive testing.",
+      "description": "A polished desktop app for discovering, downloading, testing and chatting with local models. It gives hardware fit hints and can run MLX models on Apple Silicon as well as GGUF models through llama.cpp.",
       "platforms": [
         "Mac",
         "Windows",
@@ -61,42 +66,78 @@
         "MLX"
       ],
       "features": [
-        "GUI model browser",
-        "Chat interface",
-        "Local OpenAI-compatible server",
-        "MLX acceleration on Apple Silicon",
-        "Hugging Face integration"
+        "Desktop GUI",
+        "Model browser",
+        "Hardware fit hints",
+        "Local API server",
+        "OpenAI-compatible API",
+        "Vulkan offload for integrated GPUs",
+        "Document chat",
+        "CLI",
+        "Python and TypeScript SDKs"
       ],
-      "best_for": "Users who want a GUI-first way to find, test, and run models, especially on Apple Silicon",
+      "best_for": "Beginners and professionals who prefer a GUI for browsing and testing models, especially on Apple Silicon Macs",
       "url": "https://lmstudio.ai"
     },
     {
       "name": "Open WebUI",
       "rank": 4,
-      "description": "A feature-rich, self-hosted web interface for chatting with local models, most commonly paired with Ollama but compatible with any OpenAI-compatible backend. It adds multi-user support, RAG, document chat, and model management to headless runtimes.",
+      "description": "A self-hosted web interface for chatting with models served by Ollama or any OpenAI-compatible backend. It is primarily a front end, so it is normally paired with a separate inference runtime.",
       "platforms": [
         "Mac",
         "Windows",
         "Linux"
       ],
       "formats": [
-        "GGUF"
+        "Backend-dependent (GGUF via Ollama or llama.cpp)"
       ],
       "features": [
         "Web GUI",
-        "Multi-user",
-        "RAG / document chat",
-        "Works with Ollama and OpenAI-compatible APIs",
-        "Self-hosted",
-        "Plugin support"
+        "Multi-user accounts",
+        "Role-based access control",
+        "Ollama integration",
+        "OpenAI-compatible backend connections",
+        "Document RAG",
+        "Web search integration",
+        "Tools and plugins",
+        "Docker deployment"
       ],
-      "best_for": "Users wanting a full-featured ChatGPT-style web UI on top of Ollama for the best balance of quality and features",
-      "url": "https://github.com/open-webui/open-webui"
+      "best_for": "Teams and home-lab users who want a private, shared ChatGPT-style interface",
+      "url": "https://openwebui.com"
     },
     {
-      "name": "Jan",
+      "name": "vLLM",
       "rank": 5,
-      "description": "An open-source (Apache-2.0), offline-first desktop app with 44,300+ GitHub stars that runs models fully locally by default while optionally connecting to cloud APIs. It's modular and positioned as the cleanest privacy-focused option.",
+      "description": "A high-throughput inference and serving engine designed for many concurrent requests. Its PagedAttention memory management and continuous batching make it a leading choice for self-hosted production serving.",
+      "platforms": [
+        "Linux",
+        "Windows (via WSL)",
+        "Mac (experimental)"
+      ],
+      "formats": [
+        "Safetensors",
+        "AWQ",
+        "GPTQ",
+        "FP8",
+        "GGUF (experimental)"
+      ],
+      "features": [
+        "OpenAI-compatible API server",
+        "Continuous batching",
+        "PagedAttention",
+        "Multi-GPU and distributed inference",
+        "Prefix caching",
+        "Structured outputs",
+        "LoRA adapter serving",
+        "Docker images"
+      ],
+      "best_for": "Engineering teams serving models to many simultaneous users on dedicated GPUs",
+      "url": "https://docs.vllm.ai"
+    },
+    {
+      "name": "GPT4All",
+      "rank": 6,
+      "description": "Nomic's open-source desktop chat app for running models privately on everyday computers. It works offline once a model has been downloaded and includes built-in chat with local documents.",
       "platforms": [
         "Mac",
         "Windows",
@@ -106,19 +147,74 @@
         "GGUF"
       ],
       "features": [
-        "Offline-first GUI",
+        "Desktop GUI",
+        "Offline operation",
+        "LocalDocs document chat",
+        "CPU and GPU inference",
+        "Built-in model downloads",
         "Local API server",
-        "Optional cloud connectors",
-        "Modular extensions",
-        "Privacy-focused"
+        "OpenAI-compatible API",
+        "Python SDK"
       ],
-      "best_for": "Privacy-first users who want a clean, fully offline desktop chat app",
+      "best_for": "Beginners and privacy-focused users who want offline chat with little setup",
+      "url": "https://www.nomic.ai/gpt4all"
+    },
+    {
+      "name": "AnythingLLM",
+      "rank": 7,
+      "description": "An all-in-one app for private document chat, RAG and AI agents. The desktop version includes a built-in local model runtime, and it can also connect to Ollama, LM Studio and other backends.",
+      "platforms": [
+        "Mac",
+        "Windows",
+        "Linux"
+      ],
+      "formats": [
+        "GGUF",
+        "Backend-dependent formats"
+      ],
+      "features": [
+        "Desktop GUI",
+        "Built-in local LLM provider",
+        "Document RAG",
+        "AI agents",
+        "Workspaces",
+        "Built-in vector database",
+        "Developer API",
+        "Multi-user support in Docker version"
+      ],
+      "best_for": "Users and small teams who want to query private documents without assembling a RAG stack",
+      "url": "https://anythingllm.com"
+    },
+    {
+      "name": "Jan",
+      "rank": 8,
+      "description": "An open-source desktop assistant offering a ChatGPT-like experience with locally running models. Cloud providers can be connected optionally, but local use does not require them.",
+      "platforms": [
+        "Mac",
+        "Windows",
+        "Linux"
+      ],
+      "formats": [
+        "GGUF",
+        "MLX (Apple Silicon)"
+      ],
+      "features": [
+        "Desktop GUI",
+        "Model downloads from Hugging Face",
+        "Local API server",
+        "OpenAI-compatible API",
+        "Custom assistants",
+        "MCP support",
+        "Offline operation",
+        "Optional cloud providers"
+      ],
+      "best_for": "Privacy-minded users who want an open-source alternative to LM Studio",
       "url": "https://jan.ai"
     },
     {
       "name": "text-generation-webui (oobabooga)",
-      "rank": 6,
-      "description": "A versatile Gradio-based web UI supporting many backends and model formats, popular with power users and hobbyists for experimentation, fine-tuning workflows, and advanced generation parameter control.",
+      "rank": 9,
+      "description": "A feature-rich web interface for running local models through several interchangeable inference backends. It exposes extensive sampling, prompting and model-loading controls.",
       "platforms": [
         "Mac",
         "Windows",
@@ -126,119 +222,55 @@
       ],
       "formats": [
         "GGUF",
-        "GPTQ",
-        "EXL2",
-        "AWQ",
-        "Transformers"
+        "Safetensors",
+        "EXL3"
       ],
       "features": [
         "Web GUI",
-        "Multiple backends",
+        "Multiple inference backends",
+        "Portable builds",
+        "Chat, instruct and notebook modes",
         "OpenAI-compatible API",
-        "LoRA support",
-        "Chat and notebook modes",
-        "Extensive parameters"
+        "Extensions",
+        "LoRA training",
+        "Advanced sampling controls"
       ],
-      "best_for": "Power users and hobbyists who want to experiment with many formats and advanced settings",
+      "best_for": "Power users and experimenters who want extensive tuning options and backend choice",
       "url": "https://github.com/oobabooga/text-generation-webui"
     },
     {
-      "name": "KoboldCpp",
-      "rank": 7,
-      "description": "A single-executable fork of llama.cpp with a built-in UI, focused on creative writing, roleplay, and storytelling. It bundles a server, GUI, and features like context management with minimal setup.",
-      "platforms": [
-        "Mac",
-        "Windows",
-        "Linux"
-      ],
-      "formats": [
-        "GGUF"
-      ],
-      "features": [
-        "Single-executable",
-        "Built-in GUI",
-        "API server",
-        "Roleplay/story features",
-        "Image generation support",
-        "Context management"
-      ],
-      "best_for": "Creative writing, roleplay, and storytelling with an easy all-in-one package",
-      "url": "https://github.com/LostRuins/koboldcpp"
-    },
-    {
-      "name": "GPT4All",
-      "rank": 8,
-      "description": "A beginner-friendly open-source desktop app for running models fully offline with a simple chat interface and local document (RAG) support. Note: development appears stalled, with its last release (v3.10.0) in February 2025.",
-      "platforms": [
-        "Mac",
-        "Windows",
-        "Linux"
-      ],
-      "formats": [
-        "GGUF"
-      ],
-      "features": [
-        "Simple GUI",
-        "Fully offline",
-        "LocalDocs RAG",
-        "Zero-configuration",
-        "Local API server"
-      ],
-      "best_for": "Beginners who want a zero-configuration, fully offline chat experience",
-      "url": "https://www.nomic.ai/gpt4all"
-    },
-    {
       "name": "LocalAI",
-      "rank": 9,
-      "description": "A self-hosted, OpenAI-compatible API server that acts as a drop-in replacement for the OpenAI API, supporting LLMs, image generation, audio, and embeddings across multiple backends \u2014 all running on consumer hardware.",
+      "rank": 10,
+      "description": "A self-hosted, open-source API server designed as a local replacement for OpenAI-style services. It supports text, image, audio and embedding models through multiple backends.",
       "platforms": [
         "Mac",
-        "Windows",
-        "Linux"
+        "Linux",
+        "Windows (via Docker or WSL)"
       ],
       "formats": [
         "GGUF",
-        "GPTQ",
-        "Transformers"
-      ],
-      "features": [
-        "Drop-in OpenAI API",
-        "Multi-modal (text/image/audio/embeddings)",
-        "Multiple backends",
-        "Docker-friendly",
-        "No GPU required"
-      ],
-      "best_for": "Developers who want a self-hosted, OpenAI-compatible multi-modal API server",
-      "url": "https://github.com/mudler/LocalAI"
-    },
-    {
-      "name": "vLLM",
-      "rank": 10,
-      "description": "A high-throughput, GPU-optimized inference and serving engine built around PagedAttention, widely adopted for serving open models at scale with an OpenAI-compatible API. It's the go-to for production-grade local/self-hosted serving.",
-      "platforms": [
-        "Linux"
-      ],
-      "formats": [
         "Safetensors",
-        "GPTQ",
-        "AWQ",
-        "FP8"
+        "MLX",
+        "Other backend-dependent formats"
       ],
       "features": [
-        "High-throughput serving",
-        "PagedAttention",
         "OpenAI-compatible API",
-        "Continuous batching",
-        "Tensor parallelism",
-        "Multi-GPU"
+        "Web interface",
+        "Docker-first deployment",
+        "Model gallery",
+        "Image generation",
+        "Speech-to-text and text-to-speech",
+        "Embeddings",
+        "CPU and GPU support",
+        "Distributed inference"
       ],
-      "best_for": "Teams serving open models at scale on GPUs with maximum throughput",
-      "url": "https://github.com/vllm-project/vllm"
+      "best_for": "Self-hosters replacing several cloud AI endpoints with one local multimodal API",
+      "url": "https://localai.io"
     },
     {
       "name": "Tabby (TabbyML)",
       "rank": 11,
-      "description": "A self-hosted, open-source AI coding assistant that runs code completion models locally as a privacy-friendly alternative to GitHub Copilot, with IDE integrations and no cloud dependency.",
+      "description": "A self-hosted AI coding assistant that provides code completion and chat from models running on your own infrastructure. It connects to popular editors and can use repository context to improve its answers.",
       "platforms": [
         "Mac",
         "Windows",
@@ -248,29 +280,59 @@
         "GGUF"
       ],
       "features": [
-        "Self-hosted coding assistant",
-        "IDE plugins (VS Code, JetBrains, Vim)",
         "Code completion",
-        "RAG over codebase",
-        "Team deployment"
+        "Coding chat",
+        "VS Code, JetBrains and Vim/Neovim integrations",
+        "Repository context",
+        "Web admin interface",
+        "Self-hosted API server",
+        "Docker deployment",
+        "CUDA, Metal and Vulkan support"
       ],
-      "best_for": "Teams wanting a self-hosted, privacy-first alternative to GitHub Copilot",
+      "best_for": "Developers and engineering teams that want a private, self-hosted alternative to GitHub Copilot",
       "url": "https://github.com/TabbyML/tabby"
+    },
+    {
+      "name": "KoboldCpp",
+      "rank": 12,
+      "description": "A self-contained application built on llama.cpp that bundles model inference with the KoboldAI Lite interface. It is especially popular for creative writing, storytelling and roleplay.",
+      "platforms": [
+        "Mac",
+        "Windows",
+        "Linux"
+      ],
+      "formats": [
+        "GGUF",
+        "GGML (legacy)"
+      ],
+      "features": [
+        "Single-file executable",
+        "Built-in web GUI",
+        "KoboldAI API",
+        "OpenAI-compatible API",
+        "Story, chat and adventure modes",
+        "CPU and GPU offloading",
+        "Image generation",
+        "Speech-to-text and text-to-speech",
+        "Advanced samplers"
+      ],
+      "best_for": "Creative writers and roleplay users who want a portable, no-install runner",
+      "url": "https://github.com/LostRuins/koboldcpp"
     }
   ],
   "_meta": {
     "title": "Local Model Runners",
-    "generated_at": "2026-12-19T05:06:09.014033+00:00",
+    "generated_at": "2026-12-23T14:46:21.128290+00:00",
     "schema_valid": true,
-    "prompt_hash": "49dc0db5bf39",
-    "model": "claude-opus-4-8"
+    "prompt_hash": "556bc64160fa",
+    "model": "claude-opus-5-6"
   },
   "sources": [
     "https://seodatapulse.com/comparisons/best-local-llm-runtimes-ollama-vs-lm-studio-vs-llama-cpp-2026",
-    "https://faun.dev/toolbox/compare-local-llm-runners",
     "https://www.aitoolsdigest.com/blog/ollama-vs-lm-studio-vs-llama-cpp-2026",
-    "https://www.topuseai.com/blog/ollama-vs-lm-studio-free-ai-tools",
-    "https://blog.greencube.app/blog/best-offline-ai-chatbot",
-    "https://www.localalternative.io/alternatives/chatgpt"
+    "https://botmonster.com/ai/best-local-llm-runtimes-2026",
+    "https://stacksheriff.com/ai-tools/ollama-alternatives",
+    "https://easyclaw.com/blog/alternatives/best-ollama-alternatives-2026",
+    "https://converter.brightcoding.dev/blog/best-local-llm-tools"
   ]
 }

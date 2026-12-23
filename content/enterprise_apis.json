@@ -1,83 +1,95 @@
 {
-  "summary": "The enterprise AI model API aggregator landscape in 2026 is dominated by the three major hyperscalers\u2014AWS Bedrock, Azure OpenAI, and Google Vertex AI\u2014which collectively capture the majority of enterprise adoption by offering managed access to foundation models within a customer's own cloud security perimeter. Platform choice in 2026 matters more than model choice, since model quality gaps are small (5-15%) while compliance, data residency, pricing, and ecosystem integration drive real enterprise impact. Specialized data-platform aggregators like Snowflake Cortex and IBM watsonx, plus edge-focused options like Cloudflare Workers AI and Oracle Cloud AI, round out the market for data-gravity and governance-first buyers.",
+  "summary": "Enterprise access to foundation models is concentrated in the three hyperscaler platforms (Azure OpenAI/Microsoft Foundry, AWS Bedrock and Google Vertex AI), and many large companies use more than one: typically Azure for Microsoft-centric copilots, Bedrock for model breadth, and Vertex AI for Gemini and data/multimodal workloads. Data platforms (Databricks, Snowflake) and specialist or regulated-industry options (IBM watsonx, Oracle, SAP, Cloudflare) compete by placing models next to governed data, business applications or edge infrastructure. The ranking is a directional estimate, not based on audited, like-for-like adoption figures; model catalogs, regional availability, compliance scope and prices change often, and some partner models or cross-region settings process data outside the customer's chosen region or cloud boundary.",
   "why_enterprises_use_aggregators": [
-    "Data residency and privacy: models run inside the enterprise's own VPC/cloud region so proprietary prompts, documents, and inference data never leave their governed environment or get used for vendor model training.",
-    "Compliance and governance: aggregators ship with enterprise certifications (SOC 2, ISO 27001, HIPAA, FedRAMP, PCI-DSS), audit logs, and configurable guardrails that raw vendor APIs often lack out of the box.",
-    "Single billing and existing cloud contracts: consuming models through an existing AWS/Azure/GCP agreement lets companies draw down committed-spend credits and consolidate invoicing instead of managing many separate vendor relationships.",
-    "Model flexibility and no lock-in: one managed API exposes many foundation models (Claude, Llama, Mistral, GPT, Gemini, etc.), so teams can swap or benchmark models without re-architecting applications.",
-    "Enterprise integration and security controls: native identity (IAM/Entra ID), private networking, VPC peering, data-plane integration with corporate data warehouses, and centralized access policies reduce integration overhead and shadow AI risk."
+    "Data control and residency: prompts and outputs can often be kept in a chosen region and reached over private networking, and major platforms generally commit not to train foundation models on customer data by default, although terms vary by model and endpoint",
+    "Inherited compliance and security: teams can reuse existing cloud certifications, contracts such as HIPAA BAAs and DPAs, IAM roles, encryption keys and audit logging instead of vetting each model vendor from scratch",
+    "Consolidated billing and procurement: usage appears on an existing cloud invoice and may count toward committed-spend agreements, avoiding separate vendor onboarding",
+    "Model choice and lower lock-in: one platform offers several model families, making it easier to compare, route between or replace models",
+    "Integration with enterprise data and operations: built-in RAG, guardrails, evaluation, monitoring, agents and provisioned capacity sit close to existing data and applications"
   ],
   "platforms": [
     {
-      "name": "AWS Bedrock",
-      "vendor": "Amazon Web Services",
+      "name": "Azure OpenAI Service (Microsoft Foundry)",
+      "vendor": "Microsoft",
       "rank": 1,
       "available_models": [
-        "Anthropic Claude (3.5/3.7/4 family)",
-        "Meta Llama 3/4",
+        "OpenAI GPT family",
+        "OpenAI o-series reasoning models",
+        "OpenAI embedding, image and audio models",
+        "Anthropic Claude (via Foundry; separate terms and data-processing conditions may apply)",
+        "Meta Llama",
         "Mistral",
-        "Cohere Command",
-        "Stability AI",
-        "Amazon Nova",
-        "Amazon Titan",
-        "AI21 Labs Jurassic"
+        "DeepSeek",
+        "xAI Grok",
+        "Cohere",
+        "Microsoft Phi"
       ],
       "data_residency": true,
       "compliance": [
-        "SOC 2",
+        "SOC 1/2/3",
         "ISO 27001",
-        "HIPAA",
-        "FedRAMP",
-        "PCI-DSS",
-        "GDPR"
+        "ISO 27018",
+        "HIPAA (BAA)",
+        "FedRAMP High (Azure Government, eligible services)",
+        "GDPR support",
+        "PCI DSS"
       ],
-      "pricing": "Pay-per-token (on-demand) with optional provisioned throughput; per-model input/output token rates billed through AWS account.",
+      "pricing": "Pay-as-you-go per token, varying by model and by global, data zone or regional deployment; provisioned throughput units (PTUs) with hourly billing or reservations; discounted batch processing. Fine-tuned models can add training and hosting charges.",
       "key_features": [
-        "One API across many model providers (no re-architecting to swap models)",
-        "Bedrock Guardrails: configurable denied topics, sensitive-info filters, grounding checks across any model",
-        "VPC/PrivateLink networking and IAM integration",
-        "CloudTrail audit logs",
-        "Fine-tuning and custom model import",
-        "Knowledge Bases (RAG) and Agents"
+        "Private Link and virtual network integration",
+        "Microsoft Entra ID authentication and role-based access control",
+        "Azure Monitor diagnostic and audit logs",
+        "Customer-managed encryption keys",
+        "Fine-tuning for selected models",
+        "Content filtering and safety controls",
+        "Global, data zone and regional deployment options",
+        "Agent tooling and Microsoft 365 ecosystem integration"
       ],
-      "best_for": "Enterprises wanting maximum multi-model flexibility and deep AWS ecosystem integration.",
-      "url": "https://docs.aws.amazon.com/fr_fr/bedrock/?icmpid=docs_homepage_ml",
-      "sonnet_rank": 1,
-      "rank_agreement": "strong",
-      "url_auto_fixed": true
+      "best_for": "Microsoft-centric enterprises that want OpenAI models with Azure security, identity and Microsoft 365 integration",
+      "url": "https://azure.microsoft.com/en-us/products/ai-services/openai-service",
+      "sonnet_rank": null,
+      "rank_agreement": "excluded"
     },
     {
-      "name": "Azure OpenAI Service",
-      "vendor": "Microsoft",
+      "name": "Amazon Bedrock",
+      "vendor": "Amazon Web Services",
       "rank": 2,
       "available_models": [
-        "OpenAI GPT-4o / GPT-4.1",
-        "OpenAI o-series (o1/o3 reasoning)",
-        "GPT-3.5 Turbo",
-        "DALL\u00b7E 3",
-        "Whisper",
-        "text-embedding models"
+        "Anthropic Claude",
+        "Amazon Nova",
+        "Amazon Titan",
+        "Meta Llama",
+        "Mistral",
+        "Cohere",
+        "AI21 Jamba",
+        "DeepSeek",
+        "OpenAI open-weight models (gpt-oss)",
+        "Qwen",
+        "Stability AI"
       ],
       "data_residency": true,
       "compliance": [
-        "SOC 2",
+        "SOC 1/2/3",
         "ISO 27001",
-        "HIPAA",
-        "FedRAMP High",
-        "PCI-DSS",
-        "GDPR"
+        "HIPAA eligible",
+        "FedRAMP High (AWS GovCloud, eligible services)",
+        "GDPR support",
+        "CSA STAR"
       ],
-      "pricing": "Pay-per-token with Provisioned Throughput Units (PTUs) for reserved capacity and enterprise SLA guarantees.",
+      "pricing": "On-demand per token, varying by model and region; provisioned throughput with hourly pricing for supported models; discounted batch inference. Knowledge bases, guardrails, agents and custom model hosting can be billed separately.",
       "key_features": [
-        "Early access to the latest GPT/o-series models",
-        "Default content filtering with configurable severity levels",
-        "Microsoft Entra ID identity and Microsoft-stack compliance",
-        "Private networking / VNet integration",
-        "Audit logs via Azure Monitor",
-        "Fine-tuning support"
+        "VPC connectivity through AWS PrivateLink",
+        "IAM access control and KMS encryption",
+        "CloudTrail audit logs and CloudWatch monitoring",
+        "Fine-tuning and distillation for selected models",
+        "Custom model import",
+        "Bedrock Guardrails",
+        "Knowledge Bases for managed RAG",
+        "Agent tooling through Bedrock Agents and AgentCore",
+        "Optional cross-region inference, which should be reviewed against residency requirements"
       ],
-      "best_for": "Microsoft-first shops needing the latest OpenAI models with enterprise SLA guarantees.",
-      "url": "https://dev.to/ciroveldran/aws-bedrock-vs-azure-openai-vs-vertex-ai-2026-enterprise-comparison-4no5",
+      "best_for": "AWS-native organizations that want broad multi-provider model choice, including Claude, under existing AWS controls",
+      "url": "https://aws.amazon.com/bedrock/",
       "sonnet_rank": 2,
       "rank_agreement": "strong"
     },
@@ -86,213 +98,289 @@
       "vendor": "Google Cloud",
       "rank": 3,
       "available_models": [
-        "Gemini 1.5 Pro / 1.5 Flash",
-        "Gemini 2.0",
+        "Google Gemini",
+        "Google Gemma",
+        "Google Imagen",
+        "Google Veo",
         "Anthropic Claude",
         "Meta Llama",
         "Mistral",
-        "Gemma (open models)",
-        "Imagen",
-        "various open-source models"
+        "DeepSeek",
+        "Qwen",
+        "OpenAI open-weight models (gpt-oss)",
+        "Open models deployable from Hugging Face"
       ],
       "data_residency": true,
       "compliance": [
-        "SOC 2",
+        "SOC 1/2/3",
         "ISO 27001",
-        "HIPAA",
-        "FedRAMP",
-        "PCI-DSS",
-        "GDPR"
+        "ISO 27017",
+        "ISO 27018",
+        "HIPAA (BAA)",
+        "FedRAMP High (eligible services)",
+        "GDPR support",
+        "PCI DSS"
       ],
-      "pricing": "Pay-per-token; cost-competitive with Gemini 1.5 Flash at $0.075 per million input tokens.",
+      "pricing": "Pay-as-you-go per token for managed models, with per-image or per-second pricing for some media models; provisioned throughput commitments; discounted batch processing and context caching for supported models. Self-deployed open models are billed by compute time.",
       "key_features": [
-        "1M-token long-context processing with Gemini 1.5 Pro",
-        "Tight BigQuery and Google Cloud data integration",
-        "Model-level safety filters with adjustable thresholds",
-        "VPC Service Controls and private networking",
-        "Cloud Audit Logs",
-        "Fine-tuning and tuning pipelines"
+        "VPC Service Controls and Private Service Connect",
+        "Cloud IAM and Cloud Audit Logs",
+        "Customer-managed encryption keys",
+        "Tuning for Gemini and selected open models",
+        "Grounding with enterprise data and Google Search",
+        "BigQuery integration",
+        "Model evaluation and MLOps pipelines",
+        "Agent building and deployment tools",
+        "Regional and global endpoints; global endpoints may not meet residency requirements"
       ],
-      "best_for": "Native Google Cloud shops needing long-context processing and tight BigQuery integration at low cost.",
-      "url": "https://dev.to/ciroveldran/aws-bedrock-vs-azure-openai-vs-vertex-ai-2026-enterprise-comparison-4no5",
+      "best_for": "Google Cloud and BigQuery customers building multimodal, long-context or data-intensive AI applications",
+      "url": "https://cloud.google.com/model-garden",
       "sonnet_rank": 3,
       "rank_agreement": "strong"
     },
     {
-      "name": "Snowflake Cortex AI",
-      "vendor": "Snowflake",
+      "name": "Databricks Mosaic AI (Foundation Model APIs and Model Serving)",
+      "vendor": "Databricks",
       "rank": 4,
       "available_models": [
-        "Cortex-hosted LLMs (Claude, Llama, Mistral, Snowflake Arctic)",
-        "Bring-your-own models",
-        "Embedding and text functions"
+        "Anthropic Claude",
+        "OpenAI GPT family",
+        "Google Gemini",
+        "Meta Llama",
+        "OpenAI open-weight models (gpt-oss)",
+        "Google Gemma",
+        "Qwen",
+        "Custom and external models via Model Serving"
       ],
       "data_residency": true,
       "compliance": [
-        "SOC 2",
+        "SOC 2 Type II",
         "ISO 27001",
-        "HIPAA",
-        "GDPR",
-        "EU region processing (AWS_EU setting)"
+        "HIPAA (eligible configurations)",
+        "PCI DSS (eligible configurations)",
+        "FedRAMP (eligible government deployments)",
+        "GDPR support"
       ],
-      "pricing": "Consumption-based billed in Snowflake credits; integrated with existing Snowflake spend.",
+      "pricing": "Consumption-based through Databricks Units (DBUs): pay-per-token for hosted models or provisioned throughput for production workloads. Externally hosted models may also incur provider charges.",
       "key_features": [
-        "Native execution inside Snowflake data plane (no data movement)",
-        "Snowflake Horizon governance",
-        "Cortex Code AI-assisted development (4,400 users adopted within months of launch)",
-        "SQL-first ML functions",
-        "Prompt normalization and real-time policy enforcement",
-        "Cross-region inference with EU-only option"
+        "Unity Catalog governance and lineage",
+        "Gateway controls for access, rate limits, usage tracking and guardrails",
+        "Private connectivity options",
+        "Audit logs through system tables",
+        "Fine-tuning and custom model serving",
+        "Vector search and RAG tooling",
+        "Agent development and evaluation with MLflow",
+        "Runs on AWS, Azure and Google Cloud"
       ],
-      "best_for": "Snowflake-heavy data organizations and SQL-first ML teams that want AI next to their data.",
-      "url": "https://www.getwidget.dev/blog/enterprise-ai-platform-buyers-guide",
-      "sonnet_rank": 4,
+      "best_for": "Lakehouse customers building custom models, RAG and agents on governed enterprise data across clouds",
+      "url": "https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/",
+      "sonnet_rank": null,
+      "rank_agreement": "excluded"
+    },
+    {
+      "name": "Snowflake Cortex AI",
+      "vendor": "Snowflake",
+      "rank": 5,
+      "available_models": [
+        "Anthropic Claude",
+        "OpenAI GPT family",
+        "Meta Llama",
+        "Mistral",
+        "DeepSeek",
+        "Snowflake Arctic models",
+        "Bring-your-own models"
+      ],
+      "data_residency": true,
+      "compliance": [
+        "SOC 1 Type II",
+        "SOC 2 Type II",
+        "ISO 27001",
+        "HIPAA (eligible editions and agreements)",
+        "PCI DSS (eligible editions)",
+        "FedRAMP (eligible government regions; confirm Cortex feature coverage)",
+        "GDPR support"
+      ],
+      "pricing": "Consumption-based, with AI usage generally metered by tokens and billed through Snowflake credits or platform rates; search, analyst, fine-tuning and warehouse compute can add separate charges.",
+      "key_features": [
+        "LLM functions callable from SQL, Python and REST",
+        "Snowflake Horizon governance and role-based access control",
+        "Cortex Search for RAG",
+        "Cortex Analyst for natural-language analytics",
+        "Cortex Agents",
+        "Fine-tuning for selected models",
+        "Private connectivity and usage history views",
+        "Cross-region inference is on by default for organizations created after 9 March 2026; an EU-only setting such as AWS_EU keeps processing in the EU"
+      ],
+      "best_for": "Snowflake-heavy, SQL-first teams applying LLMs to governed warehouse data without building separate pipelines",
+      "url": "https://www.snowflake.com/en/product/features/cortex/",
+      "sonnet_rank": 5,
       "rank_agreement": "strong"
     },
     {
-      "name": "IBM watsonx",
+      "name": "IBM watsonx.ai",
       "vendor": "IBM",
-      "rank": 5,
+      "rank": 6,
       "available_models": [
-        "IBM Granite family",
+        "IBM Granite",
         "Meta Llama",
         "Mistral",
-        "selected third-party and open-source foundation models"
+        "OpenAI open-weight models (gpt-oss)",
+        "Selected third-party and open-source models",
+        "Bring-your-own custom models"
       ],
       "data_residency": true,
       "compliance": [
+        "SOC 2 Type II",
         "ISO 27001",
         "ISO 27017",
         "ISO 27018",
-        "SOC 2 Type II",
-        "PCI-DSS",
-        "CSA",
-        "HIPAA",
-        "FedRAMP"
+        "PCI DSS",
+        "CSA STAR",
+        "FedRAMP (eligible offerings)",
+        "HIPAA (eligible configurations)",
+        "GDPR support"
       ],
-      "pricing": "Capacity/subscription and consumption-based tiers via IBM Cloud; enterprise licensing options.",
+      "pricing": "Tiered SaaS plans with per-token inference and resource-based charges for tuning or dedicated model hosting; separate licensing for self-managed software deployments.",
       "key_features": [
-        "Strong governance and compliance (watsonx.governance)",
-        "IBM Bob (launched April 2026) for production-ready AI code deployment",
-        "Granite open models with IP indemnification",
-        "On-prem and hybrid cloud deployment",
-        "Audit logging and model risk management",
-        "Fine-tuning and prompt tuning"
+        "SaaS, hybrid and on-premises deployment through Cloud Pak for Data and Red Hat OpenShift",
+        "Lifecycle governance and risk management through watsonx.governance",
+        "Private networking options",
+        "Activity tracking and audit logs",
+        "Prompt tuning and fine-tuning for selected models",
+        "Contractual IP indemnification for eligible IBM Granite models",
+        "Custom foundation model deployment"
       ],
-      "best_for": "Highly regulated enterprises prioritizing governance, compliance, and hybrid/on-prem deployment.",
-      "url": "https://trustkit.co/compare/ibm-watsonx-vs-snowflake-cortex",
-      "sonnet_rank": 5,
+      "best_for": "Regulated industries and existing IBM customers needing strong AI governance and hybrid or on-premises deployment",
+      "url": "https://www.ibm.com/products/watsonx-ai",
+      "sonnet_rank": 6,
       "rank_agreement": "strong"
     },
     {
       "name": "Oracle Cloud Infrastructure (OCI) Generative AI",
       "vendor": "Oracle",
-      "rank": 6,
+      "rank": 7,
       "available_models": [
-        "Cohere Command R/R+",
+        "Cohere Command and Embed",
         "Meta Llama",
-        "Oracle-hosted foundation models"
+        "xAI Grok",
+        "Google Gemini",
+        "OpenAI open-weight models (gpt-oss)"
       ],
       "data_residency": true,
       "compliance": [
-        "SOC 2",
+        "SOC 1/2/3",
         "ISO 27001",
-        "HIPAA",
-        "FedRAMP",
-        "PCI-DSS",
-        "GDPR"
+        "HIPAA (eligible services)",
+        "PCI DSS",
+        "FedRAMP High (eligible government regions and services)",
+        "GDPR support"
       ],
-      "pricing": "Pay-per-use plus dedicated AI clusters for reserved capacity; integrated with OCI billing.",
+      "pricing": "On-demand pricing by characters or tokens depending on the model, plus dedicated AI clusters billed by unit-hour for hosting and fine-tuning. Usage can draw on Oracle Universal Credits.",
       "key_features": [
-        "Dedicated AI clusters for isolated inference",
-        "Integration with Oracle Fusion applications and Autonomous Database",
-        "Private networking and OCI IAM",
-        "Audit logging",
-        "Fine-tuning (T-Few and custom tuning)"
+        "Dedicated AI clusters for isolated hosting",
+        "Fine-tuning for selected models",
+        "Private endpoints and VCN integration",
+        "OCI IAM policies and audit logs",
+        "Oracle Database vector search integration",
+        "Generative AI Agents with RAG",
+        "Sovereign, government and dedicated region options, subject to service availability"
       ],
-      "best_for": "Oracle database and ERP/Fusion application customers wanting GenAI inside the Oracle ecosystem.",
-      "url": "https://www.oracle.com/artificial-intelligence/generative-ai/",
+      "best_for": "Oracle Database and Fusion application customers, and organizations needing dedicated or sovereign cloud options",
+      "url": "https://www.oracle.com/artificial-intelligence/generative-ai/generative-ai-service/",
+      "sonnet_rank": null,
+      "rank_agreement": "excluded"
+    },
+    {
+      "name": "SAP Generative AI Hub (SAP AI Core)",
+      "vendor": "SAP",
+      "rank": 8,
+      "available_models": [
+        "OpenAI GPT family",
+        "Anthropic Claude",
+        "Google Gemini",
+        "Amazon Nova",
+        "Meta Llama",
+        "Mistral",
+        "Selected SAP-hosted and open models"
+      ],
+      "data_residency": true,
+      "compliance": [
+        "SOC 1/2",
+        "ISO 27001",
+        "GDPR support"
+      ],
+      "pricing": "Consumption-based through SAP AI Core and AI units, with token usage converted at model-specific rates; commercial terms depend on the SAP BTP agreement.",
+      "key_features": [
+        "Unified access to models from multiple providers",
+        "Orchestration with templating, grounding and content filtering",
+        "Data masking and anonymization",
+        "Integration with SAP business data and applications",
+        "SAP BTP identity, access control and audit logging",
+        "Prompt management and evaluation tools",
+        "Underlying model provider and processing region matter for residency-sensitive use"
+      ],
+      "best_for": "SAP-centric enterprises embedding generative AI into ERP, finance, HR and supply chain processes",
+      "url": "https://www.sap.com/products/artificial-intelligence/generative-ai-hub.html",
       "sonnet_rank": null,
       "rank_agreement": "excluded"
     },
     {
       "name": "Cloudflare Workers AI",
       "vendor": "Cloudflare",
-      "rank": 7,
-      "available_models": [
-        "Meta Llama 3/4",
-        "Mistral",
-        "open-source embedding, vision, and speech models",
-        "partner catalog models"
-      ],
-      "data_residency": true,
-      "compliance": [
-        "SOC 2",
-        "ISO 27001",
-        "GDPR",
-        "HIPAA (select plans)"
-      ],
-      "pricing": "Serverless pay-per-use billed by neuron/inference units; low-cost edge execution.",
-      "key_features": [
-        "Globally distributed edge inference (low latency)",
-        "Serverless, no infrastructure management",
-        "AI Gateway for caching, rate limiting, and observability",
-        "Integration with Workers, R2, and Vectorize vector DB",
-        "Data locality controls"
-      ],
-      "best_for": "Developers and enterprises needing low-latency, globally distributed edge AI with minimal ops overhead.",
-      "url": "https://developers.cloudflare.com/workers-ai/",
-      "sonnet_rank": null,
-      "rank_agreement": "excluded"
-    },
-    {
-      "name": "Databricks Mosaic AI",
-      "vendor": "Databricks",
-      "rank": 8,
+      "rank": 9,
       "available_models": [
         "Meta Llama",
-        "Mistral / Mixtral",
-        "DBRX",
-        "Anthropic Claude (via partnerships)",
-        "external model serving"
+        "Mistral",
+        "Google Gemma",
+        "Qwen",
+        "DeepSeek distilled models",
+        "OpenAI open-weight models (gpt-oss)",
+        "Open embedding, speech and image models",
+        "Third-party proprietary models through AI Gateway (processed by the external provider)"
       ],
-      "data_residency": true,
+      "data_residency": false,
       "compliance": [
-        "SOC 2",
+        "SOC 2 Type II",
         "ISO 27001",
-        "HIPAA",
-        "FedRAMP",
-        "GDPR",
-        "PCI-DSS"
+        "ISO 27701",
+        "PCI DSS",
+        "GDPR support"
       ],
-      "pricing": "Consumption-based (DBUs) for model serving and training; integrated with lakehouse spend.",
+      "pricing": "Usage-based pricing measured in Neurons, with a daily free allocation and paid overage; equivalent per-token or per-unit rates are published by model. Enterprise contracts are available.",
       "key_features": [
-        "Native lakehouse data integration and Unity Catalog governance",
-        "Model serving, fine-tuning, and RAG tooling",
-        "Strong agent orchestration and MLOps",
-        "VPC/private networking",
-        "Audit logs via Unity Catalog"
+        "Serverless inference on Cloudflare's global GPU network",
+        "AI Gateway for logging, caching, rate limiting and model fallback",
+        "Vectorize database for RAG",
+        "LoRA adapter support for selected models",
+        "Integration with Workers, R2 and Durable Objects",
+        "No GPU infrastructure to manage",
+        "Strict regional inference guarantees should be confirmed with Cloudflare"
       ],
-      "best_for": "Lakehouse-centric data science and ML teams building custom and fine-tuned models on governed data.",
-      "url": "https://www.getwidget.dev/blog/enterprise-ai-platform-buyers-guide",
-      "sonnet_rank": null,
-      "rank_agreement": "excluded"
+      "best_for": "Developers building low-latency, globally distributed applications on open models without strict in-region processing requirements",
+      "url": "https://developers.cloudflare.com/workers-ai/",
+      "sonnet_rank": 8,
+      "rank_agreement": "minor"
     }
   ],
   "_meta": {
     "title": "Enterprise Model APIs",
-    "generated_at": "2026-12-19T05:06:20.738778+00:00",
+    "generated_at": "2026-12-23T14:46:34.237120+00:00",
     "schema_valid": true,
-    "prompt_hash": "7abca16441b6",
-    "model": "claude-opus-4-8"
+    "prompt_hash": "724eda8175fe",
+    "model": "claude-opus-5-6"
   },
+  "notable_sonnet_additions": [
+    "Azure OpenAI Service / Azure AI Foundry",
+    "Databricks Mosaic AI Model Serving",
+    "Oracle Cloud Infrastructure Generative AI"
+  ],
   "cross_checked": true,
   "sources": [
-    "https://dev.to/ciroveldran/aws-bedrock-vs-azure-openai-vs-vertex-ai-2026-enterprise-comparison-4no5",
-    "https://stackcompare.net/aws-bedrock-vs-azure-openai-vs-google-vertex-ai-enterprise-ai-compared-2026",
-    "https://www.agilesoftlabs.com/blog/2026/05/aws-bedrock-vs-azure-openai-vs-google",
+    "https://www.digiusher.com/blog/azure-openai-vs-aws-bedrock-vs-google-vertex-ai/",
+    "https://www.usage.ai/blogs/finops/ai-ml-cost/aws-bedrock-vs-vertex-ai-vs-azure-openai/",
+    "https://www.useluminix.com/reports/company-overviews/the-latest-on-microsoft-s-ai-strategy-spring-2026/source/1",
     "https://www.getwidget.dev/blog/enterprise-ai-platform-buyers-guide",
-    "https://trustkit.co/compare/ibm-watsonx-vs-snowflake-cortex",
-    "https://dev.to/nlocoding/snowflake-cortex-code-vs-ibm-bob-2026-enterprise-ai-tools-hlc"
+    "https://www.ibm.com/think/insights/what-is-snowflake-cortex-code",
+    "https://trustkit.co/compare/ibm-watsonx-vs-snowflake-cortex"
   ]
 }

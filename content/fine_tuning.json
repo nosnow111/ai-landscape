@@ -1,36 +1,38 @@
 {
-  "summary": "Fine-tuning makes sense when you need consistent task-specific behavior, lower inference latency, reduced per-call token costs at high volume, or domain adaptation to specialized vocabulary and formatting that prompting cannot reliably achieve. For injecting fresh or frequently changing knowledge, RAG is usually superior; for one-off or low-volume tasks, prompt engineering is cheaper and faster to iterate. Note that 2026 survey data shows 73% of teams with codebases under 100k lines saw decreased developer velocity after fine-tuning, so reserve it for high-volume, stable, specialized workloads.",
+  "summary": "Fine-tuning makes sense when you need consistent behavior, format, style or specialized task performance at high volume, while RAG suits knowledge that is large, changing or must be cited, and prompting should be tried first because it is the cheapest to iterate on. The approaches combine well, for example a fine-tuned model for behavior with RAG for facts. The research contains no directly comparable adoption figures, so this ranking is an informed estimate; the list stops at 10 because no data showed that lower-ranked tools cluster with #10, and Hugging Face AutoTrain is excluded because it is reported as no longer maintained.",
   "when_to_fine_tune": [
-    "Choose fine-tuning when you have a high-volume, stable, specialized task where consistent output format and tone matter more than access to changing facts.",
-    "Prefer RAG over fine-tuning when the knowledge is dynamic, large, or needs source attribution and frequent updates.",
-    "Prefer prompt engineering when the task is low-volume, exploratory, or when a few-shot prompt already meets quality bars without infrastructure overhead.",
-    "Fine-tune only after you have a curated, representative dataset (typically thousands of high-quality examples) and have exhausted cheaper prompting or retrieval approaches."
+    "Choose fine-tuning over prompt engineering when well-designed prompts and few-shot examples still give inconsistent format, tone or task accuracy, and you have quality training examples and an evaluation set.",
+    "Choose fine-tuning over RAG when the gap is in behavior or skill rather than missing facts; use RAG when information changes often or needs source citations.",
+    "Fine-tune a smaller model for a narrow, high-volume task when shorter prompts, lower latency or lower inference cost would outweigh training and maintenance costs.",
+    "Use preference or reinforcement tuning (DPO, RLHF, GRPO) when quality is easier to compare or score than to demonstrate with ideal answers."
   ],
   "tools": [
     {
-      "name": "Hugging Face Transformers (+ TRL / PEFT)",
+      "name": "Hugging Face Transformers + TRL",
       "vendor": "Hugging Face",
       "rank": 1,
       "pricing_free": true,
-      "pricing_paid": "Free open-source library; cloud GPU costs apply if run on paid infrastructure",
+      "pricing_paid": "The libraries are free and open source; you pay for your own or rented compute. Optional paid Hugging Face Hub plans and hosted compute are available.",
       "supported_models": [
         "Llama",
-        "Mistral",
         "Qwen",
+        "Mistral",
         "Gemma",
-        "Falcon",
-        "GPT-2/Neo",
-        "thousands of Hub models"
+        "DeepSeek",
+        "Phi",
+        "gpt-oss",
+        "Most Transformers-compatible causal language models"
       ],
       "requires_local_gpu": true,
       "features": [
-        "Broadest model and ecosystem support",
-        "LoRA/QLoRA via PEFT",
-        "TRL for SFT/DPO/RLHF",
-        "Deep integration with datasets and accelerate"
+        "Supervised fine-tuning, DPO, GRPO and reward modeling trainers",
+        "LoRA and QLoRA through PEFT",
+        "Distributed training through Accelerate, FSDP and DeepSpeed",
+        "Direct integration with Hugging Face Hub models and datasets",
+        "Can run on rented cloud GPUs instead of local hardware"
       ],
-      "best_for": "Instruction tuning and custom fine-tuning with maximum flexibility",
-      "url": "https://github.com/huggingface/transformers",
+      "best_for": "Custom training loops, instruction tuning, and preference or reinforcement learning workflows that need full control",
+      "url": "https://huggingface.co/docs/trl",
       "sonnet_rank": null,
       "rank_agreement": "excluded"
     },
@@ -39,239 +41,261 @@
       "vendor": "Unsloth AI",
       "rank": 2,
       "pricing_free": true,
-      "pricing_paid": "Open-source free tier; paid Pro/Enterprise plans for multi-GPU and faster training",
+      "pricing_paid": "The open-source version is free, excluding compute; contact the vendor for commercial or enterprise offerings.",
       "supported_models": [
-        "Llama 3/4",
-        "Mistral",
+        "Llama",
         "Qwen",
         "Gemma",
-        "Phi"
+        "Mistral",
+        "Phi",
+        "DeepSeek distilled models",
+        "gpt-oss"
       ],
       "requires_local_gpu": true,
       "features": [
-        "Up to ~5x faster training and lower memory use",
-        "Optimized LoRA/QLoRA kernels",
-        "Single-GPU friendly",
-        "Colab-ready notebooks"
+        "Memory-efficient LoRA and QLoRA training",
+        "Optimized kernels for faster training",
+        "GRPO and other reinforcement learning workflows",
+        "Ready-made notebooks, including for hosted GPUs",
+        "Export to GGUF and formats usable with vLLM"
       ],
-      "best_for": "Fast, memory-efficient LoRA fine-tuning on limited GPU budgets",
+      "best_for": "Fast, low-cost LoRA/QLoRA instruction tuning and reasoning experiments on a single GPU",
       "url": "https://github.com/unslothai/unsloth",
-      "sonnet_rank": 7,
-      "rank_agreement": "disagree"
+      "sonnet_rank": 4,
+      "rank_agreement": "minor"
+    },
+    {
+      "name": "LLaMA-Factory",
+      "vendor": "hiyouga and open-source contributors",
+      "rank": 3,
+      "pricing_free": true,
+      "pricing_paid": "Free and open source; you pay only for compute.",
+      "supported_models": [
+        "Llama",
+        "Qwen",
+        "DeepSeek",
+        "Mistral",
+        "Gemma",
+        "GLM",
+        "Phi",
+        "Many other text and multimodal open-weight models"
+      ],
+      "requires_local_gpu": true,
+      "features": [
+        "Web UI for configuring and running training",
+        "Command-line and YAML workflows",
+        "Full, freeze, LoRA and QLoRA tuning",
+        "Pre-training, SFT, reward modeling, PPO, DPO and KTO",
+        "Distributed training support",
+        "Can run on rented cloud GPUs"
+      ],
+      "best_for": "GUI-first fine-tuning and experimentation across a wide range of open-weight models",
+      "url": "https://github.com/hiyouga/LLaMA-Factory",
+      "sonnet_rank": 5,
+      "rank_agreement": "minor"
     },
     {
       "name": "Axolotl",
-      "vendor": "Axolotl (OpenAccess AI Collective)",
-      "rank": 3,
+      "vendor": "Axolotl AI",
+      "rank": 4,
       "pricing_free": true,
-      "pricing_paid": "Free open-source; infrastructure/GPU costs separate",
+      "pricing_paid": "The framework is free and open source; you pay for your own or rented compute.",
       "supported_models": [
         "Llama",
+        "Qwen",
         "Mistral",
         "Mixtral",
-        "Qwen",
         "Gemma",
-        "Falcon"
+        "Phi",
+        "DeepSeek",
+        "Other Hugging Face-compatible models"
       ],
       "requires_local_gpu": true,
       "features": [
-        "YAML-config driven training",
-        "Supports full, LoRA, QLoRA, DPO/ORPO",
-        "Multi-GPU and FSDP/DeepSpeed support",
-        "Recommended HF AutoTrain alternative"
+        "Reproducible YAML-driven configuration",
+        "Full fine-tuning, LoRA and QLoRA",
+        "Multi-GPU and multi-node training with FSDP and DeepSpeed",
+        "Preference tuning and GRPO",
+        "Flexible dataset formats and preprocessing",
+        "Can run on rented cloud GPUs"
       ],
-      "best_for": "Config-driven reproducible fine-tuning and preference optimization",
+      "best_for": "Reproducible production training pipelines and distributed fine-tuning of open-weight models",
       "url": "https://github.com/axolotl-ai-cloud/axolotl",
-      "sonnet_rank": 6,
-      "rank_agreement": "disagree"
+      "sonnet_rank": 3,
+      "rank_agreement": "minor"
     },
     {
       "name": "OpenAI Fine-Tuning API",
       "vendor": "OpenAI",
-      "rank": 4,
+      "rank": 5,
       "pricing_free": false,
-      "pricing_paid": "Pay-per-token for training plus higher per-token inference on fine-tuned models",
+      "pricing_paid": "Usage-based: training charges vary by model and method, with separate charges for inference on tuned models. Check official pricing and account eligibility.",
       "supported_models": [
-        "GPT-4o",
-        "GPT-4o mini",
-        "GPT-3.5 Turbo (legacy)"
+        "GPT-4.1 family (subject to availability)",
+        "GPT-4o family (subject to availability)",
+        "o4-mini for reinforcement fine-tuning (subject to availability)"
       ],
       "requires_local_gpu": false,
       "features": [
-        "Fully managed, no infra needed",
-        "Supervised and preference (DPO) fine-tuning",
-        "Simple API workflow",
-        "Hosted inference"
+        "Reported to be winding down in 2026, so confirm access before starting new work",
+        "Managed training and hosting",
+        "Supervised fine-tuning",
+        "Direct preference optimization on supported models",
+        "Reinforcement fine-tuning with graders on supported models"
       ],
-      "best_for": "Managed instruction tuning of GPT models without ML ops",
+      "best_for": "Existing OpenAI customers maintaining tuned models for structured output, tone or classification; not recommended for new long-term projects without confirmed support",
       "url": "https://platform.openai.com/docs/guides/fine-tuning",
-      "sonnet_rank": 8,
+      "sonnet_rank": 2,
       "rank_agreement": "disagree",
       "url_auto_fixed": true
     },
     {
-      "name": "Together AI Fine-Tuning",
-      "vendor": "Together AI",
-      "rank": 5,
-      "pricing_free": true,
-      "pricing_paid": "$5 free credits; pay-per-token/compute pricing, competitive 2026 price cuts",
+      "name": "Amazon SageMaker AI",
+      "vendor": "Amazon Web Services",
+      "rank": 6,
+      "pricing_free": false,
+      "pricing_paid": "Usage-based, primarily for training compute, storage and deployed inference resources; rates vary by instance type, region and service option.",
       "supported_models": [
-        "Llama 3/4",
+        "Llama",
         "Mistral",
         "Qwen",
         "DeepSeek",
-        "many open models"
+        "Amazon Nova",
+        "Custom Hugging Face and PyTorch models"
       ],
       "requires_local_gpu": false,
       "features": [
-        "Built-in managed fine-tuning",
-        "LoRA and full fine-tuning",
-        "Fast hosted inference and batch inference (50% discount)",
-        "OpenAI-compatible API"
+        "Managed training jobs and distributed clusters",
+        "JumpStart model catalog",
+        "Support for custom containers and training scripts",
+        "Experiment tracking, pipelines and model registry",
+        "AWS security and access controls"
       ],
-      "best_for": "Production LLM apps needing managed open-model fine-tuning and serving",
-      "url": "https://docs.together.ai/docs/fine-tuning-overview",
+      "best_for": "Enterprise teams on AWS that need customizable domain adaptation and full MLOps control",
+      "url": "https://aws.amazon.com/sagemaker/ai/",
       "sonnet_rank": null,
       "rank_agreement": "excluded"
     },
     {
-      "name": "LLaMA-Factory",
-      "vendor": "LLaMA-Factory (open source)",
-      "rank": 6,
-      "pricing_free": true,
-      "pricing_paid": "Free open-source; GPU/compute costs separate",
-      "supported_models": [
-        "Llama",
-        "Qwen",
-        "Mistral",
-        "Gemma",
-        "ChatGLM",
-        "100+ models"
-      ],
-      "requires_local_gpu": true,
-      "features": [
-        "Web UI (LlamaBoard) and CLI",
-        "Supports SFT, LoRA, QLoRA, DPO, PPO, reward modeling",
-        "Wide model coverage",
-        "Efficient training integrations"
-      ],
-      "best_for": "Broad model coverage with GUI-driven SFT and RLHF experimentation",
-      "url": "https://github.com/hiyouga/LLaMA-Factory",
-      "sonnet_rank": null,
-      "rank_agreement": "excluded"
-    },
-    {
-      "name": "Amazon Bedrock Fine-Tuning",
+      "name": "Amazon Bedrock Model Customization",
       "vendor": "Amazon Web Services",
       "rank": 7,
       "pricing_free": false,
-      "pricing_paid": "Pay for training compute plus provisioned throughput for hosting",
+      "pricing_paid": "Usage-based charges for model customization, custom model storage and inference; rates and inference options vary by model and region.",
       "supported_models": [
         "Amazon Nova",
-        "Anthropic Claude (select)",
-        "Meta Llama",
-        "Cohere",
-        "Titan"
+        "Amazon Titan",
+        "Selected Anthropic Claude models",
+        "Selected Meta Llama models"
       ],
       "requires_local_gpu": false,
       "features": [
-        "Fully managed within AWS",
-        "Custom model hosting",
-        "Enterprise security/IAM/VPC",
-        "Domain adaptation support"
+        "Managed supervised fine-tuning",
+        "Reinforcement fine-tuning on selected models",
+        "Model distillation",
+        "Custom model import for supported architectures",
+        "Integration with AWS IAM, KMS and VPC controls"
       ],
-      "best_for": "Enterprise domain adaptation inside AWS with governance and compliance",
+      "best_for": "Managed domain adaptation for AWS enterprises with strict security and governance needs",
       "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html",
-      "sonnet_rank": null,
-      "rank_agreement": "excluded"
+      "sonnet_rank": 6,
+      "rank_agreement": "minor"
     },
     {
-      "name": "Google Vertex AI Fine-Tuning",
+      "name": "Vertex AI Model Tuning",
       "vendor": "Google Cloud",
       "rank": 8,
       "pricing_free": false,
-      "pricing_paid": "Pay-per-use training compute plus hosting/serving costs",
+      "pricing_paid": "Usage-based: managed Gemini tuning is generally charged by training tokens, with inference charged separately; custom training is charged by compute resources.",
       "supported_models": [
-        "Gemini",
+        "Selected Gemini models",
         "Gemma",
-        "selected open models"
+        "Llama",
+        "Other selected open models"
       ],
       "requires_local_gpu": false,
       "features": [
-        "Managed tuning pipelines",
-        "Supervised and distillation tuning",
-        "Integrated MLOps and evaluation",
-        "Enterprise GCP security"
+        "Managed supervised tuning for Gemini",
+        "Preference tuning on supported models",
+        "Multimodal tuning data on supported models",
+        "Custom training on Google Cloud GPUs and TPUs",
+        "Integrated evaluation, deployment and access controls"
       ],
-      "best_for": "Enterprise tuning of Gemini/Gemma within the Google Cloud ecosystem",
+      "best_for": "Tuning Gemini for classification, extraction and domain-specific tasks within Google Cloud",
       "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/models/tune-models",
+      "sonnet_rank": 7,
+      "rank_agreement": "minor"
+    },
+    {
+      "name": "Microsoft Foundry Fine-Tuning (Azure OpenAI)",
+      "vendor": "Microsoft",
+      "rank": 9,
+      "pricing_free": false,
+      "pricing_paid": "Usage-based training charges that vary by model and method, plus inference and, for some deployment types, hosting charges.",
+      "supported_models": [
+        "Selected GPT-4.1 models",
+        "Selected GPT-4o models",
+        "o4-mini",
+        "Selected open-weight models"
+      ],
+      "requires_local_gpu": false,
+      "features": [
+        "Managed supervised fine-tuning",
+        "Direct preference optimization on supported models",
+        "Reinforcement fine-tuning on supported models",
+        "Azure identity, networking and compliance controls",
+        "Integrated evaluation and deployment"
+      ],
+      "best_for": "Microsoft-centric enterprises tuning OpenAI models under Azure governance",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/openai/how-to/fine-tuning",
       "sonnet_rank": null,
       "rank_agreement": "excluded"
     },
     {
-      "name": "Replicate Training API",
-      "vendor": "Replicate",
-      "rank": 9,
-      "pricing_free": true,
-      "pricing_paid": "Pay-per-second GPU usage; free prediction tier for prototyping",
+      "name": "Together AI Fine-Tuning",
+      "vendor": "Together AI",
+      "rank": 10,
+      "pricing_free": false,
+      "pricing_paid": "Usage-based per training token, reported from about $0.48 per 1M tokens; rates vary by model size and method, and inference or dedicated hosting is billed separately.",
       "supported_models": [
         "Llama",
-        "SDXL/media models",
-        "various open models"
+        "Qwen",
+        "DeepSeek",
+        "Mistral",
+        "Gemma",
+        "gpt-oss"
       ],
       "requires_local_gpu": false,
       "features": [
-        "Simple training API",
-        "Strong for media/image models",
-        "Async batch inference",
-        "Easy deployment of trained models"
+        "Managed LoRA and full fine-tuning",
+        "Supervised and DPO training",
+        "API, command-line and Python SDK access",
+        "Deployment of tuned models on Together infrastructure",
+        "Downloadable model weights"
       ],
-      "best_for": "Prototyping and media/AI model fine-tuning with minimal setup",
-      "url": "https://replicate.com/docs/get-started/fine-tune-with-flux",
-      "sonnet_rank": 3,
-      "rank_agreement": "disagree"
-    },
-    {
-      "name": "Modal",
-      "vendor": "Modal Labs",
-      "rank": 10,
-      "pricing_free": true,
-      "pricing_paid": "Usage-based serverless GPU pricing with free starter credits",
-      "supported_models": [
-        "Any open model (bring-your-own training code)"
-      ],
-      "requires_local_gpu": false,
-      "features": [
-        "Serverless GPU infrastructure",
-        "Run Axolotl/Unsloth/TRL at scale",
-        "No local GPU needed",
-        "Scales to multi-GPU jobs"
-      ],
-      "best_for": "Running custom fine-tuning code on scalable serverless GPUs",
-      "url": "https://modal.com/docs/examples/llm-finetuning",
-      "sonnet_rank": 10,
-      "rank_agreement": "strong"
+      "best_for": "API-based instruction and preference tuning of open-weight models without managing GPUs",
+      "url": "https://www.together.ai/fine-tuning",
+      "sonnet_rank": 9,
+      "rank_agreement": "minor"
     }
   ],
   "_meta": {
     "title": "LLM Fine-Tuning Platforms",
-    "generated_at": "2026-12-19T05:06:11.028672+00:00",
+    "generated_at": "2026-12-23T14:46:31.063595+00:00",
     "schema_valid": true,
-    "prompt_hash": "16a878003e2c",
-    "model": "claude-opus-4-8"
+    "prompt_hash": "87222da82ac9",
+    "model": "claude-opus-5-6"
   },
   "notable_sonnet_additions": [
     "Hugging Face Transformers",
-    "Together AI",
-    "Amazon Bedrock",
-    "Vertex AI",
-    "Hugging Face AutoTrain"
+    "TRL",
+    "Replicate Training API"
   ],
   "cross_checked": true,
   "sources": [
-    "https://learn.ryzlabs.com/llm-development/best-llm-fine-tuning-frameworks-for-developers-in-2026",
-    "https://johal.in/case-against-llm-fine-tuning-small-codebases-2026-data",
     "https://solguruz.com/generative-ai/fine-tuning-llm",
+    "https://winder.ai/rag-vs-fine-tuning-2026-decision-framework",
+    "https://finetunemarket.com/best-llm-fine-tuning-tools-2026",
     "https://toolhalla.ai/blog/hugging-face-vs-replicate-vs-together-ai-api-2026",
     "https://www.bestaiweb.ai/together-ai-at-0-48-m-unsloth-5-speedups-and-the-fine-tuning-platform-race-in-2026",
     "https://dev.to/guang_diyuzhi_74b0fec2c09/hugging-face-vs-replicate-vs-together-ai-2026-best-hosting-2ed8"
