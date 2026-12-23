@@ -5,6 +5,9 @@
 ### Added
 - **Candidate list for Code Tools** (`candidates.json`) — every listed tool is researched and then either ranked or given a reason for being left out. The Code tab shows the reasons under "Also considered". Tools not on the list can still be ranked.
 
+### Fixed
+- **Agreement badges** — "GPT excluded" no longer appears just because the two models worded a name differently ("Gemini" and "Google Gemini").
+
 ### Changed
 - **All sections refreshed** with Claude Opus 5.6 and GPT-6 Luna.
 - **AI Assistants** — ranked by how many people choose to open the assistant, so totals inflated by placement inside other apps no longer decide the order.

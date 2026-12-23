@@ -844,21 +844,48 @@ def generate_section_gpt(key: str, section: dict, research_context: str = "") ->
                 raise
 
 
+def _match_names(primary: list[str], secondary: list[str], same_version: bool = False,
+                 phrases: bool = False) -> dict[str, str]:
+    """Pair names for the same product across two lists, e.g. "Gemini" and "Google Gemini".
+
+    Each name is used once: identical names first, then the closest wording.
+    same_version requires equal version numbers, so different model releases never pair up.
+    phrases is for descriptive names (trends), which match when enough key words are shared.
+    """
+    from eval import _name_variants, _same_item
+
+    def closeness(a, b):
+        if _normalize(a) == _normalize(b):
+            return 2.0
+        if same_version and re.findall(r"\d+(?:\.\d+)*", a) != re.findall(r"\d+(?:\.\d+)*", b):
+            return 0.0
+        shared = max(len(x & y) / len(x | y) for x in _name_variants(a) for y in _name_variants(b))
+        return shared if _same_item(a, b) or (phrases and shared >= 0.4) else 0.0
+
+    scored = sorted(((closeness(a, b), a, b) for a in primary for b in secondary), key=lambda t: -t[0])
+    pairs = {}
+    for score, a, b in scored:
+        if score > 0 and a not in pairs and b not in pairs.values():
+            pairs[a] = b
+    return pairs
+
+
 def annotate_agreement(key: str, primary: dict, secondary: dict) -> dict:
-    """Compare primary (Opus) and secondary (Sonnet) rankings; annotate agreement level."""
+    """Compare primary (Opus) and secondary (GPT) rankings; annotate agreement level."""
     ik = _items_key(key)
     primary_items = primary.get(ik, [])
     secondary_items = secondary.get(ik, [])
 
-    secondary_lookup = {_normalize(item.get("name", "")): item.get("rank") for item in secondary_items}
+    secondary_ranks = {item.get("name", ""): item.get("rank") for item in secondary_items}
+    pairs = _match_names([item.get("name", "") for item in primary_items], list(secondary_ranks),
+                         same_version=(key == "models"), phrases=(key == "emerging_trends"))
 
     for item in primary_items:
-        n = _normalize(item.get("name", ""))
         p_rank = item.get("rank")
-        s_rank = secondary_lookup.get(n)
+        s_rank = secondary_ranks.get(pairs.get(item.get("name", "")))
         item["sonnet_rank"] = s_rank
         if s_rank is None:
-            item["rank_agreement"] = "excluded"   # Sonnet didn't include it
+            item["rank_agreement"] = "excluded"   # GPT didn't include it
         elif abs(p_rank - s_rank) == 0:
             item["rank_agreement"] = "strong"
         elif abs(p_rank - s_rank) <= 2:
@@ -866,14 +893,15 @@ def annotate_agreement(key: str, primary: dict, secondary: dict) -> dict:
         else:
             item["rank_agreement"] = "disagree"
 
-    # Tools in Sonnet top-10 that Opus didn't include
-    primary_names = {_normalize(item.get("name", "")) for item in primary_items}
+    # Tools in GPT's top 10 that Opus didn't include
     additions = [
         item["name"] for item in secondary_items
-        if item.get("rank", 99) <= 10 and _normalize(item.get("name", "")) not in primary_names
+        if item.get("rank", 99) <= 10 and item.get("name", "") not in pairs.values()
     ]
     if additions:
         primary["notable_sonnet_additions"] = additions
+    else:
+        primary.pop("notable_sonnet_additions", None)
 
     primary["cross_checked"] = True
     return primary
