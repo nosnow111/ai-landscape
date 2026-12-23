@@ -4,15 +4,15 @@ A static site that auto-generates comparisons of the AI ecosystem using a multi-
 
 **Live site:** https://nosnow111.github.io/ai-landscape
 
-## What It Covers (18 sections)
+## What It Covers (22 sections)
 
 **Ranked by adoption:**
 - **AI Assistants & Chatbots** — ChatGPT, Claude.ai, Gemini, Copilot, Grok, Perplexity, Meta AI, etc. (ranked by deliberate use)
-- **Code Generation Tools** — Claude Code, GitHub Copilot, Cursor, Devin Desktop, etc.
+- **Code Generation Tools** — Claude Code, GitHub Copilot, OpenAI Codex, Grok Build (formerly Cursor), Devin Desktop, etc.
 - **Major AI Models** — GPT, Claude, Gemini, Llama, Grok, DeepSeek, etc.
-- **Image Generation** — Midjourney, DALL-E, Stable Diffusion, Flux, Adobe Firefly, etc.
+- **Image Generation** — ChatGPT, Google, Midjourney, Stable Diffusion, Flux, Adobe Firefly, etc.
 - **Video Generation** — Runway, Pika, Kling, Luma, HeyGen, Synthesia, etc.
-- **Voice (TTS + STT)** — ElevenLabs, OpenAI TTS, Azure TTS, Murf, PlayHT (text-to-speech) · Whisper, Deepgram, AssemblyAI, Rev.ai (speech-to-text)
+- **Voice (TTS + STT)** — ElevenLabs, OpenAI TTS, Azure TTS, Murf, Cartesia (text-to-speech) · Whisper, Deepgram, AssemblyAI, Rev.ai (speech-to-text)
 - **MCP Tools & Servers** — Composio, Smithery, GitHub MCP, Stripe MCP, Figma MCP, n8n MCP, etc.
 - **Web Scrapers & Automation** — Firecrawl, Apify, Browserbase, Playwright, etc.
 - **Workspace & Productivity** — Gemini Notebook, M365 Copilot, Notion AI, Perplexity, Otter.ai, etc.
@@ -27,6 +27,9 @@ A static site that auto-generates comparisons of the AI ecosystem using a multi-
 - **AI in Databases** — Snowflake Cortex, BigQuery ML, pgvector, Aurora ML, etc.
 - **Observability & Cost** — LangSmith, Helicone, Weights & Biases, Arize AI, etc.
 - **LLM Optimization** — prompt caching, semantic caching, model right-sizing, RAG vs long context, etc.
+- **Local Models** — Ollama, llama.cpp, LM Studio, Open WebUI, etc.
+- **Context Files** — CLAUDE.md, AGENTS.md, copilot-instructions.md and other AI coding instruction files
+- **Pick a Model** — best model and runner-up for 22 everyday tasks
 - **Daily AI News** — headlines from Reuters, AP News, WSJ, Bloomberg, CNBC and more, split into Industry and Vendor columns
 
 ## How Rankings Work
@@ -168,13 +171,13 @@ Go to your fork → **Settings** → **Secrets and variables** → **Actions** �
 | `SERPER_API_KEY` | serper.dev | Optional |
 
 ### 4. Trigger the first run
-Go to **Actions** → **Refresh AI Landscape** → **Run workflow**. It takes ~10 minutes. After that it runs automatically — monthly full refresh on the 1st of each month, daily news refresh every morning at 05:00 UTC.
+Go to **Actions** → **Refresh AI Landscape** → **Run workflow**. It takes ~5 minutes. After that it runs automatically — monthly full refresh on the 1st of each month, daily news refresh every morning at 05:00 UTC.
 
 ### What it costs to run
 | Item | Cost |
 |---|---|
 | GitHub Actions + Pages | Free |
-| Tavily / Firecrawl (research) | Free tier — 1,000 req/month each; monthly full uses ~36, daily news uses ~6 |
+| Tavily / Firecrawl (research) | Free tier — 1,000 req/month each; monthly full uses ~73, daily news uses ~6 |
 | Anthropic (Claude Opus) | ~$3–5/month (monthly full run + 30 daily news runs) |
 | OpenAI (GPT-6 Luna cross-check) | ~$1–2/month; skip by omitting `OPENAI_API_KEY` |
 

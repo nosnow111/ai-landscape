@@ -99,7 +99,7 @@
         </div>
         <div class="bg-green-50 rounded-xl p-4 border border-green-200">
           <p class="text-xs font-bold text-green-600 uppercase tracking-wider mb-1">Output</p>
-          <p class="text-sm text-slate-600">18-section static dashboard (GitHub Pages) with ranked tools, model comparisons, pricing tables, and daily news. No dedicated server; email alert fires on any workflow failure.</p>
+          <p class="text-sm text-slate-600">22-section static dashboard (GitHub Pages) with ranked tools, model comparisons, pricing tables, and daily news. No dedicated server; email alert fires on any workflow failure.</p>
         </div>
       </div>
 
@@ -184,7 +184,7 @@
               <p class="text-xs font-black text-teal-200 uppercase tracking-widest mb-1">Stage 1</p>
               <p class="text-lg font-black">RESEARCH</p>
               <div class="border-t border-teal-500 my-2"></div>
-              <p class="text-xs text-teal-100">18 sections</p>
+              <p class="text-xs text-teal-100">22 sections</p>
               <p class="text-xs text-teal-100">queried in parallel</p>
               <p class="text-xs text-teal-100">Firecrawl → Tavily → Serper</p>
             </div>
@@ -201,7 +201,7 @@
               <p class="text-xs font-black text-orange-200 uppercase tracking-widest mb-1">Stage 2</p>
               <p class="text-lg font-black">GENERATE</p>
               <div class="border-t border-orange-500 my-2"></div>
-              <p class="text-xs text-orange-100">18 × 2 agents</p>
+              <p class="text-xs text-orange-100">22 sections, 12 cross-checked</p>
               <p class="text-xs text-orange-100">Opus 5.6 + GPT-6 Luna</p>
               <p class="text-xs text-orange-100">parallel per section</p>
             </div>
@@ -297,12 +297,12 @@
 
         <!-- Arrow down from orchestrator -->
         <div class="flex justify-center mb-4">
-          <div class="text-indigo-400 text-xl font-black">↓ dispatches 18 section keys</div>
+          <div class="text-indigo-400 text-xl font-black">↓ dispatches 22 section keys</div>
         </div>
 
         <!-- Outer pool label -->
         <div class="border border-slate-600 rounded-xl p-4 mb-4">
-          <p class="text-xs text-slate-400 font-mono mb-3">ThreadPoolExecutor(max_workers=18) — Stage 2</p>
+          <p class="text-xs text-slate-400 font-mono mb-3">ThreadPoolExecutor(max_workers=22) — Stage 2</p>
           <!-- 3 representative section workers -->
           <div class="grid grid-cols-3 gap-3">
             <div class="bg-slate-800 rounded-xl p-3">
@@ -536,7 +536,7 @@
 
           <div class="flow-node bg-teal-700 text-white rounded-xl px-2 py-3 text-center w-28 flex flex-col justify-center">
             <p class="text-xs font-bold">research_section(key)</p>
-            <p class="text-xs text-teal-200 mt-1">2 queries</p>
+            <p class="text-xs text-teal-200 mt-1">2–6 queries</p>
             <p class="text-xs text-teal-200">Firecrawl / Tavily</p>
           </div>
 
@@ -615,6 +615,15 @@
         </ul>
       </div>
 
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm mb-4">
+        <p class="font-semibold text-slate-700 mb-2">Other targeted sources</p>
+        <ul class="text-slate-600 space-y-1 text-xs">
+          <li>• Official vendor pages: <code class="bg-white px-1 rounded">models</code>, <code class="bg-white px-1 rounded">model_pricing</code> and <code class="bg-white px-1 rounded">model_use_cases</code> get text fetched from the vendors' own model and pricing pages, placed ahead of search results</li>
+          <li>• Candidate list (<code class="bg-white px-1 rounded">candidates.json</code>, <code class="bg-white px-1 rounded">code_tools</code> only): one search per tool plus GitHub stars. Each candidate must be ranked or listed in <code class="bg-white px-1 rounded">considered</code> with a reason, or the model is asked again</li>
+          <li>• Writing check: text that mentions the prompt or research, or tells readers to verify a price, is sent back for a rewrite</li>
+        </ul>
+      </div>
+
       <!-- Grounding check -->
       <div class="bg-teal-50 border border-teal-200 rounded-xl p-4">
         <p class="text-xs font-bold text-teal-700 uppercase tracking-wider mb-2">Grounding Check — <code class="bg-white px-1 rounded normal-case">validate_links.py --grounding</code></p>
@@ -635,7 +644,7 @@
         <span class="bg-blue-100 text-blue-700 text-sm font-black w-7 h-7 rounded-full flex items-center justify-center">6</span>
         Dual-Model Cross-Validation
       </h2>
-      <p class="text-slate-500 text-sm mb-6">Primary (Opus) + Critic (GPT-6 Luna) with agreement annotation — disagreements are meaningful signals because the models have different training data</p>
+      <p class="text-slate-500 text-sm mb-6">Primary (Opus) + Critic (GPT-6 Luna) with agreement annotation — disagreements are meaningful signals because the models have different training data. Items are paired by product, so "Gemini" and "Google Gemini" count as the same; model versions must match.</p>
 
       <!-- Cross-validation visual diagram -->
       <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">Cross-Validation Flow</p>
@@ -825,14 +834,14 @@
             <div class="bg-teal-800 rounded px-2 py-2 text-center"><p class="text-xs text-teal-300 font-mono">ai_assistants</p></div>
             <div class="bg-teal-800 rounded px-2 py-2 text-center"><p class="text-xs text-teal-300 font-mono">image_gen</p></div>
             <div class="bg-teal-800 rounded px-2 py-2 text-center"><p class="text-xs text-teal-300 font-mono">ai_news</p></div>
-            <div class="bg-teal-700 rounded px-2 py-2 text-center"><p class="text-xs text-teal-400 font-mono">+13 more</p></div>
+            <div class="bg-teal-700 rounded px-2 py-2 text-center"><p class="text-xs text-teal-400 font-mono">+17 more</p></div>
           </div>
-          <p class="text-xs text-slate-500 mt-2">18 sections × 2 queries = ~36 parallel search calls · 0.5s stagger to avoid rate limit bursts</p>
+          <p class="text-xs text-slate-500 mt-2">22 sections · 53 section queries + 20 candidate queries = 73 searches · 6 sections at a time, staggered 0.5s</p>
         </div>
 
         <!-- Stage 2 Generate -->
         <div>
-          <p class="text-xs text-orange-400 font-bold uppercase mb-2">Stage 2 — Generate · ThreadPoolExecutor(max_workers=18) outer</p>
+          <p class="text-xs text-orange-400 font-bold uppercase mb-2">Stage 2 — Generate · ThreadPoolExecutor(max_workers=22) outer</p>
           <div class="grid grid-cols-3 gap-2">
             <div class="bg-slate-800 border border-slate-600 rounded-xl p-3">
               <p class="text-xs text-slate-400 font-mono text-center mb-2">section: code_tools</p>
@@ -868,12 +877,12 @@
 
       <div class="grid grid-cols-3 gap-4">
         <div class="text-center bg-green-50 border border-green-200 rounded-xl p-4">
-          <p class="text-3xl font-black text-green-700">36</p>
-          <p class="text-xs text-slate-500 mt-1">concurrent search calls (Stage 1)</p>
+          <p class="text-3xl font-black text-green-700">73</p>
+          <p class="text-xs text-slate-500 mt-1">search queries per full run (Stage 1)</p>
         </div>
         <div class="text-center bg-orange-50 border border-orange-200 rounded-xl p-4">
-          <p class="text-3xl font-black text-orange-700">36</p>
-          <p class="text-xs text-slate-500 mt-1">concurrent LLM calls (Stage 2)</p>
+          <p class="text-3xl font-black text-orange-700">34</p>
+          <p class="text-xs text-slate-500 mt-1">LLM calls per full run (Stage 2)</p>
         </div>
         <div class="text-center bg-indigo-50 border border-indigo-200 rounded-xl p-4">
           <p class="text-3xl font-black text-indigo-700">2–3×</p>
@@ -1026,7 +1035,7 @@
           </div>
         </div>
         <div class="flex gap-4 mt-3">
-          <div class="flex items-center gap-2"><div class="w-3 h-3 bg-orange-600 rounded"></div><p class="text-xs text-slate-400">Full refresh (all 18 sections · ~35 LLM calls)</p></div>
+          <div class="flex items-center gap-2"><div class="w-3 h-3 bg-orange-600 rounded"></div><p class="text-xs text-slate-400">Full refresh (all 22 sections · ~34 LLM calls)</p></div>
           <div class="flex items-center gap-2"><div class="w-3 h-3 bg-blue-600 rounded"></div><p class="text-xs text-slate-400">News refresh (ai_news only · 1 LLM call)</p></div>
         </div>
       </div>
@@ -1053,9 +1062,9 @@
             <tr class="hover:bg-slate-50">
               <td class="px-4 py-3 font-mono text-xs">0 0 1 * *</td>
               <td class="px-4 py-3">Monthly 1st 00:00 UTC</td>
-              <td class="px-4 py-3">All 18</td>
-              <td class="px-4 py-3 text-orange-700 font-semibold">~35 Opus + ~17 GPT-6 Luna</td>
-              <td class="px-4 py-3 text-slate-500 text-xs">~10–15 min</td>
+              <td class="px-4 py-3">All 22</td>
+              <td class="px-4 py-3 text-orange-700 font-semibold">~21 Opus + ~13 GPT-6 Luna</td>
+              <td class="px-4 py-3 text-slate-500 text-xs">~4–5 min</td>
             </tr>
             <tr class="bg-indigo-50 hover:bg-indigo-100">
               <td class="px-4 py-3 font-mono text-xs">workflow_dispatch</td>
@@ -1072,12 +1081,12 @@
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div class="text-center bg-slate-100 rounded-xl p-4 border border-slate-200">
           <p class="text-xs text-slate-500 mb-1">Weekly full (prior)</p>
-          <p class="text-3xl font-black text-slate-500">~143</p>
+          <p class="text-3xl font-black text-slate-500">~147</p>
           <p class="text-xs text-slate-400">LLM calls/mo</p>
         </div>
         <div class="text-center bg-green-50 rounded-xl p-4 border border-green-300">
           <p class="text-xs text-green-600 font-semibold mb-1">Monthly + daily (now)</p>
-          <p class="text-3xl font-black text-green-700">~63</p>
+          <p class="text-3xl font-black text-green-700">~64</p>
           <p class="text-xs text-green-500">LLM calls/mo</p>
         </div>
         <div class="text-center bg-green-50 rounded-xl p-4 border border-green-200">
@@ -1087,7 +1096,7 @@
         </div>
         <div class="text-center bg-blue-50 rounded-xl p-4 border border-blue-200">
           <p class="text-xs text-slate-500 mb-1">Search queries</p>
-          <p class="text-3xl font-black text-blue-700">~214</p>
+          <p class="text-3xl font-black text-blue-700">~253</p>
           <p class="text-xs text-slate-400">within free tier (1,000)</p>
         </div>
       </div>
@@ -1798,7 +1807,7 @@
     <section class="bg-white rounded-2xl shadow-sm card border-slate-300 p-8">
       <h2 class="text-xl font-bold text-slate-700 mb-1 flex items-center gap-2">
         <span class="bg-slate-200 text-slate-700 text-sm font-black w-7 h-7 rounded-full flex items-center justify-center">+</span>
-        18 Content Sections — Spec Registry
+        22 Content Sections — Spec Registry
       </h2>
       <p class="text-slate-500 text-sm mb-5">Each maps to a prompt spec, a JSON file, and a UI tab</p>
 
@@ -1808,7 +1817,7 @@
           <div class="space-y-1">
             <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span><code class="text-indigo-700">code_tools</code><span class="text-slate-400">— AI code generation tools</span></div>
             <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span><code class="text-indigo-700">models</code><span class="text-slate-400">— Major LLMs by usage</span></div>
-            <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span><code class="text-indigo-700">ai_assistants</code><span class="text-slate-400">— Consumer chatbots by MAU</span></div>
+            <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span><code class="text-indigo-700">ai_assistants</code><span class="text-slate-400">— Consumer chatbots by deliberate use</span></div>
             <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-cyan-500 shrink-0"></span><code class="text-indigo-700">image_gen</code><span class="text-slate-400">— AI image generation tools</span></div>
             <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-violet-500 shrink-0"></span><code class="text-indigo-700">video_gen</code><span class="text-slate-400">— AI video generation tools</span></div>
             <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-gray-600 shrink-0"></span><code class="text-indigo-700">web_scrapers</code><span class="text-slate-400">— AI web scraping tools</span></div>
@@ -1821,7 +1830,7 @@
           </div>
         </div>
         <div>
-          <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Reference sections (Opus only)</p>
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Other sections (single model)</p>
           <div class="space-y-1 mb-4">
             <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-green-700 shrink-0"></span><code class="text-indigo-700">repositories</code><span class="text-slate-400">— HuggingFace, Ollama, etc.</span></div>
             <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span><code class="text-indigo-700">databases</code><span class="text-slate-400">— AI in Snowflake, PG, BigQuery</span></div>
@@ -1829,6 +1838,10 @@
             <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span><code class="text-indigo-700">llm_optimization</code><span class="text-slate-400">— Caching, RAG, right-sizing</span></div>
             <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-green-500 shrink-0"></span><code class="text-indigo-700">model_pricing</code><span class="text-slate-400">— Token pricing per 1M tokens</span></div>
             <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-blue-800 shrink-0"></span><code class="text-indigo-700">ai_news</code><span class="text-slate-400">— Daily headlines, daily refresh</span></div>
+            <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-pink-500 shrink-0"></span><code class="text-indigo-700">voice_gen</code><span class="text-slate-400">— Text-to-speech &amp; transcription</span></div>
+            <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-teal-600 shrink-0"></span><code class="text-indigo-700">local_inference</code><span class="text-slate-400">— Local model runners</span></div>
+            <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span><code class="text-indigo-700">coding_context</code><span class="text-slate-400">— CLAUDE.md, AGENTS.md, etc.</span></div>
+            <div class="flex items-center gap-2 text-xs bg-slate-50 rounded px-3 py-2 hover:bg-indigo-50 transition-colors"><span class="w-2 h-2 rounded-full bg-indigo-700 shrink-0"></span><code class="text-indigo-700">model_use_cases</code><span class="text-slate-400">— Best model per task (GPT-6 Luna)</span></div>
           </div>
 
           <!-- Adding a new section quick-ref -->

@@ -128,7 +128,7 @@
       </div>
       <div class="card-sm">
         <p class="font-bold text-gray-900 mb-1">📰 Daily AI news</p>
-        <p class="text-sm text-gray-500">Up to 20 headlines per day split into 🌐 Industry and 🏢 Vendor columns. Full summaries on the news page. Sources restricted to ~25 Tier-1 publications (Reuters, AP, WSJ, Bloomberg, TechCrunch, The Verge, Wired + more). 14-day recency filter.</p>
+        <p class="text-sm text-gray-500">Up to 20 headlines per day split into 🌐 Industry and 🏢 Vendor columns. Full summaries on the news page. Industry news comes from ~25 Tier-1 publications (Reuters, AP, WSJ, Bloomberg, TechCrunch, The Verge, Wired + more); vendor news also comes from the vendors' own feeds. 14-day recency filter.</p>
       </div>
       <div class="card-sm">
         <p class="font-bold text-gray-900 mb-1">🌱 Emerging trends + local runners</p>
@@ -164,7 +164,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
       <div class="card-sm">
         <p class="font-bold text-gray-900 mb-2">🤖 Dual-model cross-check</p>
-        <p class="text-sm text-gray-500 mb-3">Claude Opus 5.6 and GPT-6 Luna independently rank every section. Disagreements surface as visible badges — different training data makes them meaningful signals, not noise.</p>
+        <p class="text-sm text-gray-500 mb-3">Claude Opus 5.6 and GPT-6 Luna independently rank 12 sections. Disagreements surface as visible badges — different training data makes them meaningful signals, not noise.</p>
         <div class="flex flex-wrap gap-1">
           <span class="pill" style="background:#dcfce7;color:#166534;">✅ Consensus</span>
           <span class="pill" style="background:#fef3c7;color:#92400e;">🟡 Minor diff</span>
@@ -174,7 +174,7 @@
       </div>
       <div class="card-sm">
         <p class="font-bold text-gray-900 mb-2">📡 Live web grounding</p>
-        <p class="text-sm text-gray-500 mb-2">Web search runs <em>before</em> every generation call, giving both models current data beyond their training cutoffs. After generation, a Haiku-as-judge grounding check verifies each item's claims against the retrieved research context (SUPPORTED / PARTIAL / NOT_IN_CONTEXT / UNSUPPORTED).</p>
+        <p class="text-sm text-gray-500 mb-2">Web search runs <em>before</em> every generation call, giving both models current data beyond their training cutoffs. A separate Haiku-as-judge grounding check, run on demand, verifies each item's claims against the retrieved research context (SUPPORTED / PARTIAL / NOT_IN_CONTEXT / UNSUPPORTED).</p>
       </div>
       <div class="card-sm">
         <p class="font-bold text-gray-900 mb-2">🧪 Schema enforcement</p>
@@ -182,7 +182,15 @@
       </div>
       <div class="card-sm">
         <p class="font-bold text-gray-900 mb-2">✅ Eval harness</p>
-        <p class="text-sm text-gray-500">A golden set of known-correct items checks presence, rank, and URL per run. Cross-run Jaccard stability detects unexpected ranking drift. A semantic diff gate blocks builds where item count drops &gt;20% or top-10 similarity drops below 0.5.</p>
+        <p class="text-sm text-gray-500">A golden set of known-correct items checks presence, rank, and URL per run. Cross-run Jaccard stability detects unexpected ranking drift. A semantic diff gate warns when item count drops &gt;20% or top-10 similarity drops below 0.5.</p>
+      </div>
+      <div class="card-sm">
+        <p class="font-bold text-gray-900 mb-2">📋 Candidate list</p>
+        <p class="text-sm text-gray-500">For Code Tools, every tool on a maintained list is researched, then either ranked or listed under "Also considered" with the reason it was left out. Tools not on the list can still be ranked.</p>
+      </div>
+      <div class="card-sm">
+        <p class="font-bold text-gray-900 mb-2">🏷️ Official model data</p>
+        <p class="text-sm text-gray-500">Model names and prices come from text fetched directly from the vendors' own model and pricing pages, which takes priority over search results.</p>
       </div>
     </div>
 
@@ -204,21 +212,21 @@
         <div class="step-num" style="background:#ede9fe;color:#5b21b6;">1</div>
         <div>
           <p class="font-bold text-gray-900">Web research (Firecrawl → Tavily → Serper)</p>
-          <p class="text-sm text-gray-500">2 queries per section × 22 sections run concurrently before generation. Pulls current stats, pricing, and announcements to ground AI responses in live data — not training knowledge alone.</p>
+          <p class="text-sm text-gray-500">About 70 searches across 22 sections run before generation, plus the vendors' own pricing pages and news feeds. They pull current stats, pricing, and announcements to ground AI responses in live data — not training knowledge alone.</p>
         </div>
       </div>
       <div class="flex gap-4 items-start">
         <div class="step-num" style="background:#ede9fe;color:#5b21b6;">2</div>
         <div>
           <p class="font-bold text-gray-900">Claude Opus 5.6 generates structured JSON — with schema validation</p>
-          <p class="text-sm text-gray-500">Each section is a prompted JSON contract. After every generation attempt, Pydantic v2 validates the output — on failure, specific field errors are injected into the next retry. A prompt hash detects spec changes so stale checkpoints are never served.</p>
+          <p class="text-sm text-gray-500">Each section is a prompted JSON contract. After every generation attempt, Pydantic v2 validates the output — on failure, specific field errors are injected into the next retry. Skipped candidates and text that talks about the prompt or research are sent back the same way. A prompt hash detects spec changes so stale checkpoints are never served.</p>
         </div>
       </div>
       <div class="flex gap-4 items-start">
         <div class="step-num" style="background:#ede9fe;color:#5b21b6;">3</div>
         <div>
           <p class="font-bold text-gray-900">GPT-6 Luna cross-checks all ranked sections</p>
-          <p class="text-sm text-gray-500">Runs in parallel with Opus for 12 ranked sections. Agreement badges (✅ Consensus / 🟡 Minor diff / 🔴 Disagree) show on every card. Different training data makes disagreements meaningful signals.</p>
+          <p class="text-sm text-gray-500">Runs in parallel with Opus for 12 ranked sections. Agreement badges (✅ Consensus / 🟡 Minor diff / 🔴 Disagree / ⚪ GPT excluded) show on every card. Different training data makes disagreements meaningful signals.</p>
         </div>
       </div>
       <div class="flex gap-4 items-start">
