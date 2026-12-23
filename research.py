@@ -172,7 +172,7 @@ def _firecrawl_search(query: str, retries: int = 3) -> dict | None:
     for attempt in range(retries):
         try:
             resp = _requests.post(
-                "https://api.firecrawl.dev/v1/search",
+                "https://api.firecrawl.dev/v2/search",
                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
                 json={"query": query, "limit": 5},
                 timeout=15,
@@ -185,7 +185,7 @@ def _firecrawl_search(query: str, retries: int = 3) -> dict | None:
             resp.raise_for_status()
             data = resp.json()
             results = []
-            for item in data.get("data", [])[:3]:
+            for item in data.get("data", {}).get("web", [])[:3]:
                 results.append({
                     "url": item.get("url", ""),
                     "content": item.get("description") or item.get("markdown", "")[:400],

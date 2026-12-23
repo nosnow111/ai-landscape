@@ -124,17 +124,18 @@ def _check_openai(key: str) -> tuple[bool, str]:
 def _check_firecrawl(key: str) -> tuple[bool, str]:
     try:
         r = requests.post(
-            "https://api.firecrawl.dev/v1/scrape",
+            "https://api.firecrawl.dev/v2/search",  # same endpoint research.py uses
             headers={"Authorization": f"Bearer {key}"},
-            json={"url": "https://example.com"},
+            json={"query": "test", "limit": 1},
             timeout=15,
         )
-        # 400/402/410/429 all mean the key was accepted; 401 = bad key
-        # 410 = endpoint deprecated/moved but key is still valid
-        if r.status_code in (200, 400, 402, 410, 429):
+        # 400/402/429 all mean the key was accepted; 401 = bad key
+        if r.status_code in (200, 400, 402, 429):
             return True, f"HTTP {r.status_code}"
         if r.status_code == 401:
             return False, "401 Unauthorized"
+        if r.status_code == 410:
+            return False, "HTTP 410: endpoint removed, update the URL here and in research.py"
         return False, f"HTTP {r.status_code}"
     except Exception as e:
         return False, str(e)[:120]

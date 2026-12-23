@@ -11,6 +11,7 @@
 - **Generation models** — Claude Opus 5.6 is the primary generator; Sonnet 5.6 is the fallback. Output limit for Claude calls is 16,000 tokens, and thinking blocks are skipped when reading responses.
 
 ### Fixed
+- **Firecrawl search** — uses the `/v2/search` endpoint, so Firecrawl is the primary search provider again instead of falling back to Tavily. `check_keys.py` tests the same endpoint.
 - **Cost estimates** — `run_log.py` rates now match Anthropic's published pricing (Opus 4.x was overstated 3x, Haiku 4.5 slightly understated).
 
 ## [1.4.1] - 2026-12-22
@@ -39,7 +40,6 @@
 - **`technical.html` Section 15** — API Key Rotation: 3-tier comparison (OpenAI fully automated, Anthropic semi-automated, others manual), flow diagrams, command reference
 
 ### Fixed
-- Firecrawl validator: HTTP 410 now treated as valid (endpoint moved, not a revoked key)
 - Anthropic validator: supports org-scoped keys via `ANTHROPIC_WORKSPACE_ID` env var (`anthropic-workspace-id` header)
 
 ## [1.3.0] - 2026-12-09
