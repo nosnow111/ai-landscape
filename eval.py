@@ -47,7 +47,7 @@ GOLDEN: dict[str, list[dict]] = {
         {"name": "DALL-E",          "max_rank": 5,  "url_contains": "openai"},
     ],
     "enterprise_apis": [
-        {"name": "AWS Bedrock",     "max_rank": 3,  "url_contains": "amazon"},
+        {"name": "Bedrock",         "max_rank": 3,  "url_contains": "amazon"},
         {"name": "Azure",           "max_rank": 3,  "url_contains": "microsoft"},
     ],
     "emerging_trends": [

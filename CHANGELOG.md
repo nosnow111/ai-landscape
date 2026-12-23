@@ -6,7 +6,11 @@
 - **Candidate list for Code Tools** (`candidates.json`) — every listed tool is researched and then either ranked or given a reason for being left out. The Code tab shows the reasons under "Also considered". Tools not on the list can still be ranked.
 
 ### Changed
-- **Code Tools ranking** — adds Kiro, Cline, Replit and Aider; JetBrains AI Assistant is now JetBrains Air. Amazon Q Developer (closed to new signups) and Tabnine are no longer ranked. Research includes the Stack Overflow and JetBrains developer surveys.
+- **All sections refreshed** with Claude Opus 5.6 and GPT-6 Luna.
+- **AI Assistants** — ranked by how many people choose to open the assistant, so totals inflated by placement inside other apps no longer decide the order.
+- **AI Voice** — PlayHT and LOVO are gone (both services have shut down).
+- **Wording** — page text no longer refers to the research behind it or tells readers to check prices themselves.
+- **Code Tools ranking** — adds Cline and Replit; JetBrains AI Assistant is now JetBrains Air. Amazon Q Developer (closed to new signups) and Tabnine are no longer ranked. Research includes the Stack Overflow and JetBrains developer surveys.
 
 ## [1.4.3] - 2026-12-23
 

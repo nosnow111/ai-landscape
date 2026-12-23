@@ -7,7 +7,7 @@ A static site that auto-generates comparisons of the AI ecosystem using a multi-
 ## What It Covers (18 sections)
 
 **Ranked by adoption:**
-- **AI Assistants & Chatbots** — ChatGPT, Claude.ai, Gemini, Copilot, Grok, Perplexity, Meta AI, etc. (ranked by monthly active users)
+- **AI Assistants & Chatbots** — ChatGPT, Claude.ai, Gemini, Copilot, Grok, Perplexity, Meta AI, etc. (ranked by deliberate use)
 - **Code Generation Tools** — Claude Code, GitHub Copilot, Cursor, Devin Desktop, etc.
 - **Major AI Models** — GPT, Claude, Gemini, Llama, Grok, DeepSeek, etc.
 - **Image Generation** — Midjourney, DALL-E, Stable Diffusion, Flux, Adobe Firefly, etc.
@@ -104,7 +104,7 @@ python pipeline.py --sections=ai_news --force      # refresh news only (~1 min)
 #### All content sections (pass any key to --sections)
 | Key | Tab | Description |
 |---|---|---|
-| `ai_assistants` | Assistants | ChatGPT, Claude.ai, Gemini, Copilot, Grok… ranked by MAU |
+| `ai_assistants` | Assistants | ChatGPT, Claude.ai, Gemini, Copilot, Grok… ranked by deliberate use |
 | `code_tools` | Code | GitHub Copilot, Cursor, Claude Code, Devin… ranked by adoption |
 | `models` | Models | GPT, Claude, Gemini, Llama, DeepSeek… ranked by usage |
 | `image_gen` | Images | Midjourney, DALL-E, Flux, Firefly… ranked by adoption |

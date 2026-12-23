@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import anthropic
 import openai as _openai
@@ -34,6 +35,31 @@ _URL_RULE = (
     "If you cannot identify the official URL for an item, omit that item entirely. "
     "Use the live research data to verify correct official URLs."
 )
+
+_STYLE_RULE = (
+    "WRITING: every text field is published for website readers who cannot see this prompt. Never mention the "
+    "research data, the prompt, or background knowledge, and never tell the reader to verify, confirm or check "
+    "something. If a figure is uncertain, call it an estimate or give its date. If a price is unknown, write "
+    "'See vendor site'."
+)
+
+# Phrases that break _STYLE_RULE; found text is sent back to the model for a rewrite
+_LEAKED_PHRASES = re.compile(
+    r"(supplied|provided) research|research data|in the research|(background|general) knowledge|"
+    r"because it was requested|\bverify (current|before|avail|pric)|\bconfirm current|"
+    r"should be (checked|verified)|\bcheck (the vendor|vendor|the official)", re.I)
+
+
+def _leaked_phrases(value) -> list[str]:
+    """Errors for text that talks about the prompt or research instead of the subject."""
+    if isinstance(value, dict):
+        return [e for v in value.values() for e in _leaked_phrases(v)]
+    if isinstance(value, list):
+        return [e for v in value for e in _leaked_phrases(v)]
+    if isinstance(value, str) and (m := _LEAKED_PHRASES.search(value)):
+        return [f"remove {m.group(0)!r} from this text, following the WRITING rule: {value[:150]!r}"]
+    return []
+
 
 _OFFICIAL_RULE = (
     "MODEL NAMES AND PRICES: the research data above starts with text fetched today from the vendors' own "
@@ -250,8 +276,9 @@ SECTIONS = {
             "Produce two ranked lists for the AI voice landscape: "
             "1) TOP 10 text-to-speech (TTS) / voice generation tools ranked by actual developer and user adoption. "
             "Include: ElevenLabs, OpenAI TTS (tts-1 / tts-1-hd), Google Cloud TTS / WaveNet, "
-            "Amazon Polly, Microsoft Azure TTS (Neural TTS), Murf AI, PlayHT, Lovo AI, "
+            "Amazon Polly, Microsoft Azure TTS (Neural TTS), Murf AI, "
             "Resemble AI, Cartesia, and any others with significant adoption. "
+            "Only include services that are currently available. Do NOT include PlayHT or LOVO; both have shut down. "
             "For each TTS tool cover: vendor, pricing (free tier + paid), voice quality rating, "
             "voice cloning support (bool), languages supported (count or list), "
             "real-time streaming support (bool), key strengths, best use case, url. "
@@ -296,13 +323,18 @@ SECTIONS = {
     "ai_assistants": {
         "title": "AI Assistants & Chatbots",
         "prompt": (
-            "List the TOP 10 consumer AI assistant and chatbot products ranked by monthly active users. "
+            "List the TOP 10 consumer AI assistant and chatbot products ranked by deliberate use: "
+            "how many people choose to open the assistant itself. "
             "These are end-user products people interact with directly — NOT the underlying models or APIs. "
-            "Include: ChatGPT (OpenAI), Claude.ai (Anthropic), Gemini (Google), Microsoft Copilot, "
+            "Include: ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google), Microsoft Copilot, "
             "Grok (xAI), Perplexity AI, Meta AI, Character.AI, Pi (Inflection AI), Poe (Quora), "
             "and any new entrants with significant traction confirmed in the research data. "
             "CRITICAL: only include products that are currently available. Do NOT include discontinued products. "
-            "Be completely objective — rank strictly by monthly active users and real-world adoption data. "
+            "Be completely objective. Monthly active users are the main measure for standalone assistants. "
+            "For an assistant built into other apps (Meta AI in WhatsApp and Instagram, Copilot in Windows), the "
+            "reported total includes people who only came across it, so weigh survey usage, its own app and its own "
+            "website visits above that total. Still report the total in monthly_active_users and say what it includes. "
+            "State this method in the summary in one sentence. "
             "For each assistant cover: vendor, pricing (free tier + paid plans), monthly active users "
             "(or best public estimate with source), key capabilities, available platforms "
             "(web/iOS/Android/desktop), best use case, and official URL. "
@@ -513,9 +545,9 @@ SECTIONS = {
             "that major AI coding tools read to understand a codebase before assisting. "
             "Cover every tool that supports such a file, including: "
             "CLAUDE.md (Claude Code — read from project root and ~/.claude/CLAUDE.md), "
-            ".cursor/rules or .cursorrules (Cursor), "
+            ".cursor/rules or .cursorrules (Grok Build, the new name for Cursor; the file names kept 'cursor'), "
             ".github/copilot-instructions.md (GitHub Copilot), "
-            ".windsurf/rules or .windsurfrules (Windsurf/Cascade), "
+            ".windsurf/rules or .windsurfrules (Devin Desktop, the new name for Windsurf), "
             ".aider.conf.yml / CONVENTIONS.md (Aider), "
             "and any others confirmed in research. "
             "For each tool cover: file name and location, what the tool uses it for, "
@@ -683,7 +715,7 @@ def generate_section(key: str, section: dict, research_context: str = "",
             "Supplement with your own knowledge where the research is incomplete.\n\n"
         )
     base_prompt = (
-        f"{context_block}{section['prompt']}\n\n"
+        f"{context_block}{section['prompt']}\n\n{_STYLE_RULE}\n\n"
         "Respond with ONLY valid JSON, no markdown fences, no explanation."
     )
     schema_error_hint = ""
@@ -715,7 +747,7 @@ def generate_section(key: str, section: dict, research_context: str = "",
                 raise
             # Schema validation — re-prompt with specific errors on non-final attempts
             valid, errors = _validate_section(key, data)
-            errors = errors + _missing_candidates(key, data)
+            errors = errors + _missing_candidates(key, data) + _leaked_phrases(data)
             valid = not errors
             schema_valid = valid
             if not valid:
@@ -769,7 +801,7 @@ def generate_section_gpt(key: str, section: dict, research_context: str = "") ->
             "If the research mentions tools NOT listed in the prompt below that have significant adoption, "
             "include them. Supplement with your own knowledge where research is incomplete.\n\n"
         )
-    prompt_text = f"{context_block}{section['prompt']}\n\nRespond with ONLY valid JSON, no markdown fences."
+    prompt_text = f"{context_block}{section['prompt']}\n\n{_STYLE_RULE}\n\nRespond with ONLY valid JSON, no markdown fences."
     for attempt in range(_MAX_RETRIES):
         t0 = time.time()
         input_tokens = output_tokens = 0
