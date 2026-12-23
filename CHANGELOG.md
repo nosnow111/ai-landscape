@@ -2,6 +2,9 @@
 
 ## [1.4.3] - 2026-12-23
 
+### Changed
+- **Header dates** — the page header shows when the news and the rankings were last updated, separately.
+
 ### Fixed
 - **Vendor news lag** — the daily news run reads recent posts from the vendors' own feeds (Anthropic, OpenAI, Google, Google DeepMind, Meta, Microsoft Azure, Mistral) in addition to search, so new announcements are not missed.
 - **Local news searches** — `tavily-python` 0.8.5 or later is required; older versions made every dated Tavily search fail with HTTP 400.
