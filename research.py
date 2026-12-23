@@ -113,7 +113,8 @@ QUERIES = {
     ],
     "image_gen": [
         "most popular AI image generation tools users 2026 rankings",
-        "Midjourney vs DALL-E vs Stable Diffusion vs Flux adoption 2026",
+        "survey which AI image generator do people use most to create images 2026 percent",
+        "number of images generated 2026 ChatGPT Nano Banana Midjourney Adobe Firefly Canva statistics",
     ],
     "video_gen": [
         "most popular AI video generation tools 2026 adoption",

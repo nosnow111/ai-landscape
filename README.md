@@ -10,7 +10,7 @@ A static site that auto-generates comparisons of the AI ecosystem using a multi-
 - **AI Assistants & Chatbots** — ChatGPT, Claude.ai, Gemini, Copilot, Grok, Perplexity, Meta AI, etc. (ranked by deliberate use)
 - **Code Generation Tools** — Claude Code, GitHub Copilot, OpenAI Codex, Grok Build (formerly Cursor), Devin Desktop, etc.
 - **Major AI Models** — GPT, Claude, Gemini, Llama, Grok, DeepSeek, etc.
-- **Image Generation** — ChatGPT, Google, Midjourney, Stable Diffusion, Flux, Adobe Firefly, etc.
+- **Image Generation** — ChatGPT, Google Nano Banana, Midjourney, Adobe Firefly, Stable Diffusion, etc. (ranked by deliberate use)
 - **Video Generation** — Runway, Pika, Kling, Luma, HeyGen, Synthesia, etc.
 - **Voice (TTS + STT)** — ElevenLabs, OpenAI TTS, Azure TTS, Murf, Cartesia (text-to-speech) · Whisper, Deepgram, AssemblyAI, Rev.ai (speech-to-text)
 - **MCP Tools & Servers** — Composio, Smithery, GitHub MCP, Stripe MCP, Figma MCP, n8n MCP, etc.
@@ -110,7 +110,7 @@ python pipeline.py --sections=ai_news --force      # refresh news only (~1 min)
 | `ai_assistants` | Assistants | ChatGPT, Claude.ai, Gemini, Copilot, Grok… ranked by deliberate use |
 | `code_tools` | Code | GitHub Copilot, Cursor, Claude Code, Devin… ranked by adoption |
 | `models` | Models | GPT, Claude, Gemini, Llama, DeepSeek… ranked by usage |
-| `image_gen` | Images | Midjourney, DALL-E, Flux, Firefly… ranked by adoption |
+| `image_gen` | Images | ChatGPT, Nano Banana, Midjourney, Firefly… ranked by deliberate use |
 | `video_gen` | Video | Runway, Pika, Kling, Luma, HeyGen… ranked by adoption |
 | `voice_gen` | Voice | TTS: ElevenLabs, OpenAI TTS, Murf… · STT: Whisper, Deepgram, AssemblyAI… |
 | `mcp_tools` | MCP | Composio, Smithery, GitHub MCP, Stripe MCP… ranked by adoption |

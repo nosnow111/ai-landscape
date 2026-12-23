@@ -255,12 +255,18 @@ SECTIONS = {
     "image_gen": {
         "title": "AI Image Generation",
         "prompt": (
-            "List the TOP 10 AI image generation tools ranked by actual user adoption and usage as of your knowledge cutoff. "
-            "CRITICAL: use only real, widely-known product names. Do NOT invent internal codenames, model variants, "
-            "or unofficial nicknames (e.g. 'Nano Banana' is NOT a real product — do not use it). "
-            "Use official product names only: Midjourney, DALL-E 3, Stable Diffusion, Flux, Adobe Firefly, "
-            "Ideogram, Leonardo AI, Runway, Canva AI (Magic Media), Google Imagen, Grok Aurora, and others. "
-            "Be objective — base rankings on user counts, social media activity, API usage, and developer surveys. "
+            "List the TOP 10 AI image generation tools ranked by deliberate use: how many people choose the tool "
+            "in order to create images. "
+            "A large user base is not enough on its own. For a tool inside a bigger product (a chat assistant, "
+            "design suite, social app or search engine), count only the people who use it to generate images, and "
+            "never rank it on the product's total users. Weigh image-specific figures (images created, image users), "
+            "surveys of which image tool people use, visits to the image tool itself, and API or model downloads. "
+            "State this method in the summary in one sentence, and say the order is an estimate where figures are missing. "
+            "Use current official product names and leave out retired ones. OpenAI's image model is GPT Image (used in "
+            "ChatGPT), which replaced DALL-E 3. Google's is Nano Banana (used in Gemini), which replaced Imagen. "
+            "Do NOT invent codenames or model variants. "
+            "Consider: ChatGPT, Google Nano Banana, Midjourney, Stable Diffusion, Flux, Adobe Firefly, Ideogram, "
+            "Leonardo AI, Canva AI, Meta AI, Grok, Microsoft Bing Image Creator, and others. The order here means nothing. "
             "For each tool cover: vendor, pricing (free tier + paid), key strengths, output quality, best use case, url. "
             f"{_RANK_RULE} {_URL_RULE} "
             "Return a JSON object with two keys: "
@@ -860,7 +866,12 @@ def _match_names(primary: list[str], secondary: list[str], same_version: bool = 
         if same_version and re.findall(r"\d+(?:\.\d+)*", a) != re.findall(r"\d+(?:\.\d+)*", b):
             return 0.0
         shared = max(len(x & y) / len(x | y) for x in _name_variants(a) for y in _name_variants(b))
-        return shared if _same_item(a, b) or (phrases and shared >= 0.4) else 0.0
+        if _same_item(a, b) or (phrases and shared >= 0.4):
+            return shared
+        # "Gemini (Nano Banana)" and "Google Nano Banana (Gemini)": compare with the brackets included
+        x, y = (_name_variants(re.sub(r"[()]", " ", n))[0] for n in (a, b))
+        overlap = len(x & y) / len(x | y)
+        return overlap if overlap >= 0.6 else 0.0
 
     scored = sorted(((closeness(a, b), a, b) for a in primary for b in secondary), key=lambda t: -t[0])
     pairs = {}

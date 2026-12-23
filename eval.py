@@ -44,7 +44,7 @@ GOLDEN: dict[str, list[dict]] = {
     ],
     "image_gen": [
         {"name": "Midjourney",      "max_rank": 3,  "url_contains": "midjourney"},
-        {"name": "DALL-E",          "max_rank": 5,  "url_contains": "openai"},
+        {"name": "ChatGPT",         "max_rank": 5,  "url_contains": "chatgpt.com"},
     ],
     "enterprise_apis": [
         {"name": "Bedrock",         "max_rank": 3,  "url_contains": "amazon"},

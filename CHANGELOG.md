@@ -11,6 +11,7 @@
 ### Changed
 - **All sections refreshed** with Claude Opus 5.6 and GPT-6 Luna.
 - **AI Assistants** — ranked by how many people choose to open the assistant, so totals inflated by placement inside other apps no longer decide the order.
+- **AI Image Generation** — ranked by how many people choose the tool to create images, with current product names (GPT Image, Nano Banana).
 - **AI Voice** — PlayHT and LOVO are gone (both services have shut down).
 - **Wording** — page text no longer refers to the research behind it or tells readers to check prices themselves.
 - **Code Tools ranking** — adds Cline and Replit; JetBrains AI Assistant is now JetBrains Air. Amazon Q Developer (closed to new signups) and Tabnine are no longer ranked. Research includes the Stack Overflow and JetBrains developer surveys.
