@@ -255,7 +255,7 @@ SECTIONS = {
         "prompt": (
             "List the TOP 10 AI video and movie generation tools ranked by actual user adoption as of your knowledge cutoff. "
             "CRITICAL: only include tools that are currently available and NOT discontinued. "
-            "Do NOT include Sora — it was discontinued by OpenAI. "
+            "Do NOT include Sora or Haiper — both were discontinued. "
             "Be objective — include tools like Runway ML, Pika Labs, Kling AI, Luma Dream Machine, "
             "HeyGen, Synthesia, Veo (Google), and others that qualify by actual usage. "
             "For each tool cover: vendor, pricing, key strengths, max video length/resolution, best use case, url. "
@@ -369,6 +369,7 @@ SECTIONS = {
             "Cover the full ecosystem in one ranked list: aggregator platforms (Composio, Smithery, mcp.so), "
             "MCP gateways/proxies (agentgateway, Cloudflare MCP, Kong MCP), and the most-installed "
             "individual MCP servers (Playwright MCP, GitHub MCP, Figma MCP, Docker MCP, n8n MCP at https://n8n.io/mcp/, etc.). "
+            "Do NOT include MCP clients such as code editors (Grok Build, VS Code) or chat apps. "
             "Rank strictly by real-world developer adoption: installs, GitHub stars, search volume, survey data. "
             "For each tool cover: vendor, type (aggregator / gateway / server), what it connects to or enables, "
             "pricing (free tier + paid), key strengths, best use case, url. "
@@ -387,8 +388,9 @@ SECTIONS = {
         "title": "AI Web Scrapers & Browser Automation",
         "prompt": (
             "List the TOP 10 AI-powered web scraping and browser automation tools ranked by developer adoption. "
-            "Include tools like Firecrawl, Apify, Browse.ai, Browserbase, AgentQL, Playwright with AI, "
-            "Wave (Waveterm), Diffbot, Octoparse, and others that qualify. "
+            "Include tools like Firecrawl, Apify, Browse.ai, Browserbase, AgentQL, Diffbot, Octoparse, "
+            "the open-source frameworks AI scraping is commonly built on (Playwright, Puppeteer, Scrapy, Crawlee), "
+            "and others that qualify. "
             "Be objective — rank by actual developer usage, GitHub stars, and community adoption. "
             "For each tool cover: vendor, pricing (free tier + paid), key strengths, "
             "AI capabilities (LLM-powered extraction, natural language queries, etc.), best use case, url. "

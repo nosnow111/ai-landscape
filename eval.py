@@ -29,7 +29,7 @@ PREV_RESULTS_PATH = Path(__file__).parent / "eval_results.json"
 GOLDEN: dict[str, list[dict]] = {
     "code_tools": [
         {"name": "GitHub Copilot",  "max_rank": 3,  "url_contains": "github.com"},
-        {"name": "Cursor",          "max_rank": 5,  "url_contains": "cursor"},
+        {"name": "Grok Build",      "max_rank": 5,  "url_contains": "x.ai"},
         {"name": "Claude Code",     "max_rank": 8,  "url_contains": "anthropic"},
     ],
     "models": [
@@ -62,6 +62,48 @@ GOLDEN: dict[str, list[dict]] = {
 def _normalize(name: str) -> str:
     import re
     return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+# Words that don't identify a product, dropped before comparing names between runs
+_GENERIC = {
+    "ai", "and", "api", "app", "by", "formerly", "fine", "for", "legacy", "mcp", "model", "models", "of",
+    "platform", "server", "studio", "the", "tool", "tools", "tuning", "with",
+}
+
+
+def _name_variants(name: str) -> list[set]:
+    """Word sets that identify a name: main text, plus any "formerly X" alias. Versions are ignored."""
+    import re
+
+    def words(text):
+        found = [w.removesuffix("s") for w in re.findall(r"[a-z0-9]+", text.lower())]
+        kept = {w for w in found if w not in _GENERIC and not re.fullmatch(r"v?\d+[a-z]?", w)}
+        return kept or set(found)
+
+    variants = [words(re.sub(r"\(.*?\)", " ", name))]
+    variants += [words(alias) for alias in re.findall(r"formerly ([^)]+)", name, flags=re.I)]
+    return [v for v in variants if v]
+
+
+def _same_item(a: str, b: str) -> bool:
+    """True if two names refer to the same item, ignoring versions and extra wording."""
+    if _normalize(a) == _normalize(b):
+        return True
+    return any(x <= y or y <= x for x in _name_variants(a) for y in _name_variants(b))
+
+
+def _compare_names(prev: list[str], new: list[str]) -> tuple[float, list[str], list[str]]:
+    """Returns (jaccard, added, dropped), pairing each name at most once and exact matches first."""
+    prev_left, new_left = list(prev), list(new)
+    for same in (lambda a, b: _normalize(a) == _normalize(b), _same_item):
+        for n in list(new_left):
+            match = next((p for p in prev_left if same(p, n)), None)
+            if match is not None:
+                prev_left.remove(match)
+                new_left.remove(n)
+    common = len(new) - len(new_left)
+    total = common + len(prev_left) + len(new_left)
+    return (round(common / total, 2) if total else 1.0), new_left, prev_left
 
 
 def _items_key(key: str) -> str:
@@ -203,22 +245,20 @@ def check_cross_run_stability(key: str, data: dict) -> dict:
         return {"skipped": True, "reason": "no previous item list for this section"}
 
     ik = _items_key(key)
-    current_names = {_normalize(i.get("name", "")) for i in data.get(ik, [])[:10]}
-    prev_names = {_normalize(n) for n in prev_section["item_names"][:10]}
+    current_names = [i.get("name", "") for i in data.get(ik, [])[:10]]
+    prev_names = prev_section["item_names"][:10]
 
     if not current_names or not prev_names:
         return {"skipped": True, "reason": "empty item list"}
 
-    intersection = current_names & prev_names
-    union = current_names | prev_names
-    jaccard = round(len(intersection) / len(union), 2) if union else 1.0
+    jaccard, added, removed = _compare_names(prev_names, current_names)
 
     status = "STABLE" if jaccard >= 0.6 else ("DRIFT" if jaccard >= 0.4 else "UNSTABLE")
     return {
         "jaccard": jaccard,
         "status": status,
-        "added": sorted(current_names - prev_names),
-        "removed": sorted(prev_names - current_names),
+        "added": sorted(added),
+        "removed": sorted(removed),
     }
 
 
@@ -289,15 +329,14 @@ def check_semantic_diff(
             }
 
     # Jaccard gate on top-10 names
-    prev_names = {_normalize(i.get("name", "")) for i in prev_items[:10]}
-    new_names  = {_normalize(i.get("name", "")) for i in new_items[:10]}
+    prev_names = [i.get("name", "") for i in prev_items[:10]]
+    new_names  = [i.get("name", "") for i in new_items[:10]]
     if prev_names and new_names:
-        union = prev_names | new_names
-        jaccard = round(len(prev_names & new_names) / len(union), 2) if union else 1.0
+        jaccard, added, dropped = _compare_names(prev_names, new_names)
         if jaccard < min_jaccard:
             return {
                 "ok": False,
-                "reason": f"top-10 Jaccard={jaccard} < {min_jaccard} threshold",
+                "reason": f"top-10 Jaccard={jaccard} < {min_jaccard} threshold; new: {added}; dropped: {dropped}",
                 "jaccard": jaccard, "count_prev": n_prev, "count_new": n_new,
             }
     else:

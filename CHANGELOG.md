@@ -5,6 +5,8 @@
 ### Changed
 - **Cross-check model** — GPT-6 Luna cross-checks ranked sections and writes the use-case guide. A failed cross-check no longer blocks a section.
 - **Models, Token Prices, Use Cases** — model names and prices come from the vendors' official pages, fetched on every full refresh. Retired models are gone.
+- **Diff gate** — compares names ignoring version numbers and extra wording, and lists what was added or dropped, so only real changes are flagged.
+- **Web Scrapers** — includes the open-source frameworks AI scraping is built on (Scrapy, Crawlee). Discontinued Haiper and the Cursor editor entry are gone from Video Gen and MCP Tools.
 - **Ranking note** — the Models tab explains why its rankings are estimates.
 - **Generation models** — Claude Opus 5.6 is the primary generator; Sonnet 5.6 is the fallback. Output limit for Claude calls is 16,000 tokens, and thinking blocks are skipped when reading responses.
 
