@@ -2,7 +2,7 @@
 
 ## What this project does
 A static website that auto-generates AI ecosystem intelligence using an automated dual-model pipeline.
-Claude Opus 5.6 is the primary generator; GPT-4o acts as a critic on ranked sections; deterministic
+Claude Opus 5.6 is the primary generator; GPT-6 Luna acts as a critic on ranked sections; deterministic
 stages handle research, validation, and build. GitHub Actions runs on a monthly + daily schedule
 and commits the result to GitHub Pages.
 
@@ -21,7 +21,7 @@ so the local checkout goes stale quickly and editing stale files causes rebase c
 ## Project structure
 ```
 pipeline.py          # Orchestrator: research → generate → validate → build (with checkpoints)
-generator.py         # Calls Claude Opus + GPT-4o → writes content/*.json
+generator.py         # Calls Claude Opus + GPT-6 Luna → writes content/*.json
 research.py          # Web search (Firecrawl → Tavily → Serper) — runs before generation for live grounding
 validate_links.py    # Validates all URLs via Claude Haiku; auto-fixes only broken (404) links; --grounding flag
 build.py             # Reads content/*.json → renders docs/index.html via Jinja2
@@ -132,7 +132,7 @@ Human-authored (edit these):
   — both can also be triggered manually from the Actions tab
 - **Secrets required** in repo Settings → Secrets → Actions:
   - `ANTHROPIC_API_KEY` — Claude Opus (primary generation)
-  - `OPENAI_API_KEY` — GPT-4o cross-check (falls back to Sonnet if missing)
+  - `OPENAI_API_KEY` — GPT-6 Luna cross-check (falls back to Sonnet if missing)
   - `FIRECRAWL_API_KEY` — web research primary (1,000 free/month)
   - `TAVILY_API_KEY` — web research fallback (1,000 free/month)
   - `SERPER_API_KEY` — web research tertiary fallback
@@ -156,7 +156,7 @@ Rankings use a 10–15 smart cutoff defined in `_RANK_RULE` in `generator.py`:
 - **LLM Optimization** (`llm_optimization`) — inference-time techniques (prompt caching, semantic caching, model right-sizing, RAG instead of long context). No model weights changed.
 
 ### Knowledge cutoff and web research grounding
-Claude's training data cuts off at August 2025. The pipeline addresses this: web search (Stage 1) runs before every generation, pulling current stats and recent announcements. That research context is passed directly into the Opus and GPT-4o prompts.
+Claude's training data cuts off at August 2025. The pipeline addresses this: web search (Stage 1) runs before every generation, pulling current stats and recent announcements. That research context is passed directly into the Opus and GPT-6 Luna prompts.
 
 ## Research strategy (research.py)
 Each section fires 2 queries per run (~36 total with ai_news at 6). Provider priority: Firecrawl (primary, 1,000 free/month) → Tavily (fallback) → Serper (tertiary). Queries support `(query, days, domains)` tuple syntax for variable Tavily parameters. `research_all()` accepts an optional `sections` list to scope a partial run.
@@ -167,7 +167,7 @@ Each section fires 2 queries per run (~36 total with ai_news at 6). Provider pri
 - **Anthropic org-scoped keys** require `anthropic-workspace-id` header for non-Admin API calls; `ANTHROPIC_WORKSPACE_ID` in .env enables this in `_check_anthropic`. Workspace-scoped keys don't need the header but are tied to one workspace.
 - Static site (no server) keeps hosting free forever on GitHub Pages
 - Content JSON is committed to the repo so the site survives even if the API is unavailable
-- `max_tokens=16000` prevents JSON truncation on longer sections (Claude calls; GPT-4o stays at 8192). Thinking tokens count toward the limit, and the generator reads only `text` blocks because newer models may return thinking blocks first
+- `max_tokens=16000` prevents JSON truncation on longer sections (Claude calls; GPT-6 Luna uses `max_completion_tokens=16000`; it rejects `max_tokens`). Thinking tokens count toward the limit, and the generator reads only `text` blocks because newer models may return thinking blocks first
 - Prompts explicitly request unbiased rankings based on actual usage data
 - Web search (Firecrawl → Tavily → Serper) runs before each Claude call to ground content in live data
 - Enterprise/aggregator reach (AWS Bedrock, Azure OpenAI, Snowflake Cortex, Google Vertex AI) is weighted as a positive ranking signal in the models prompt
@@ -177,7 +177,7 @@ Each section fires 2 queries per run (~36 total with ai_news at 6). Provider pri
 - **News strip**: dark blue bar between nav and main content; two-column Industry | Vendor layout; links to `docs/news.html` for full 20 items. Rendered only on Overview tab.
 - **News full page** (`docs/news.html`): shows all 20 items with full summaries, source links, and back-to-dashboard nav.
 - **Header**: "Curated by Vlad Meyman · Ranked by Claude AI · How rankings work →" — the about link helps users who question rankings.
-- **Dual-model cross-check**: Claude Opus 5.6 is primary; GPT-4o cross-checks all ranked sections. Each tool shows ✅ Consensus / 🟡 Minor diff / 🔴 Disagree / ⚪ GPT-4o excluded badge. Opus + GPT-4o chosen over two Anthropic models because different training data makes disagreements more meaningful.
+- **Dual-model cross-check**: Claude Opus 5.6 is primary; GPT-6 Luna cross-checks all ranked sections. Each tool shows ✅ Consensus / 🟡 Minor diff / 🔴 Disagree / ⚪ GPT excluded badge. Opus + GPT-6 Luna chosen over two Anthropic models because different training data makes disagreements more meaningful.
 - **Pipeline orchestrator** (`pipeline.py`): 4-stage pipeline with checkpoint files. Stages skip automatically if already complete; `--from=<stage>` to restart from any point.
 - **Link validator — auto-fixer scope**: only searches for replacements on truly broken links (404/unreachable). Wrong-page judgments (Haiku false-positives) are reported only and handled via `url_overrides.json`. This prevents the fixer from making things worse.
 - **Link validator — whitelist** (`include.json`): auto-fixer replacement candidates must come from domains in `include.json`. Any unlisted domain is rejected. Add a domain to `include.json` to trust it; no blocklist maintenance needed.
@@ -189,7 +189,9 @@ Each section fires 2 queries per run (~36 total with ai_news at 6). Provider pri
 - **News dedupe** (`news_utils.py`): used by `build.py` and `build_standalone.py`. A story is identified by its article URL, not its headline (the model rewords headlines daily); shared pages such as release notes also need a matching headline. The date comes from the URL if present, else the earliest one seen.
 - **News two-column layout**: items tagged `category: "vendor"` or `"industry"`. Dashboard strip shows Industry | Vendor side-by-side. Full summaries on news.html only, where the column with the newest story comes first.
 - **ai_news post-gen filter**: items older than 14 days dropped if ≥5 remain; falls back to 30-day; keeps all if fewer than 5 pass. `ai_news.json` never overwritten if 0 items generated.
-- **Generation fallbacks**: GPT-4o promoted to primary for ranked sections if Opus returns empty. Sonnet 5.6 fallback for `ai_news` if Opus fails.
+- **OpenAI critic model**: `OPENAI_MODEL` in `generator.py` is `gpt-6-luna`, OpenAI's named replacement for GPT-4o (API shutdown 2027-01-14). If the cross-check fails, the Opus result is saved without agreement badges instead of losing the section.
+- **Official vendor pages** (`research.py:_OFFICIAL_PAGES`): `models`, `model_pricing` and `model_use_cases` get text fetched directly from vendor model/pricing pages, ahead of search results, because snippets and hardcoded model names in prompts kept publishing retired models and old prices. Never hardcode model names or prices in those prompts. Each page has a start marker; if a run prints "not found, page layout may have changed", update the marker.
+- **Generation fallbacks**: GPT-6 Luna promoted to primary for ranked sections if Opus returns empty. Sonnet 5.6 fallback for `ai_news` if Opus fails.
 - **`--only` flag**: always force-runs the named stage regardless of checkpoint state.
 - **`model_pricing` section**: requires research queries — without live pricing data Opus returns non-JSON. Validator skips shared pricing pages (anthropic.com/pricing, openai.com/api/pricing, etc.) via url_overrides.json skip list.
 - **Schema enforcement** (`schemas.py`): Pydantic v2 models for all 22 sections. `validate_section(key, data)` called after every `json.loads()` in generator retry loop; errors injected into re-prompt. `_meta.schema_valid` written per file. 22/22 pass on current content.
@@ -205,7 +207,7 @@ Each section fires 2 queries per run (~36 total with ai_news at 6). Provider pri
 
 ## Refresh strategy and API cost design
 
-The pipeline has two cost components: **LLM calls** (Opus 5.6 + GPT-4o — the expensive part) and **search queries** (Tavily/Firecrawl/Serper — mostly free-tier).
+The pipeline has two cost components: **LLM calls** (Opus 5.6 + GPT-6 Luna — the expensive part) and **search queries** (Tavily/Firecrawl/Serper — mostly free-tier).
 
 ### Per-run breakdown
 - **Full run** (all 18 sections): ~35 LLM calls + ~36 search queries (~10–15 min)

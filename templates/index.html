@@ -69,8 +69,8 @@
     .agree-excluded { background:#f3f4f6; color:#6b7280; font-size:0.6rem; font-weight:700; padding:1px 5px; border-radius:4px; }
   </style>
 </head>
-{% macro agreement_badge(item) %}{% if item.get('rank_agreement') %}{% if item.rank_agreement == 'strong' %}<span class="agree-strong" title="Opus #{{ item.rank }} · GPT-4o #{{ item.sonnet_rank }}">✅ Consensus</span>{% elif item.rank_agreement == 'minor' %}<span class="agree-minor" title="Opus #{{ item.rank }} · GPT-4o #{{ item.sonnet_rank }}">🟡 Minor diff</span>{% elif item.rank_agreement == 'disagree' %}<span class="agree-disagree" title="Opus #{{ item.rank }} · GPT-4o #{{ item.sonnet_rank }}">🔴 Disagree</span>{% elif item.rank_agreement == 'excluded' %}<span class="agree-excluded" title="GPT-4o did not include this in its top list">⚪ GPT-4o excluded</span>{% endif %}{% endif %}{% endmacro %}
-{% macro opus_additions(section) %}{% if section.get('notable_sonnet_additions') %}<div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm"><span class="font-semibold text-amber-800">🔍 GPT-4o only picks</span> <span class="text-amber-700">— GPT-4o ranked these in its top 10 but Opus did not: <strong>{{ section.notable_sonnet_additions | join(', ') }}</strong></span></div>{% endif %}{% endmacro %}
+{% macro agreement_badge(item) %}{% if item.get('rank_agreement') %}{% if item.rank_agreement == 'strong' %}<span class="agree-strong" title="Opus #{{ item.rank }} · GPT #{{ item.sonnet_rank }}">✅ Consensus</span>{% elif item.rank_agreement == 'minor' %}<span class="agree-minor" title="Opus #{{ item.rank }} · GPT #{{ item.sonnet_rank }}">🟡 Minor diff</span>{% elif item.rank_agreement == 'disagree' %}<span class="agree-disagree" title="Opus #{{ item.rank }} · GPT #{{ item.sonnet_rank }}">🔴 Disagree</span>{% elif item.rank_agreement == 'excluded' %}<span class="agree-excluded" title="GPT did not include this in its top list">⚪ GPT excluded</span>{% endif %}{% endif %}{% endmacro %}
+{% macro opus_additions(section) %}{% if section.get('notable_sonnet_additions') %}<div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm"><span class="font-semibold text-amber-800">🔍 GPT only picks</span> <span class="text-amber-700">— GPT ranked these in its top 10 but Opus did not: <strong>{{ section.notable_sonnet_additions | join(', ') }}</strong></span></div>{% endif %}{% endmacro %}
 {% macro adoption_chart(items, accent) %}
 <div class="mb-8 bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-3">
   <p style="font-size:0.6rem;" class="font-semibold text-gray-400 uppercase tracking-widest mb-2">Adoption Ranking</p>
@@ -87,7 +87,7 @@
     {% if t.get('pricing_free') %}<span style="font-size:0.55rem;background:#dcfce7;color:#166534;padding:1px 5px;border-radius:4px;font-weight:600;white-space:nowrap;" class="shrink-0">Free</span>{% endif %}
   </div>
   {% endfor %}
-  <p style="font-size:0.6rem;" class="text-gray-300 mt-2">Bar width = relative adoption. ✅ = Opus + GPT-4o agree on rank.</p>
+  <p style="font-size:0.6rem;" class="text-gray-300 mt-2">Bar width = relative adoption. ✅ = Opus + GPT agree on rank.</p>
 </div>
 {% endmacro %}
 <body class="bg-gray-50 text-gray-800 font-sans">
@@ -538,6 +538,9 @@
     {% if sections.models.get('summary') %}
     <p class="text-gray-600 mb-4">{{ sections.models.summary }}</p>
     {% endif %}
+    <div class="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-gray-700">
+      <strong>Why these rankings are estimates:</strong> AI vendors don't publish comparable usage figures for each model, and new models launch before surveys can measure them. Claude Opus estimates each rank from the vendor's developer base, price, and cloud availability, and a GPT model ranks the list separately as a cross-check. Treat the order as a guide, not a measurement.
+    </div>
     {% if sections.models.get('models') %}
     {{ adoption_chart(sections.models.models, '#7c3aed') }}
     <div class="overflow-x-auto rounded-xl shadow mb-8">
@@ -1578,7 +1581,7 @@
     <p class="text-gray-600 mb-1">{{ sections.model_pricing.summary }}</p>
     {% endif %}
     {% if sections.model_pricing.get('as_of') %}
-    <p class="text-xs text-gray-400 mb-4">Prices as of {{ sections.model_pricing.as_of }} · Per 1M tokens · Verify on vendor pricing pages before use</p>
+    <p class="text-xs text-gray-400 mb-4">Prices as of {{ sections.model_pricing.as_of }} · Per 1M tokens · Order is estimated adoption, not measured usage · Verify on vendor pricing pages before use</p>
     {% endif %}
 
     {% if sections.model_pricing.get('models') %}

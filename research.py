@@ -42,6 +42,22 @@ _VENDOR_BLOGS_ONLY = [
     "aws.amazon.com", "azure.microsoft.com", "cloud.google.com",
 ]
 
+# Vendors' own model/pricing pages: (label, url, text to start from, max chars).
+# Fetched directly because search snippets often carry retired models and old prices.
+_OFFICIAL_PAGES = [
+    ("Anthropic", "https://docs.anthropic.com/en/docs/about-claude/models", "All models Older", 1900),
+    ("Anthropic pricing", "https://docs.anthropic.com/en/docs/about-claude/pricing",
+     "Claude Fable 5.2 For demanding reasoning and long-horizon agentic work $", 1500),
+    ("OpenAI", "https://developers.openai.com/api/docs/pricing", "Flagship models", 5000),
+    ("Google", "https://ai.google.dev/gemini-api/docs/pricing", "{#gemini-4-carbon}", 61000),
+    ("xAI", "https://docs.x.ai/docs/models", "Meet grok", 2500),
+    ("Mistral", "https://docs.mistral.ai/inference/pricing", "Generalist models", 1500),
+    ("DeepSeek", "https://api-docs.deepseek.com/quick_start/pricing", "Model Details", 3500),
+    ("Cohere", "https://cohere.com/pricing", "Command R+ 04-2024", 700),
+    ("Together AI", "https://docs.together.ai/docs/serverless/models", "Chat models", 4500),
+]
+_OFFICIAL_SECTIONS = {"models", "model_pricing", "model_use_cases"}
+
 # 2-3 queries per section; ai_news gets 3 = ~28/run × 30 days = ~840/month
 QUERIES = {
     "code_tools": [
@@ -50,7 +66,7 @@ QUERIES = {
     ],
     "models": [
         "most used large language models developers 2026 currently available not retired",
-        "GPT-5 Claude Gemini Llama DeepSeek current models available API 2026 latest versions",
+        "GPT Claude Gemini Llama DeepSeek current models available API 2026 latest versions",
     ],
     "repositories": [
         "Hugging Face model downloads statistics 2026",
@@ -131,7 +147,7 @@ QUERIES = {
         "AI reasoning models agents inference compute multimodal trends 2026",
     ],
     "model_pricing": [
-        f"GPT-4o Claude Gemini API pricing per million tokens {_THIS_MONTH}",
+        f"OpenAI Claude Gemini API pricing per million tokens {_THIS_MONTH}",
         f"LLM API cost comparison input output tokens 2026 {_THIS_MONTH}",
     ],
     "local_inference": [
@@ -139,7 +155,7 @@ QUERIES = {
         "run AI models locally privacy offline Ollama Jan GPT4All text-generation-webui comparison 2026",
     ],
     "model_use_cases": [
-        "best AI model for writing essays emails resumes 2026 ChatGPT Claude GPT-4o comparison",
+        "best AI model for writing essays emails resumes 2026 ChatGPT Claude Gemini comparison",
         "best AI model for coding debugging homework data analysis 2026 benchmark comparison",
     ],
 }
@@ -313,6 +329,42 @@ def _published_day(result: dict) -> str:
         return ""
 
 
+def _fetch_official_page(label: str, url: str, start: str, limit: int) -> str:
+    """Plain text of a vendor page from `start` onward, or "" if it can't be fetched."""
+    import requests as _requests
+    from bs4 import BeautifulSoup
+    try:
+        resp = _requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+        resp.raise_for_status()
+        resp.encoding = "utf-8"
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for tag in soup(["script", "style"]):
+            tag.decompose()
+        text = " ".join(soup.get_text(" ").split())
+    except Exception as e:
+        print(f"  Official page failed ({label}): {e}")
+        return ""
+    at = text.find(start)
+    if at < 0:
+        print(f"  Official page ({label}): '{start}' not found, page layout may have changed")
+        at = 0
+    return text[at:at + limit]
+
+
+def official_pages_context() -> tuple[str, list[str]]:
+    """Returns (context_text, list_of_source_urls) from the vendors' own pages."""
+    with ThreadPoolExecutor(max_workers=len(_OFFICIAL_PAGES)) as ex:
+        texts = list(ex.map(lambda p: _fetch_official_page(*p), _OFFICIAL_PAGES))
+    blocks, sources = [], []
+    for (label, url, _, _), text in zip(_OFFICIAL_PAGES, texts):
+        if text:
+            blocks.append(f"### {label} ({url})\n{text}")
+            sources.append(url)
+    if not blocks:
+        return "", []
+    return f"## Official vendor pages, fetched {_THIS_WEEK}\n" + "\n\n".join(blocks), sources
+
+
 def research_section(key: str) -> tuple[str, list[str]]:
     """Returns (context_text, list_of_source_urls)"""
     queries = QUERIES.get(key, [])
@@ -367,6 +419,11 @@ def research_all(sections: list = None) -> dict:
         context, sources = research_section(key)
         return key, {"context": context, "sources": sources}
 
+    official, official_urls = "", []
+    if _OFFICIAL_SECTIONS & set(keys):
+        print("  Fetching official vendor pages...")
+        official, official_urls = official_pages_context()
+
     data = {}
     with ThreadPoolExecutor(max_workers=6) as executor:
         futures = {
@@ -375,6 +432,9 @@ def research_all(sections: list = None) -> dict:
         }
         for future in as_completed(futures):
             key, result = future.result()
+            if key in _OFFICIAL_SECTIONS and official:
+                result["context"] = f"{official}\n\n## Web search results\n{result['context']}"
+                result["sources"] = official_urls + [u for u in result["sources"] if u not in official_urls]
             data[key] = result
     return data
 

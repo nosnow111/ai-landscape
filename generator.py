@@ -35,12 +35,19 @@ _URL_RULE = (
     "Use the live research data to verify correct official URLs."
 )
 
-# Verified by hand; update when Anthropic changes its pricing page
-_CLAUDE_PRICES = (
-    "Anthropic prices confirmed on its pricing page 2026-12-22 (input / output / cached input per 1M): "
-    "Claude Opus 5.6 $4.00 / $20.00 / $0.20, Claude Sonnet 5.6 $2.00 / $10.00 / $0.10, both 1M context; "
-    "Claude Haiku 4.5 $1.00 / $5.00 / $0.10, 200K context. Use these unless research data from "
-    "Anthropic's own pricing page shows a newer price; ignore older $15/$75 Opus and $3/$15 Sonnet figures."
+_OFFICIAL_RULE = (
+    "MODEL NAMES AND PRICES: the research data above starts with text fetched today from the vendors' own "
+    "model and pricing pages. Treat those pages as authoritative over search snippets and your own knowledge, "
+    "which are often out of date. Use the exact model names, prices and context windows shown there. "
+    "Do NOT list a model those pages mark as deprecated, retired or shut down, and prefer a vendor's current "
+    "models over superseded versions. Use standard (non-batch, non-priority) global rates at the shortest "
+    "context tier. If a price changes on a stated date or varies by time of day, give the rate in effect today "
+    "and mention the change in any notes field. For a vendor with no official page above, include a model only "
+    "if the research data confirms its name and price. "
+    "FORMAT: write readable product names (e.g. 'GPT-6.2 Sol', not the API id 'gpt-6.2-sol'). Price fields hold "
+    "only a dollar amount such as '$2.00'; put tiers, peak rates and upcoming changes in the notes field if there "
+    "is one. context_window is short, such as '1M' or '200K', or 'Not listed' if the pages do not give it. "
+    "Do not mention the research data, fetched pages or these instructions in any text field."
 )
 
 SECTIONS = {
@@ -81,23 +88,19 @@ SECTIONS = {
             "has significantly higher real-world adoption than its direct-API numbers suggest, because large "
             "enterprises consume AI through these secure platforms rather than vendor APIs directly. "
             "Weight aggregator coverage as a meaningful positive signal in the ranking. "
-            "MODEL NAMING — use ONLY the exact name the model is known by in official docs and research data. "
-            "Examples of correct names: GPT-4o, o3, Claude Opus 5.6, Claude Sonnet 5.6, Claude Haiku 4.5, "
-            "Gemini 2.5 Pro, Gemini 2.5 Flash, DeepSeek R1, DeepSeek V3, Llama 3.3 70B, Mistral Large 2, "
-            "Qwen3-235B-A22B. Do NOT invent version numbers or suffixes not confirmed in the research data — "
-            "names like 'GPT-6', 'Claude Opus 6', 'Gemini 4 Argon', 'Gemini 3.1 Flash', 'DeepSeek V4', "
-            "'DeepSeek V3.2', 'Mistral Large 4', 'Qwen3.8', or 'Meta Muse Spark' are NOT acceptable unless "
-            "explicitly present in the live research data provided above. When in doubt, use the version "
-            "confirmed in research or omit the model entirely. "
+            "MODEL NAMING — use the exact name of a specific current model (e.g. the full name with version), "
+            "not a bare family name such as 'Qwen' or 'Mistral'. Do NOT invent version numbers or suffixes. "
+            "When in doubt, use the version confirmed in research or omit the model entirely. "
             "URL RULE FOR MODELS: generic vendor homepages (deepseek.com, mistral.ai) are only acceptable "
             "when no model-specific page exists. If the validator would find the model's name nowhere on the "
             "linked page, use a models-overview URL (e.g. platform.openai.com/docs/models) instead. "
             "Include whichever models actually qualify; if they do not, omit them. "
             "For each model provide: name, vendor, context window, input/output cost per 1M tokens, "
             "open source flag, usage rank (integer 1=most used), popularity_notes (1 sentence citing the "
-            "specific data or reason for this rank, including aggregator availability if relevant), "
+            "specific data or reason for this rank, including aggregator availability if relevant; "
+            "if no usage figure supports it, start with 'Estimated:'), "
             "key strengths (list), best use case, vendor website URL. "
-            f"{_CLAUDE_PRICES} "
+            f"{_OFFICIAL_RULE} "
             f"{_RANK_RULE} {_URL_RULE} "
             "Return a JSON object with two keys: "
             "'summary' (2-3 sentence overview of the LLM landscape today) and "
@@ -451,12 +454,12 @@ SECTIONS = {
             "Compile a current pricing reference table for the major commercial LLMs available via API. "
             "CRITICAL: only include models that are PUBLICLY AVAILABLE TODAY with confirmed published pricing. "
             "Do NOT include free-only models, models without API access, or models with unconfirmed pricing. "
-            "Include models from: OpenAI (GPT-4o, GPT-4o mini, o3, o4-mini), Anthropic (Claude Opus 5.6, "
-            "Claude Sonnet 5.6, Claude Haiku 4.5), Google (Gemini 2.5 Pro, Gemini 2.5 Flash), "
-            "Meta (Llama via hosted APIs — Together AI, Groq, Fireworks), Mistral (Mistral Large, Mistral Small), "
-            "xAI (Grok), Cohere (Command R+), and others with confirmed published API pricing. "
+            "Include the current main models from OpenAI, Anthropic, Google, xAI, Mistral, DeepSeek and Cohere, "
+            "plus widely used open-weight models through a hosted API such as Together AI, "
+            "and others with confirmed published API pricing. "
+            "List 12 to 16 models in total: at most 4 per vendor, the most used first. "
             "Use live research data above to verify current prices — these change frequently. "
-            f"{_CLAUDE_PRICES} "
+            f"{_OFFICIAL_RULE} "
             "For each model include: name, vendor, context_window, input_per_1m (price string e.g. '$2.50'), "
             "output_per_1m (price string), cached_input_per_1m (if the vendor offers prompt caching discount, "
             "otherwise null), free_tier (bool — true if a free tier or free trial exists), "
@@ -506,7 +509,7 @@ SECTIONS = {
         "prompt": (
             "List the TOP 10 emerging trends and technologies in AI ranked by momentum and near-term impact. "
             "Focus on trends that are gaining rapid adoption or reshaping how AI is built and used — "
-            "for example: reasoning models (chain-of-thought, o3, R1), agentic/multi-agent systems, "
+            "for example: reasoning models (chain-of-thought, extended thinking), agentic/multi-agent systems, "
             "AI coding agents, inference-time compute scaling, multimodal models, computer use/UI agents, "
             "voice AI, AI in edge devices, model distillation, small language models (SLMs), "
             "AI-generated synthetic training data, LLM fine-tuning going mainstream, "
@@ -570,15 +573,11 @@ SECTIONS = {
             "(20) Analyze a financial document or earnings report, "
             "(21) Model a financial scenario (retirement savings, compound growth, withdrawal rates), "
             "(22) Research a stock or company. "
-            "CRITICAL — use ONLY these exact model names, spelled exactly as shown below. "
-            "Do NOT invent names, use subscription tiers (e.g. 'Claude Pro'), or add version numbers "
-            "not on this list. Any model name not on this list is forbidden. "
-            "ALLOWED MODEL NAMES: "
-            "Claude Opus 5.6, Claude Sonnet 5.6, Claude Haiku 4.5, "
-            "GPT-4o, OpenAI o3, OpenAI o4-mini, "
-            "Gemini 2.5 Pro, Gemini 2.5 Flash, "
-            "DeepSeek R1, DeepSeek V3, "
-            "Llama 3.3 70B, Mistral Large 2, Perplexity. "
+            "CRITICAL — recommend ONLY models listed as current on the official vendor pages in the research data "
+            "above, spelled exactly as shown there. Perplexity is also allowed. "
+            "Do NOT invent names or use subscription tiers (e.g. 'Claude Pro'). "
+            "For free_option, name the free consumer app or open-weight model that best suits that task. "
+            f"{_OFFICIAL_RULE} "
             "Base recommendations on objective 2026 benchmark data — "
             "be unbiased across vendors; different tasks genuinely suit different models. "
             f"{_URL_RULE} "
@@ -609,8 +608,11 @@ RANKED_SECTIONS = {
     "mcp_tools", "emerging_trends",
 }
 
-# Sections where GPT-4o is primary to avoid Claude self-promotion bias
-GPT4O_PRIMARY_SECTIONS = {"model_use_cases"}
+# OpenAI model used as critic, and as primary for GPT_PRIMARY_SECTIONS
+OPENAI_MODEL = "gpt-6-luna"
+
+# Sections where GPT is primary to avoid Claude self-promotion bias
+GPT_PRIMARY_SECTIONS = {"model_use_cases"}
 
 # Key of the items array within each section's JSON
 _ITEMS_KEY = {
@@ -720,12 +722,12 @@ def generate_section(key: str, section: dict, research_context: str = "",
                 raise
 
 
-def generate_section_gpt4o(key: str, section: dict, research_context: str = "") -> dict:
+def generate_section_gpt(key: str, section: dict, research_context: str = "") -> dict:
     import time
     from run_log import log as _log
     if not _openai_client:
-        raise RuntimeError("OPENAI_API_KEY not set — cannot run GPT-4o cross-check")
-    print(f"  Generating [gpt-4o]: {section['title']}")
+        raise RuntimeError("OPENAI_API_KEY not set — cannot run GPT cross-check")
+    print(f"  Generating [{OPENAI_MODEL}]: {section['title']}")
     context_block = ""
     if research_context:
         context_block = (
@@ -740,8 +742,8 @@ def generate_section_gpt4o(key: str, section: dict, research_context: str = "") 
         input_tokens = output_tokens = 0
         try:
             response = _openai_client.chat.completions.create(
-                model="gpt-4o",
-                max_tokens=8192,
+                model=OPENAI_MODEL,
+                max_completion_tokens=16000,  # includes reasoning tokens
                 response_format={"type": "json_object"},
                 messages=[
                     {
@@ -759,7 +761,7 @@ def generate_section_gpt4o(key: str, section: dict, research_context: str = "") 
             if not raw:
                 raise ValueError("empty response from API")
             data = json.loads(raw)
-            _log.llm_call(key, "gpt-4o", "critic", input_tokens, output_tokens, latency_ms)
+            _log.llm_call(key, OPENAI_MODEL, "critic", input_tokens, output_tokens, latency_ms)
             data["_meta"] = {
                 "title": section["title"],
                 "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -767,11 +769,11 @@ def generate_section_gpt4o(key: str, section: dict, research_context: str = "") 
             return data
         except Exception as e:
             latency_ms = int((time.time() - t0) * 1000)
-            _log.llm_call(key, "gpt-4o", "critic", input_tokens, output_tokens,
+            _log.llm_call(key, OPENAI_MODEL, "critic", input_tokens, output_tokens,
                           latency_ms, parse_ok=False)
             if attempt < _MAX_RETRIES - 1:
                 wait = 2 ** attempt
-                print(f"  [gpt-4o] {section['title']} attempt {attempt + 1} failed ({e}) — retrying in {wait}s")
+                print(f"  [{OPENAI_MODEL}] {section['title']} attempt {attempt + 1} failed ({e}) — retrying in {wait}s")
                 time.sleep(wait)
             else:
                 raise
@@ -850,20 +852,20 @@ def run_generation(sections: list = None, research_data: dict = None):
             except Exception:
                 pass
 
-        if key in GPT4O_PRIMARY_SECTIONS:
-            # GPT-4o is primary (avoids Claude self-promotion bias for use-case recommendations)
+        if key in GPT_PRIMARY_SECTIONS:
+            # GPT is primary (avoids Claude self-promotion bias for use-case recommendations)
             if _openai_client:
-                print(f"  [gpt-4o primary] {SECTIONS[key]['title']}")
-                data = generate_section_gpt4o(key, SECTIONS[key], context)
+                print(f"  [{OPENAI_MODEL} primary] {SECTIONS[key]['title']}")
+                data = generate_section_gpt(key, SECTIONS[key], context)
             else:
-                print(f"  [{key}] No OpenAI key — falling back to Opus for GPT-4o-primary section")
+                print(f"  [{key}] No OpenAI key — falling back to Opus for GPT-primary section")
                 data = generate_section(key, SECTIONS[key], context, "claude-opus-5-6")
         elif key in RANKED_SECTIONS:
-            # Opus is primary; GPT-4o cross-checks (falls back to Sonnet if no OpenAI key)
+            # Opus is primary; GPT cross-checks (falls back to Sonnet if no OpenAI key)
             with ThreadPoolExecutor(max_workers=2) as ex:
                 f_opus = ex.submit(generate_section, key, SECTIONS[key], context, "claude-opus-5-6")
                 if _openai_client:
-                    f_cross = ex.submit(generate_section_gpt4o, key, SECTIONS[key], context)
+                    f_cross = ex.submit(generate_section_gpt, key, SECTIONS[key], context)
                 else:
                     f_cross = ex.submit(generate_section, key, SECTIONS[key], context, "claude-sonnet-5-6")
                 opus_err = None
@@ -871,13 +873,20 @@ def run_generation(sections: list = None, research_data: dict = None):
                     data = f_opus.result()
                 except Exception as e:
                     opus_err = e
-                cross_data = f_cross.result()
+                try:
+                    cross_data = f_cross.result()
+                except Exception as e:
+                    if opus_err is not None:
+                        raise
+                    print(f"  [{key}] Cross-check failed ({e}) — keeping Opus result without agreement badges")
+                    cross_data = None
                 if opus_err is not None:
                     from run_log import log as _log
-                    print(f"  [{key}] Opus failed ({opus_err}) — using GPT-4o result as primary")
+                    print(f"  [{key}] Opus failed ({opus_err}) — using GPT result as primary")
                     _log.llm_call(key, "claude-opus-5-6", "fallback", 0, 0, 0, fallback_used=True, parse_ok=False)
                     data = cross_data
-            data = annotate_agreement(key, data, cross_data)
+            if cross_data is not None:
+                data = annotate_agreement(key, data, cross_data)
         else:
             try:
                 data = generate_section(key, SECTIONS[key], context)

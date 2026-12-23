@@ -33,7 +33,7 @@ GOLDEN: dict[str, list[dict]] = {
         {"name": "Claude Code",     "max_rank": 8,  "url_contains": "anthropic"},
     ],
     "models": [
-        {"name": "GPT-4o",          "max_rank": 3,  "url_contains": "openai.com"},
+        {"name": "GPT",             "max_rank": 3,  "url_contains": "openai.com"},
         {"name": "Claude",          "max_rank": 5,  "url_contains": "anthropic"},
         {"name": "Gemini",          "max_rank": 5,  "url_contains": "google"},
     ],

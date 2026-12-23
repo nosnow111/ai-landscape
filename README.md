@@ -1,6 +1,6 @@
 # AI Landscape Dashboard
 
-A static site that auto-generates comparisons of the AI ecosystem using a multi-agent pipeline. Claude Opus and GPT-4o generate structured content; GitHub Actions refreshes it on a schedule; GitHub Pages serves it free.
+A static site that auto-generates comparisons of the AI ecosystem using a multi-agent pipeline. Claude Opus and GPT-6 Luna generate structured content; GitHub Actions refreshes it on a schedule; GitHub Pages serves it free.
 
 **Live site:** https://nosnow111.github.io/ai-landscape
 
@@ -9,7 +9,7 @@ A static site that auto-generates comparisons of the AI ecosystem using a multi-
 **Ranked by adoption:**
 - **AI Assistants & Chatbots** — ChatGPT, Claude.ai, Gemini, Copilot, Grok, Perplexity, Meta AI, etc. (ranked by monthly active users)
 - **Code Generation Tools** — Claude Code, GitHub Copilot, Cursor, Devin Desktop, etc.
-- **Major AI Models** — GPT-4o, Claude, Gemini, Llama, Grok, DeepSeek, etc.
+- **Major AI Models** — GPT, Claude, Gemini, Llama, Grok, DeepSeek, etc.
 - **Image Generation** — Midjourney, DALL-E, Stable Diffusion, Flux, Adobe Firefly, etc.
 - **Video Generation** — Runway, Pika, Kling, Luma, HeyGen, Synthesia, etc.
 - **Voice (TTS + STT)** — ElevenLabs, OpenAI TTS, Azure TTS, Murf, PlayHT (text-to-speech) · Whisper, Deepgram, AssemblyAI, Rev.ai (speech-to-text)
@@ -34,21 +34,21 @@ A static site that auto-generates comparisons of the AI ecosystem using a multi-
 Rankings use real-world adoption signals (API volume, developer surveys, GitHub stars, enterprise deployment patterns) grounded by live web research before every generation. Each ranked section is independently scored by two models from different companies:
 
 - **Claude Opus 5.6** — primary ranking
-- **GPT-4o** — independent cross-check
+- **GPT-6 Luna** — independent cross-check
 
 Each tool shows an agreement badge:
 - ✅ **Consensus** — both models agree on rank
 - 🟡 **Minor diff** — ranked within 2 positions of each other
 - 🔴 **Disagree** — ranked 3+ positions apart
-- ⚪ **GPT-4o excluded** — GPT-4o didn't include this tool in its top list
+- ⚪ **GPT excluded** — GPT-6 Luna didn't include this tool in its top list
 
-Using two models from different companies matters: Claude and GPT-4o have different training data, so disagreements are meaningful signals rather than noise.
+Using two models from different companies matters: Claude and GPT-6 Luna have different training data, so disagreements are meaningful signals rather than noise.
 
 ## Architecture
 
 ```
 pipeline.py          # Orchestrator: research → generate → validate → build
-generator.py         # Claude Opus + GPT-4o → writes content/*.json (parallel)
+generator.py         # Claude Opus + GPT-6 Luna → writes content/*.json (parallel)
 research.py          # Web search (Firecrawl → Tavily → Serper) — live grounding
 validate_links.py    # URL checker: fetches pages, judges relevance via Haiku
 build.py             # Reads JSON → renders docs/ via Jinja2
@@ -79,7 +79,7 @@ cp .env.example .env
 # Edit .env:
 #   ANTHROPIC_API_KEY=   (required — Claude Opus primary generation)
 #   TAVILY_API_KEY=      (required — live web research)
-#   OPENAI_API_KEY=      (recommended — GPT-4o cross-check; falls back to Sonnet if missing)
+#   OPENAI_API_KEY=      (recommended — GPT-6 Luna cross-check; falls back to Sonnet if missing)
 #   FIRECRAWL_API_KEY=   (optional — research primary; Tavily used if missing)
 #   SERPER_API_KEY=      (optional — research tertiary fallback)
 ```
@@ -105,7 +105,7 @@ python pipeline.py --sections=ai_news --force      # refresh news only (~1 min)
 |---|---|---|
 | `ai_assistants` | Assistants | ChatGPT, Claude.ai, Gemini, Copilot, Grok… ranked by MAU |
 | `code_tools` | Code | GitHub Copilot, Cursor, Claude Code, Devin… ranked by adoption |
-| `models` | Models | GPT-4o, Claude, Gemini, Llama, DeepSeek… ranked by usage |
+| `models` | Models | GPT, Claude, Gemini, Llama, DeepSeek… ranked by usage |
 | `image_gen` | Images | Midjourney, DALL-E, Flux, Firefly… ranked by adoption |
 | `video_gen` | Video | Runway, Pika, Kling, Luma, HeyGen… ranked by adoption |
 | `voice_gen` | Voice | TTS: ElevenLabs, OpenAI TTS, Murf… · STT: Whisper, Deepgram, AssemblyAI… |
@@ -175,6 +175,6 @@ Go to **Actions** → **Refresh AI Landscape** → **Run workflow**. It takes ~1
 | GitHub Actions + Pages | Free |
 | Tavily / Firecrawl (research) | Free tier — 1,000 req/month each; monthly full uses ~36, daily news uses ~6 |
 | Anthropic (Claude Opus) | ~$3–5/month (monthly full run + 30 daily news runs) |
-| OpenAI (GPT-4o cross-check) | ~$1–2/month; skip by omitting `OPENAI_API_KEY` |
+| OpenAI (GPT-6 Luna cross-check) | ~$1–2/month; skip by omitting `OPENAI_API_KEY` |
 
 To run more cheaply: omit `OPENAI_API_KEY` (drops cross-check badges) and use `--only=build` locally to rebuild HTML without any API calls.
