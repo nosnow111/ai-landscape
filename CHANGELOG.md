@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.0] - 2026-12-23
+
+### Added
+- **Candidate list for Code Tools** (`candidates.json`) — every listed tool is researched and then either ranked or given a reason for being left out. The Code tab shows the reasons under "Also considered". Tools not on the list can still be ranked.
+
+### Changed
+- **Code Tools ranking** — adds Kiro, Cline, Replit and Aider; JetBrains AI Assistant is now JetBrains Air. Amazon Q Developer (closed to new signups) and Tabnine are no longer ranked. Research includes the Stack Overflow and JetBrains developer surveys.
+
 ## [1.4.3] - 2026-12-23
 
 ### Changed

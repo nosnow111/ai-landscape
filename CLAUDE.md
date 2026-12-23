@@ -32,6 +32,7 @@ eval.py              # Eval harness: golden set, structure checks, Jaccard stabi
 run_log.py           # Structured per-run observability: LLM call log, token counts, cost estimate, stage timings
 rename_watch.py      # Monthly watcher: detects renamed/acquired/discontinued products → opens a GitHub issue (report-only)
 rename_watch_ack.json # Acknowledged/handled renames the watcher should stop flagging
+candidates.json      # Tools a ranked section must rank or explain leaving out (code_tools only so far)
 config.json          # Site identity: title, author, tagline, about URL — used by build scripts
 url_overrides.json   # Permanent fix/skip registry for known problem URLs
 include.json         # Whitelist of authoritative domains the auto-fixer may use for replacements
@@ -115,6 +116,7 @@ Human-authored (edit these):
 - `templates/index.html` — Jinja2 source, tabs and layout
 - `generator.py:SECTIONS` — section specs (prompts + output schema)
 - `research.py:QUERIES` — web search queries per section
+- `candidates.json` — candidate tools per section, with verified notes (renames, shutdowns)
 - `config.json` — site identity (title, author, tagline, about URL)
 - `url_overrides.json` — permanent URL fixes and false-positive skips
 - `include.json` — whitelist of trusted domains for the URL auto-fixer
@@ -187,6 +189,7 @@ Each section fires 2 queries per run (~36 total with ai_news at 6). Provider pri
 - **Tavily news mode**: `ai_news` skips Firecrawl and Serper. Uses Tavily with `topic="news"`, `days=14`, `max_results=10`, and `include_domains=_NEWS_DOMAINS`. Without `include_domains`, Tavily returned junk domains instead of Reuters/WSJ/Bloomberg.
 - **ai_news vendor queries**: 6 total queries — 4 standard news, 1 vendor+news-outlet 4-day window (`_VENDOR_DOMAINS_EARLY`), 1 direct vendor blogs only 7-day window with `topic="general"` (`_VENDOR_BLOGS_ONLY`). Windows are short on purpose: over 30 days, older big stories filled every result slot and new launches were missed. Ensures vendor announcements aren't crowded out by market news.
 - **Vendor feeds** (`research.py:_VENDOR_FEEDS`): `ai_news` also gets the last 7 days of posts from vendors' RSS feeds, plus Anthropic's news page (no RSS, so it is parsed). Tavily ranks by relevance, so posts from the last day or two often never appeared in its results. xAI (`x.ai/news`) and `blogs.microsoft.com` return 403 to scripts, so they are covered by search only. If a run prints "Vendor feed failed" or "no posts found", fix that feed's URL or the parser.
+- **Candidate list** (`candidates.json`, `code_tools` only so far): the prompt used to name a few tools and say "and others", so tools like Kiro and Replit were skipped with no trace. Each candidate now gets its own search plus GitHub stars (if `repo` is set), and must appear in `tools` or in `considered` with a reason; `generator.py:_missing_candidates` re-prompts if one is missing. It adds to open discovery and does not replace it. Notes are given to the model as verified facts, so check them on the vendor's own site before editing. The top four follow survey data; lower ranks vary between runs. To extend it to another section, add its key to the file, use `_candidate_rule(key)` in the prompt, request `considered` in the output, and add the "Also considered" block to the template.
 - **News dedupe** (`news_utils.py`): used by `build.py` and `build_standalone.py`. A story is identified by its article URL, not its headline (the model rewords headlines daily); shared pages such as release notes also need a matching headline. The date comes from the URL if present, else the earliest one seen.
 - **News two-column layout**: items tagged `category: "vendor"` or `"industry"`. Dashboard strip shows Industry | Vendor side-by-side. Full summaries on news.html only, where the column with the newest story comes first.
 - **ai_news post-gen filter**: items older than 14 days dropped if ≥5 remain; falls back to 30-day; keeps all if fewer than 5 pass. `ai_news.json` never overwritten if 0 items generated.

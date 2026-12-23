@@ -11,6 +11,7 @@ Set whichever key(s) you have in Vault or .env. Firecrawl is tried first (1,000 
 then Tavily, then Serper. All three give the same 1,000 free queries/month or better.
 """
 
+import json
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -79,6 +80,8 @@ QUERIES = {
     "code_tools": [
         "most popular AI code generation tools developer adoption 2026",
         "GitHub Copilot vs Grok Build (formerly Cursor) vs Claude Code usage statistics 2026",
+        "Stack Overflow Developer Survey 2026 AI coding agents percent used Codex Copilot Claude Code Cursor",
+        "JetBrains developer survey 2026 AI coding agents used at work percent Codex Copilot Claude Code Cursor",
     ],
     "models": [
         "most used large language models developers 2026 currently available not retired",
@@ -381,6 +384,33 @@ def official_pages_context() -> tuple[str, list[str]]:
     return f"## Official vendor pages, fetched {_THIS_WEEK}\n" + "\n\n".join(blocks), sources
 
 
+def _candidates_context(key: str) -> tuple[str, list[str]]:
+    """Search results and GitHub stars for each tool in candidates.json, so none is judged from memory."""
+    import requests as _requests
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "candidates.json")) as f:
+        candidates = json.load(f).get(key, [])
+    lines, sources = [], []
+    for c in candidates:
+        lines.append(f"### {c['name']}")
+        if c.get("repo"):
+            try:
+                resp = _requests.get(f"https://api.github.com/repos/{c['repo']}", timeout=15)
+                resp.raise_for_status()
+                repo = resp.json()
+                lines.append(f"GitHub {c['repo']}: {repo['stargazers_count']:,} stars, last push {repo['pushed_at'][:10]}")
+            except Exception as e:
+                print(f"  GitHub lookup failed ({c['repo']}): {e}")
+        found = _search(f"{c['name']} coding tool number of active users adoption {_THIS_MONTH}")
+        for r in found.get("results", []):
+            if r.get("content"):
+                lines.append(f"Source ({r['url']}): {r['content'][:400]}")
+                sources.append(r["url"])
+        time.sleep(0.3)
+    if not lines:
+        return "", []
+    return "## Evidence per candidate\n" + "\n".join(lines), sources
+
+
 def _rss_posts(url: str) -> list[tuple]:
     """(day, title, link, description) for each post in an RSS feed."""
     import requests as _requests
@@ -483,6 +513,10 @@ def research_section(key: str) -> tuple[str, list[str]]:
                     sources.append(url)
         except Exception as e:
             print(f"  Search error for '{query}': {e}")
+    candidates, candidate_urls = _candidates_context(key)
+    if candidates:
+        results.append(candidates)
+        sources += [u for u in dict.fromkeys(candidate_urls) if u not in sources]
     return "\n\n".join(results), sources
 
 

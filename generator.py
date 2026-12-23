@@ -50,27 +50,52 @@ _OFFICIAL_RULE = (
     "Do not mention the research data, fetched pages or these instructions in any text field."
 )
 
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "candidates.json")) as _f:
+    CANDIDATES = json.load(_f)
+
+
+def _candidate_rule(key: str) -> str:
+    """Prompt text listing the tools a section must rank or explain leaving out."""
+    lines = [f"- {c['name']} ({c['url']})" + (f": {c['note']}" if c.get("note") else "") for c in CANDIDATES[key]]
+    return (
+        "CANDIDATES: evaluate every tool below, plus any other tool the research shows has significant adoption. "
+        "The list order means nothing, and being listed is not evidence of adoption. "
+        "Treat the notes as verified facts.\n" + "\n".join(lines) + "\n"
+        "Each candidate must appear exactly once, with its name written exactly as above: either in 'tools', or in "
+        "'considered' with a specific reason of 15 words or fewer. If adoption data is missing, say so in the reason "
+        "instead of guessing. GitHub stars show interest, not usage, so never rank on stars alone. "
+        "Leave out tools that are not mainly for coding. A tool closed to new users is losing adoption. "
+        "Never tell the reader to confirm or check a price; give the price you have, or 'See vendor site'."
+    )
+
+
+def _missing_candidates(key: str, data: dict) -> list[str]:
+    """Errors for candidates that are neither ranked nor explained."""
+    if key not in CANDIDATES or not isinstance(data, dict):
+        return []
+    listed = (data.get(_items_key(key)) or []) + (data.get("considered") or [])
+    seen = {_normalize(i.get("name", "")) for i in listed if isinstance(i, dict)}
+    return [f"candidate {c['name']!r} is in neither the ranking nor 'considered'"
+            for c in CANDIDATES[key] if _normalize(c["name"]) not in seen]
+
+
 SECTIONS = {
     "code_tools": {
         "title": "Code Generation Tools",
         "prompt": (
             "List the TOP 10 AI code generation and agentic coding tools ranked by actual developer adoption. "
             "Be completely objective — base rankings on developer surveys (Stack Overflow, JetBrains), "
-            "download stats, and public adoption data. Consider all major tools including: "
-            "GitHub Copilot, Grok Build (formerly Cursor — Anysphere was acquired by SpaceX/SpaceXAI in Aug 2026 and the Cursor app was renamed Grok Build on 2026-11-30; list it as 'Grok Build (formerly Cursor)' with vendor SpaceXAI and url https://x.ai/build, NOT cursor.com), "
-            "Claude Code, OpenAI Codex (the actively-maintained agentic coding agent — CLI at github.com/openai/codex; NOT the deprecated 2021 completions API), "
-            "Devin/Devin Desktop (by Cognition AI, formerly Windsurf, formerly Codeium — codeium.com now "
-            "redirects to devin.ai/desktop so list as Devin Desktop, NOT Codeium), Amazon Q Developer, "
-            "Tabnine (acquired by Tricentis — include only if still active under new owner), "
-            "and others — rank all candidates then apply the cutoff rule below. "
+            "download stats, and public adoption data. "
+            f"{_candidate_rule('code_tools')} "
             "For each tool cover: vendor, pricing (free tier + paid), key strengths, IDE support, "
             "best use case, and vendor website URL. "
             f"{_RANK_RULE} {_URL_RULE} "
-            "Return a JSON object with two keys: "
-            "'summary' (2-3 sentence overview of the AI code generation landscape) and "
+            "Return a JSON object with three keys: "
+            "'summary' (2-3 sentence overview of the AI code generation landscape), "
             "'tools' (array SORTED by adoption rank, where each item has: "
             "name, vendor, rank (int), pricing_free (bool), pricing_paid (string), "
-            "strengths (list of strings), ide_support (list), best_for (string), url (string))."
+            "strengths (list of strings), ide_support (list), best_for (string), url (string)) and "
+            "'considered' (array of candidates left out of 'tools', each with: name (string), reason (string))."
         ),
     },
     "models": {
@@ -690,6 +715,8 @@ def generate_section(key: str, section: dict, research_context: str = "",
                 raise
             # Schema validation — re-prompt with specific errors on non-final attempts
             valid, errors = _validate_section(key, data)
+            errors = errors + _missing_candidates(key, data)
+            valid = not errors
             schema_valid = valid
             if not valid:
                 schema_error_hint = format_errors_for_prompt(errors)

@@ -30,7 +30,7 @@ GOLDEN: dict[str, list[dict]] = {
     "code_tools": [
         {"name": "GitHub Copilot",  "max_rank": 3,  "url_contains": "github.com"},
         {"name": "Grok Build",      "max_rank": 5,  "url_contains": "x.ai"},
-        {"name": "Claude Code",     "max_rank": 8,  "url_contains": "anthropic"},
+        {"name": "Claude Code",     "max_rank": 8,  "url_contains": "claude"},
     ],
     "models": [
         {"name": "GPT",             "max_rank": 3,  "url_contains": "openai.com"},

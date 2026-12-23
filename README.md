@@ -57,6 +57,7 @@ check_keys.py        # Validate, rotate, and sync API keys to GitHub Secrets
 config.json          # Site identity: title, author, tagline, about URL
 url_overrides.json   # Permanent fix/skip registry for known problem URLs
 include.json         # Whitelist of authoritative domains for auto-fixer
+candidates.json      # Tools each ranked section must consider (edit to add candidates)
 templates/           # Tailwind CSS dashboard + news templates
 checkpoints/         # Pipeline stage checkpoints (skip completed stages on re-run)
 content/             # Auto-generated JSON (committed by Actions)
