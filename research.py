@@ -11,6 +11,7 @@ Set whichever key(s) you have in Vault or .env. Firecrawl is tried first (1,000 
 then Tavily, then Serper. All three give the same 1,000 free queries/month or better.
 """
 
+import html
 import json
 import os
 import re
@@ -18,7 +19,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
-from urllib.parse import urljoin
+from urllib.parse import quote, urljoin
 from xml.etree import ElementTree
 from vault_client import load_secrets
 
@@ -75,6 +76,23 @@ _VENDOR_FEEDS = [
 _ANTHROPIC_NEWS = "https://www.anthropic.com/news"  # no RSS feed, so the page is parsed
 _VENDOR_FEED_DAYS = 7
 _VENDOR_FEED_MAX = 12  # posts per vendor
+
+# Vendors' changelogs, for launches that never get a news post. (label, url, reader function name)
+_CHANGELOGS = [
+    ("Anthropic, Claude apps", "https://claude.com/changelog/rss.xml", "_rss_posts"),
+    ("Anthropic, Claude API", "https://platform.claude.com/docs/en/release-notes/feed.xml", "_rss_posts"),
+    ("Anthropic, Claude Code", "https://code.claude.com/docs/en/changelog/rss.xml", "_rss_posts"),
+    ("Anthropic, product updates", "https://claude.com/resources/product-updates", "_card_posts"),
+    ("OpenAI, all products", "https://openai.com/products/release-notes/rss.xml", "_rss_posts"),
+    ("OpenAI, ChatGPT", "https://help.openai.com/en/articles/6825453-chatgpt-release-notes", "_dated_heading_posts"),
+    ("OpenAI, Codex", "https://learn.chatgpt.com/codex/changelog/rss.xml", "_rss_posts"),
+    ("Google, Gemini API", "https://aistudio.google.com/docs/changelog", "_gemini_api_posts"),
+    ("Google, Gemini app", "https://gemini.google/release-notes/", "_dated_heading_posts"),
+    ("Google, Gemini Enterprise",
+     "https://docs.cloud.google.com/static/feeds/gemini-enterprise-agent-platform-release-notes.xml", "_rss_posts"),
+    ("Google, Antigravity", "https://antigravity.google/docs/changelog/", "_antigravity_posts"),
+]
+_CHANGELOG_MAX = 8  # entries per changelog
 
 # News outlets' feeds, for stories too new to show up in search. TechCrunch and
 # the Guardian return 403 to scripts, so they are covered by search only.
@@ -431,6 +449,7 @@ def _candidates_context(key: str) -> tuple[str, list[str]]:
 
 
 _ATOM = "{http://www.w3.org/2005/Atom}"
+_CONTENT = "{http://purl.org/rss/1.0/modules/content/}encoded"
 
 
 def _rss_posts(url: str) -> list[tuple]:
@@ -441,12 +460,16 @@ def _rss_posts(url: str) -> list[tuple]:
     posts = []
     root = ElementTree.fromstring(resp.content)
     for entry in root.iter(f"{_ATOM}entry"):
-        day = _published_day({"published_date": entry.findtext(f"{_ATOM}published")})
+        day = _published_day({"published_date": entry.findtext(f"{_ATOM}published") or entry.findtext(f"{_ATOM}updated")})
         link = next((a.get("href") for a in entry.findall(f"{_ATOM}link") if a.get("rel", "alternate") == "alternate"), None)
-        posts.append((day, entry.findtext(f"{_ATOM}title"), link, entry.findtext(f"{_ATOM}summary")))
+        desc = entry.findtext(f"{_ATOM}summary") or entry.findtext(f"{_ATOM}content")
+        posts.append((day, entry.findtext(f"{_ATOM}title"), link, desc))
     for item in root.iter("item"):
         day = _published_day({"published_date": item.findtext("pubDate")})
-        posts.append((day, item.findtext("title"), item.findtext("link"), item.findtext("description")))
+        title, desc = item.findtext("title") or "", item.findtext("description") or ""
+        if len(desc) <= len(title):  # changelogs often repeat the title here and put the text in content:encoded
+            desc = item.findtext(_CONTENT) or desc
+        posts.append((day, title, item.findtext("link"), desc))
     return posts
 
 
@@ -467,6 +490,83 @@ def _anthropic_posts(url: str) -> list[tuple]:
                      if a.get_text(strip=True) and not a.find_parent("header")), None)
         if link:
             posts.append((day, link.get_text(" ", strip=True), urljoin(url, link["href"]), ""))
+    return posts
+
+
+def _day(text: str) -> str:
+    """'December 24, 2026', 'Dec 24, 2026' or '2026.12.24' as YYYY-MM-DD, or "" if it is not a date."""
+    for fmt in ("%B %d, %Y", "%b %d, %Y", "%Y.%m.%d"):
+        try:
+            return datetime.strptime(text.strip(), fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    return ""
+
+
+def _text_link(url: str, title: str) -> str:
+    """Link that scrolls to `title`; gives each entry on a single-page changelog its own URL."""
+    return f"{url}#:~:text={quote(title, safe='').replace('-', '%2D')}"
+
+
+def _page(url: str) -> bytes:
+    import requests as _requests
+    resp = _requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+    resp.raise_for_status()
+    return resp.content
+
+
+def _card_posts(url: str) -> list[tuple]:
+    """Same shape as _rss_posts, from linked cards that hold a date, an <h3> title and a <p>."""
+    from bs4 import BeautifulSoup
+    posts = []
+    for card in BeautifulSoup(_page(url), "html.parser").find_all("a", href=True):
+        day = next((d for d in map(_day, card.stripped_strings) if d), "")
+        if day and card.h3:
+            desc = card.p.get_text(" ", strip=True) if card.p else ""
+            posts.append((day, card.h3.get_text(" ", strip=True), urljoin(url, card["href"]), desc))
+    return posts
+
+
+def _dated_heading_posts(url: str) -> list[tuple]:
+    """Same shape as _rss_posts, from a page with a heading per date and the next heading level per entry."""
+    from bs4 import BeautifulSoup
+    posts, day, level = [], "", 0
+    for h in BeautifulSoup(_page(url), "html.parser").find_all(["h1", "h2", "h3", "h4"]):
+        text = h.get_text(" ", strip=True)
+        if _day(text):
+            day, level = _day(text), int(h.name[1])
+        elif day and text and int(h.name[1]) == level + 1:
+            desc = []
+            for sib in h.find_next_siblings():
+                if sib.name == h.name:
+                    break
+                desc.append(sib.get_text(" ", strip=True))
+            posts.append((day, text, _text_link(url, text), " ".join(desc)))
+    return posts
+
+
+def _gemini_api_posts(url: str) -> list[tuple]:
+    """Same shape as _rss_posts, from the Markdown embedded in the Gemini API changelog page."""
+    parts = re.split(r"^## (\w+ \d{1,2}, \d{4}).*$", html.unescape(_page(url).decode("utf-8")), flags=re.M)
+    posts = []
+    for date, body in zip(parts[1::2], parts[2::2]):
+        for entry in re.split(r"^\*\s+", body, flags=re.M)[1:]:
+            text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", " ".join(entry.split())).replace("`", "")
+            bold = re.match(r"\*\*(.+?)\*\*:?\s*", text)
+            title, desc = (bold[1], text[bold.end():]) if bold else (text[:120], text[120:])
+            posts.append((_day(date), title, _text_link(url, title), desc))
+    return posts
+
+
+def _antigravity_posts(url: str) -> list[tuple]:
+    """Same shape as _rss_posts, from the <article> per release on the Antigravity changelog."""
+    from bs4 import BeautifulSoup
+    posts = []
+    for article in BeautifulSoup(_page(url), "html.parser").find_all("article", id=True):
+        title = next((h for h in article.find_all("h3") if not h.a), None)  # the linked <h3> is the version
+        if title and article.time:
+            desc = article.p.get_text(" ", strip=True) if article.p else ""
+            posts.append((_day(article.time.get_text()), title.get_text(" ", strip=True), f"{url}#{article['id']}", desc))
     return posts
 
 
@@ -512,6 +612,12 @@ def vendor_feeds_context() -> tuple[str, list[str]]:
     return _feeds_context("Vendor", "Vendor announcement feeds", feeds, _VENDOR_FEED_DAYS, _VENDOR_FEED_MAX)
 
 
+def changelogs_context() -> tuple[str, list[str]]:
+    """Recent entries from the vendors' product changelogs."""
+    feeds = [(label, url, globals()[reader]) for label, url, reader in _CHANGELOGS]
+    return _feeds_context("Changelog", "Vendor changelogs", feeds, _VENDOR_FEED_DAYS, _CHANGELOG_MAX)
+
+
 def news_feeds_context() -> tuple[str, list[str]]:
     """Recent AI stories from the news outlets' feeds."""
     feeds = [(label, url, _rss_posts) for label, url in _NEWS_FEEDS]
@@ -525,7 +631,7 @@ def research_section(key: str) -> tuple[str, list[str]]:
     results = []
     sources = []
     if news_mode:
-        for feeds, urls in (vendor_feeds_context(), news_feeds_context()):
+        for feeds, urls in (vendor_feeds_context(), changelogs_context(), news_feeds_context()):
             if feeds:
                 results.append(feeds)
                 sources += urls

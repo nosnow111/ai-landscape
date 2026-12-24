@@ -11,20 +11,20 @@ VENDOR_CACHE_SIZE = 10
 VENDOR_CACHE_MAX_AGE_DAYS = 30
 
 # Rolling pages that carry many different stories under one URL, so the URL alone
-# does not identify a story. For these, the headline must match too.
-_SHARED_PAGE = re.compile(r"/(release-notes|changelog|news|blog|ai|whats-new[^/]*)?$")
+# does not identify a story. For these, the anchor or headline must match too.
+_SHARED_PAGE = re.compile(r"/(release-notes(/overview)?|\d+-[a-z-]*release-notes|changelog|news|blog|ai|whats-new[^/]*)?$")
 _URL_DATE = re.compile(r"/(20\d{2})[/-](\d{2})[/-](\d{2})(?=/|$)")
 
 
 def story_key(item: dict) -> str:
-    """Identity of a story: its article URL, or URL + headline on shared pages."""
+    """Identity of a story: its article URL. On shared pages, URL + anchor, or + headline if it has none."""
     headline = " ".join(item.get("headline", "").lower().split())
     parts = urlsplit(item.get("url", ""))
     if not parts.netloc:
         return headline
     path = parts.path.rstrip("/")
     url = parts.netloc.lower().removeprefix("www.") + path
-    return f"{url}#{headline}" if _SHARED_PAGE.search(path or "/") else url
+    return f"{url}#{parts.fragment or headline}" if _SHARED_PAGE.search(path or "/") else url
 
 
 def _true_date(copies: list) -> str:

@@ -3,6 +3,7 @@
 ## [1.5.1] - 2026-12-24
 
 ### Added
+- **Vendor changelogs** — news runs read 11 Anthropic, OpenAI and Google product changelogs, so notable launches without a news post can appear as vendor news.
 - **News outlet feeds** — news runs read the last 3 days of AI stories directly from CNBC, The Verge, Ars Technica, Wired, MIT Technology Review and Bloomberg, so stories only a few hours old can appear.
 
 ### Changed
