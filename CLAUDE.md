@@ -18,6 +18,15 @@ so the local checkout goes stale quickly and editing stale files causes rebase c
   GitHub stay in sync. Leave `content/vendor_news_cache.json` (auto-managed) and local `runs/*.json`
   logs out of commits.
 
+## Exit checklist (in addition to the global one)
+1. If the pipeline, sources, schedule, costs or sections changed, update `docs/about.html`
+   and `docs/technical.html`, along with README, CHANGELOG and this file.
+2. If the version changed, update it in `docs/about.html`, `docs/technical.html` (2 places)
+   and `templates/index.html`, then rebuild.
+3. Commit and push to `main`, leaving out `content/vendor_news_cache.json`, `checkpoints/`
+   and `runs/*.json`.
+4. Confirm the live site shows the change.
+
 ## Project structure
 ```
 pipeline.py          # Orchestrator: research → generate → validate → build (with checkpoints)
