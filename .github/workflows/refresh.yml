@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: "0 0 1 * *"    # monthly full refresh — 1st of each month at midnight UTC
     - cron: "0 5 * * *"    # daily news refresh — every day at 05:00 UTC
+    - cron: "17 21 * * *"  # second daily news refresh — 21:17 UTC, picks up same-day US news
   workflow_dispatch:        # allow manual trigger from GitHub UI or CLI
     inputs:
       from:
@@ -34,6 +35,10 @@ on:
         default: ""
         type: string
 
+# One run at a time: GitHub often starts scheduled runs hours late, so they can overlap
+concurrency:
+  group: refresh
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -43,6 +48,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}  # latest commit, in case this run waited for another
 
       - uses: actions/setup-python@v5
         with:
@@ -60,8 +67,8 @@ jobs:
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
         run: |
-          # Daily news cron — scope to ai_news only
-          if [ "${{ github.event.schedule }}" = "0 5 * * *" ]; then
+          # Daily news crons (any schedule but the monthly one) — scope to ai_news only
+          if [ -n "${{ github.event.schedule }}" ] && [ "${{ github.event.schedule }}" != "0 0 1 * *" ]; then
             python pipeline.py --sections=ai_news --force
           # Manual dispatch with sections specified
           elif [ -n "${{ inputs.sections }}" ]; then

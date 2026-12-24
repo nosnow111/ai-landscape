@@ -3,7 +3,7 @@
 ## What this project does
 A static website that auto-generates AI ecosystem intelligence using an automated dual-model pipeline.
 Claude Opus 5.6 is the primary generator; GPT-6 Luna acts as a critic on ranked sections; deterministic
-stages handle research, validation, and build. GitHub Actions runs on a monthly + daily schedule
+stages handle research, validation, and build. GitHub Actions runs on a monthly + twice-daily schedule
 and commits the result to GitHub Pages.
 
 ## Working rules (git sync)
@@ -43,7 +43,7 @@ checkpoints/         # Pipeline stage checkpoints (research, generate, validate,
 runs/                # Per-run observability logs (token counts, cost, latency, fallbacks)
 eval_results.json    # Latest eval baseline — used by diff gate and cross-run Jaccard stability
 validation_report.json  # Latest link validation results
-.github/workflows/refresh.yml  # Monthly full + daily news cron + manual trigger
+.github/workflows/refresh.yml  # Monthly full + twice-daily news cron + manual trigger
 ```
 
 ## How to run locally
@@ -130,7 +130,7 @@ Human-authored (edit these):
 ## Deployment
 - **Hosting:** GitHub Pages — serves from `docs/` on the `main` branch
 - **Refresh:** GitHub Actions workflow (`refresh.yml`) runs on two schedules:
-  monthly full refresh (1st of month, 00:00 UTC) and daily news-only refresh (05:00 UTC, `--sections=ai_news`)
+  monthly full refresh (1st of month, 00:00 UTC) and news-only refresh twice a day (05:00 and 21:17 UTC, `--sections=ai_news`)
   — both can also be triggered manually from the Actions tab
 - **Secrets required** in repo Settings → Secrets → Actions:
   - `ANTHROPIC_API_KEY` — Claude Opus (primary generation)
@@ -189,6 +189,8 @@ Most sections fire 2–3 queries per run (53 total with ai_news at 6), plus 20 c
 - **Tavily news mode**: `ai_news` skips Firecrawl and Serper. Uses Tavily with `topic="news"`, `days=14`, `max_results=10`, and `include_domains=_NEWS_DOMAINS`. Without `include_domains`, Tavily returned junk domains instead of Reuters/WSJ/Bloomberg.
 - **ai_news vendor queries**: 6 total queries — 4 standard news, 1 vendor+news-outlet 4-day window (`_VENDOR_DOMAINS_EARLY`), 1 direct vendor blogs only 7-day window with `topic="general"` (`_VENDOR_BLOGS_ONLY`). Windows are short on purpose: over 30 days, older big stories filled every result slot and new launches were missed. Ensures vendor announcements aren't crowded out by market news.
 - **Vendor feeds** (`research.py:_VENDOR_FEEDS`): `ai_news` also gets the last 7 days of posts from vendors' RSS feeds, plus Anthropic's news page (no RSS, so it is parsed). Tavily ranks by relevance, so posts from the last day or two often never appeared in its results. xAI (`x.ai/news`) and `blogs.microsoft.com` return 403 to scripts, so they are covered by search only. If a run prints "Vendor feed failed" or "no posts found", fix that feed's URL or the parser.
+- **News outlet feeds** (`research.py:_NEWS_FEEDS`): `ai_news` also gets the last 3 days of stories from CNBC, The Verge, Ars Technica, Wired, MIT Technology Review and Bloomberg, because Tavily misses stories only a few hours old. The feeds carry unrelated stories, so `_AI_STORY` filters on title and description. Rejected: TechCrunch and the Guardian (403 to scripts), VentureBeat (feed stale since Aug 2026), Fortune (no AI feed found).
+- **Two news runs a day**: 05:00 and 21:17 UTC; the second picks up same-day US news. GitHub often starts scheduled runs hours late, so the workflow has a `concurrency` group and checks out the branch's latest commit. Any schedule other than the monthly cron runs news only.
 - **Candidate list** (`candidates.json`, `code_tools` only so far): the prompt used to name a few tools and say "and others", so tools like Kiro and Replit were skipped with no trace. Each candidate now gets its own search plus GitHub stars (if `repo` is set), and must appear in `tools` or in `considered` with a reason; `generator.py:_missing_candidates` re-prompts if one is missing. It adds to open discovery and does not replace it. Notes are given to the model as verified facts, so check them on the vendor's own site before editing. The top four follow survey data; lower ranks vary between runs. To extend it to another section, add its key to the file, use `_candidate_rule(key)` in the prompt, request `considered` in the output, and add the "Also considered" block to the template.
 - **Image Gen ranks by deliberate use**: only people who use a tool to create images count, not the total users of the product it sits in (Canva, Meta AI). Current names are GPT Image (replaced DALL-E 3) and Nano Banana (Google's official name; the Imagen page redirects to it).
 - **AI Assistants rank by deliberate use**: ranking on monthly active users alone put Meta AI above ChatGPT, because Meta's total includes people who come across it inside WhatsApp and Instagram. MAU is still the main measure for standalone assistants; assistants built into other apps are placed by survey usage and their own app and website.
@@ -228,12 +230,13 @@ The pipeline has two cost components: **LLM calls** (Opus 5.6 + GPT-6 Luna — t
 | Weekly full (prior) | ~147 | ~316 | Simple, one workflow |
 | Weekly full + daily news | ~177 | ~496 | Freshest news, highest cost |
 | Biweekly main + daily news | ~104 | ~338 | −29% LLM calls vs weekly |
-| **Monthly main + daily news (current)** | **~64** | **~253** | **−56% LLM calls — preferred** |
+| Monthly main + daily news | ~64 | ~253 | −56% LLM calls; missed same-day US news |
+| **Monthly main + twice-daily news (current)** | **~94** | **~433** | **−36% LLM calls — preferred** |
 
-Monthly main + daily news is the preferred strategy. The main ranked sections (models, tools, platforms) change slowly — monthly refresh is sufficient. News is the only content that ages daily, so it gets its own cycle. LLM cost drops ~56% vs a weekly full refresh. Search queries stay well within free tiers (Tavily: 1,000/month free).
+Monthly main + twice-daily news is the preferred strategy. The main ranked sections (models, tools, platforms) change slowly — monthly refresh is sufficient. News is the only content that ages daily, so it gets its own cycle. LLM calls drop ~36% vs a weekly full refresh. Search queries stay well within free tiers (Tavily: 1,000/month free).
 
 ### Implementation
-`pipeline.py --sections=<keys>` scopes research + generate to named sections and skips validate. `refresh.yml` has two cron entries: monthly full (`--force`) and daily news-only (`--sections=ai_news --force`). `research_all(sections=)` and `stage_generate(sections=)` both accept the filter.
+`pipeline.py --sections=<keys>` scopes research + generate to named sections and skips validate. `refresh.yml` has three cron entries: monthly full (`--force`) and two daily news-only (`--sections=ai_news --force`). `research_all(sections=)` and `stage_generate(sections=)` both accept the filter.
 
 ## Medium article adaptation
 Local path: `~/GITHUB_medium/ai_dashboard_medium_drafts/` — repo: `github.com/nosnow111/ai_dashboard_medium_drafts`.

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.1] - 2026-12-24
+
+### Added
+- **News outlet feeds** — news runs read the last 3 days of AI stories directly from CNBC, The Verge, Ars Technica, Wired, MIT Technology Review and Bloomberg, so stories only a few hours old can appear.
+
+### Changed
+- **News refresh runs twice a day** — 05:00 and 21:17 UTC, so same-day US news is picked up.
+
 ## [1.5.0] - 2026-12-23
 
 ### Added
@@ -143,6 +151,6 @@ Current production state of all features below.
 - Auto-fixer whitelist: replacement candidates must come from domains listed in `include.json`
 
 ### Infrastructure
-- GitHub Pages (free) + GitHub Actions cron (monthly full + daily news)
+- GitHub Pages (free) + GitHub Actions cron (monthly full + twice-daily news)
 - `build_standalone.py` generates offline single-file versions (`standalone.html`, `about-standalone.html`)
 - Header: "Curated by Vlad Meyman · Ranked by Claude AI · How rankings work →" linking to `about.html`

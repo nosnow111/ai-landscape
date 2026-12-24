@@ -65,7 +65,7 @@ templates/           # Tailwind CSS dashboard + news templates
 checkpoints/         # Pipeline stage checkpoints (skip completed stages on re-run)
 content/             # Auto-generated JSON (committed by Actions)
 docs/                # Static site served by GitHub Pages
-.github/workflows/refresh.yml  # Monthly full + daily news cron
+.github/workflows/refresh.yml  # Monthly full + twice-daily news cron
 ```
 
 ## Running Locally
@@ -171,14 +171,14 @@ Go to your fork → **Settings** → **Secrets and variables** → **Actions** �
 | `SERPER_API_KEY` | serper.dev | Optional |
 
 ### 4. Trigger the first run
-Go to **Actions** → **Refresh AI Landscape** → **Run workflow**. It takes ~5 minutes. After that it runs automatically — monthly full refresh on the 1st of each month, daily news refresh every morning at 05:00 UTC.
+Go to **Actions** → **Refresh AI Landscape** → **Run workflow**. It takes ~5 minutes. After that it runs automatically — monthly full refresh on the 1st of each month, news refresh twice a day at 05:00 and 21:17 UTC (GitHub may start scheduled runs hours late).
 
 ### What it costs to run
 | Item | Cost |
 |---|---|
 | GitHub Actions + Pages | Free |
-| Tavily / Firecrawl (research) | Free tier — 1,000 req/month each; monthly full uses ~73, daily news uses ~6 |
-| Anthropic (Claude Opus) | ~$3–5/month (monthly full run + 30 daily news runs) |
+| Tavily / Firecrawl (research) | Free tier — 1,000 req/month each; monthly full uses ~73, each news run uses ~6 (two a day) |
+| Anthropic (Claude Opus) | ~$16/month (monthly full run ~$3 + ~60 news runs at ~$0.22 each) |
 | OpenAI (GPT-6 Luna cross-check) | ~$1–2/month; skip by omitting `OPENAI_API_KEY` |
 
 To run more cheaply: omit `OPENAI_API_KEY` (drops cross-check badges) and use `--only=build` locally to rebuild HTML without any API calls.

@@ -13,6 +13,7 @@ then Tavily, then Serper. All three give the same 1,000 free queries/month or be
 
 import json
 import os
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
@@ -74,6 +75,23 @@ _VENDOR_FEEDS = [
 _ANTHROPIC_NEWS = "https://www.anthropic.com/news"  # no RSS feed, so the page is parsed
 _VENDOR_FEED_DAYS = 7
 _VENDOR_FEED_MAX = 12  # posts per vendor
+
+# News outlets' feeds, for stories too new to show up in search. TechCrunch and
+# the Guardian return 403 to scripts, so they are covered by search only.
+_NEWS_FEEDS = [
+    ("CNBC", "https://www.cnbc.com/id/19854910/device/rss/rss.html"),
+    ("The Verge", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"),
+    ("Ars Technica", "https://arstechnica.com/ai/feed/"),
+    ("Wired", "https://www.wired.com/feed/tag/ai/latest/rss"),
+    ("MIT Technology Review", "https://www.technologyreview.com/topic/artificial-intelligence/feed/"),
+    ("Bloomberg", "https://feeds.bloomberg.com/technology/news.rss"),
+]
+_NEWS_FEED_DAYS = 3
+_NEWS_FEED_MAX = 12  # stories per outlet
+# Even the outlets' AI feeds carry unrelated stories, so title or description must match
+_AI_STORY = re.compile(
+    r"\b(AI|A\.I\.|artificial intelligence|machine learning|LLMs?|chatbots?|OpenAI|ChatGPT|Anthropic|Claude|"
+    r"Gemini|DeepMind|Copilot|Mistral|xAI|Grok|Nvidia|data cent(?:er|re)s?)\b")
 
 # 2-3 queries per section; ai_news gets 3 = ~28/run × 30 days = ~840/month
 QUERIES = {
@@ -412,13 +430,21 @@ def _candidates_context(key: str) -> tuple[str, list[str]]:
     return "## Evidence per candidate\n" + "\n".join(lines), sources
 
 
+_ATOM = "{http://www.w3.org/2005/Atom}"
+
+
 def _rss_posts(url: str) -> list[tuple]:
-    """(day, title, link, description) for each post in an RSS feed."""
+    """(day, title, link, description) for each post in an RSS or Atom feed."""
     import requests as _requests
     resp = _requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
     resp.raise_for_status()
     posts = []
-    for item in ElementTree.fromstring(resp.content).iter("item"):
+    root = ElementTree.fromstring(resp.content)
+    for entry in root.iter(f"{_ATOM}entry"):
+        day = _published_day({"published_date": entry.findtext(f"{_ATOM}published")})
+        link = next((a.get("href") for a in entry.findall(f"{_ATOM}link") if a.get("rel", "alternate") == "alternate"), None)
+        posts.append((day, entry.findtext(f"{_ATOM}title"), link, entry.findtext(f"{_ATOM}summary")))
+    for item in root.iter("item"):
         day = _published_day({"published_date": item.findtext("pubDate")})
         posts.append((day, item.findtext("title"), item.findtext("link"), item.findtext("description")))
     return posts
@@ -444,24 +470,26 @@ def _anthropic_posts(url: str) -> list[tuple]:
     return posts
 
 
-def vendor_feeds_context() -> tuple[str, list[str]]:
-    """Returns (context_text, list_of_source_urls) of recent posts from the vendors' feeds."""
+def _feeds_context(kind: str, heading: str, feeds: list, days: int, limit: int, match=None) -> tuple[str, list[str]]:
+    """Returns (context_text, list_of_source_urls) of recent posts from (label, url, reader) feeds.
+
+    If `match` is given, only posts whose title or description matches it are kept.
+    """
     from bs4 import BeautifulSoup
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=_VENDOR_FEED_DAYS)).strftime("%Y-%m-%d")
-    feeds = [("Anthropic", _ANTHROPIC_NEWS, _anthropic_posts)]
-    feeds += [(label, url, _rss_posts) for label, url in _VENDOR_FEEDS]
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
 
     def _recent(feed):
         label, url, read = feed
         try:
             posts = read(url)
         except Exception as e:
-            print(f"  Vendor feed failed ({label}): {e}")
+            print(f"  {kind} feed failed ({label}): {e}")
             return []
         if not posts:
-            print(f"  Vendor feed ({label}): no posts found, page layout may have changed")
-        by_link = {p[2]: p for p in posts if p[0] >= cutoff and p[1] and p[2]}
-        return sorted(by_link.values(), key=lambda p: p[0], reverse=True)[:_VENDOR_FEED_MAX]
+            print(f"  {kind} feed ({label}): no posts found, page layout may have changed")
+        by_link = {p[2]: p for p in posts if p[0] >= cutoff and p[1] and p[2]
+                   and (not match or match.search(f"{p[1]} {p[3] or ''}"))}
+        return sorted(by_link.values(), key=lambda p: p[0], reverse=True)[:limit]
 
     with ThreadPoolExecutor(max_workers=len(feeds)) as ex:
         found = list(ex.map(_recent, feeds))
@@ -471,10 +499,23 @@ def vendor_feeds_context() -> tuple[str, list[str]]:
             desc = " ".join(BeautifulSoup(desc or "", "html.parser").get_text(" ").split())[:300]
             lines.append(f"- {label}, published {day}: {title.strip()} ({link}) {desc}".rstrip())
             sources.append(link)
-    print(f"  Vendor feeds: {len(lines)} posts from the last {_VENDOR_FEED_DAYS} days")
+    print(f"  {kind} feeds: {len(lines)} posts from the last {days} days")
     if not lines:
         return "", []
-    return "## Vendor announcement feeds\n" + "\n".join(lines), sources
+    return f"## {heading}\n" + "\n".join(lines), sources
+
+
+def vendor_feeds_context() -> tuple[str, list[str]]:
+    """Recent posts from the vendors' own feeds."""
+    feeds = [("Anthropic", _ANTHROPIC_NEWS, _anthropic_posts)]
+    feeds += [(label, url, _rss_posts) for label, url in _VENDOR_FEEDS]
+    return _feeds_context("Vendor", "Vendor announcement feeds", feeds, _VENDOR_FEED_DAYS, _VENDOR_FEED_MAX)
+
+
+def news_feeds_context() -> tuple[str, list[str]]:
+    """Recent AI stories from the news outlets' feeds."""
+    feeds = [(label, url, _rss_posts) for label, url in _NEWS_FEEDS]
+    return _feeds_context("News", "News outlet feeds", feeds, _NEWS_FEED_DAYS, _NEWS_FEED_MAX, _AI_STORY)
 
 
 def research_section(key: str) -> tuple[str, list[str]]:
@@ -484,9 +525,10 @@ def research_section(key: str) -> tuple[str, list[str]]:
     results = []
     sources = []
     if news_mode:
-        feeds, sources = vendor_feeds_context()
-        if feeds:
-            results.append(feeds)
+        for feeds, urls in (vendor_feeds_context(), news_feeds_context()):
+            if feeds:
+                results.append(feeds)
+                sources += urls
     for i, query in enumerate(queries):
         if i > 0:
             time.sleep(0.3)
