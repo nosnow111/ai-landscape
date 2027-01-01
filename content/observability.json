@@ -1,167 +1,152 @@
 {
-  "summary": "LLM applications can fail in ways traditional monitoring misses: a request can return a successful status code while the output is wrong, slow, or needlessly expensive. AI observability tools capture prompts, responses, token usage, latency, cost, and quality scores, so teams can debug multi-step agents, catch regressions, and control spend. One vendor-comparison source estimates that unmonitored AI apps waste 25-35% of their budget on redundant calls, oversized models, and retry storms, though that figure should be treated as indicative rather than independently verified.",
+  "summary": "An LLM application can return a fast, well-formatted answer that is completely wrong, and conventional monitoring will not flag it. AI observability closes that gap by recording prompts, retrieval steps, tool calls, latency, token cost and output quality, so teams can debug failures and control spending. Choosing a tool also means choosing a billing model: vendors charge by trace, unit, span or request, so the same workload can cost very different amounts on each.",
   "tools": [
     {
       "name": "LangSmith",
-      "monitors": "LLM calls, chains, and agent runs, including inputs and outputs, tool calls, token usage, cost, latency, errors, and evaluation scores",
+      "monitors": "End-to-end traces of LLM apps and agents, including chain steps, tool calls, retrieval, token usage, cost, latency, errors and evaluation scores.",
       "features": [
-        "Detailed step-by-step tracing of chains and agents",
-        "Native LangChain and LangGraph integration, plus SDKs for other stacks",
-        "Datasets, offline and online evaluations, and human annotation queues",
-        "Prompt management and playground",
-        "Dashboards and alerts"
+        "Detailed tracing with deep LangChain and LangGraph integration",
+        "SDKs and OpenTelemetry support for apps built on other frameworks",
+        "Offline and online evaluations, including LLM-as-judge scoring",
+        "Datasets, prompt management and human annotation queues",
+        "Dashboards and alerts for cost, latency and quality"
       ],
-      "pricing": "Free plan with about 5K traces/month; paid plan at $39 per seat/month, with trace usage beyond the included allowance billed separately. Enterprise pricing is custom.",
-      "best_for": "Teams building on LangChain or LangGraph that need deep debugging and evaluation",
+      "pricing": "Free Developer plan for one seat. The Plus plan is an estimated $39 per seat per month, with trace usage billed separately. As of November 2026, traces are metered in LangChain Standard Units. Enterprise pricing is custom.",
+      "best_for": "Teams building agents with LangChain or LangGraph that want tracing, evaluation and prompt management in one managed product.",
       "url": "https://www.langchain.com/langsmith"
     },
     {
       "name": "Helicone",
-      "monitors": "LLM API requests, including spend, token usage, latency, errors, and usage by user or custom property",
+      "monitors": "LLM API requests and responses, including token usage, cost, latency, errors, cache hits and usage by user or custom property.",
       "features": [
-        "Proxy-based setup that typically only needs a base URL change",
-        "Automatic cost tracking across 50+ models",
-        "Cost breakdowns by user and model",
-        "Budget alerts and cost anomaly detection",
+        "Proxy-based setup that usually needs only a base URL and header change",
+        "Cost breakdowns by user, model and custom property",
         "Response caching and rate limiting",
+        "AI gateway with multi-provider routing and fallbacks",
         "Open source with a self-hosting option"
       ],
-      "pricing": "Free tier available. Sources conflict on paid plans: two list $20/month, while another lists $79-$799/month. The free allowance is reported as 100K requests/month by one source, but may be lower. Confirm on the official pricing page.",
-      "best_for": "Teams that want fast setup and strong API cost tracking with minimal code changes",
+      "pricing": "Free tier with an estimated 10,000 requests per month. Paid plans start at an estimated $79 per month, with usage-based charges for additional requests. Enterprise pricing is custom.",
+      "best_for": "Small teams that want quick request logging and cost tracking with minimal code changes.",
       "url": "https://www.helicone.ai"
     },
     {
-      "name": "Weights & Biases (W&B Weave)",
-      "monitors": "LLM application traces, evaluations, token usage, cost, and latency through Weave, plus ML training runs, metrics, and artifacts through W&B Models",
+      "name": "Weights & Biases (W&B)",
+      "monitors": "LLM application traces, token usage, cost, latency and evaluation results through W&B Weave, plus model training runs, metrics and artifacts through W&B Models.",
       "features": [
-        "Weave tracing for LLM calls and agents",
+        "Weave tracing for LLM calls, functions and agents",
         "Evaluation framework with custom and LLM-based scorers",
-        "Side-by-side comparison of models and prompts",
-        "Experiment tracking, model registry, and artifact versioning",
-        "Collaborative reports and dashboards"
+        "Side-by-side comparison of prompts, models and evaluation runs",
+        "Experiment tracking and hyperparameter sweeps",
+        "Model registry and artifact versioning"
       ],
-      "pricing": "Free tier available; paid plans have started at around $60/month (estimate), with usage-based charges and custom enterprise pricing.",
-      "best_for": "ML teams that train or fine-tune models and want experiment tracking and LLM observability in one platform",
-      "url": "https://wandb.ai/site/weave"
+      "pricing": "Free tier available. The Pro plan starts at an estimated $60 per month, with added charges for usage such as Weave data ingestion. Enterprise pricing is custom.",
+      "best_for": "Machine learning teams that train or fine-tune models and want experiment tracking and LLM application monitoring on one platform.",
+      "url": "https://wandb.ai"
     },
     {
-      "name": "Arize AI (Arize AX and Phoenix)",
-      "monitors": "LLM and agent traces, retrieval quality, evaluation results, token usage, and latency, plus drift and performance of traditional ML models",
+      "name": "Arize AI",
+      "monitors": "LLM and agent traces, retrieval quality, evaluation scores, token cost and latency, along with drift and performance for traditional machine learning models.",
       "features": [
+        "Arize AX managed platform for production monitoring",
         "Phoenix, a source-available tool for self-hosted tracing and evaluation",
-        "OpenTelemetry-based instrumentation through OpenInference",
-        "LLM-as-a-judge evaluations, including hallucination and relevance checks",
-        "RAG and embedding analysis",
-        "Drift detection and production monitoring in Arize AX"
+        "Instrumentation based on OpenTelemetry and OpenInference",
+        "Online and offline evaluations, including LLM-as-judge",
+        "Embedding analysis and drift detection"
       ],
-      "pricing": "Phoenix is free to self-host. Arize AX has a free tier, a paid plan that has started at around $50/month (estimate), and custom enterprise pricing.",
-      "best_for": "Teams running both traditional ML and LLM systems, or those focused on RAG quality and evaluation",
+      "pricing": "Phoenix is free to self-host. Arize AX has a free tier, and its Pro plan is an estimated $50 per month with usage limits. Enterprise pricing is custom.",
+      "best_for": "Organizations running both traditional machine learning and LLM applications that need rigorous evaluation and production monitoring.",
       "url": "https://arize.com"
     },
     {
       "name": "Langfuse",
-      "monitors": "LLM and agent traces, sessions, users, token usage, cost, latency, and quality scores",
+      "monitors": "Traces, sessions, LLM generations, tool calls, token usage, cost, latency, user feedback and evaluation scores.",
       "features": [
-        "Open source and self-hostable via Docker Compose or Kubernetes",
-        "Framework-agnostic tracing with OpenTelemetry support",
-        "Prompt management and versioning",
-        "Evaluations, datasets, and user feedback",
-        "Cost and usage dashboards by model, user, or feature"
+        "Open-source core with self-hosting",
+        "Nested tracing with session and user tracking",
+        "Prompt management with versioning",
+        "LLM-as-judge evaluations, datasets and human annotation",
+        "OpenTelemetry support and broad framework integrations"
       ],
-      "pricing": "Free when self-hosted, excluding infrastructure costs. The cloud service has a free tier, and the Core plan costs $29/month with unlimited users; higher tiers and usage overages are also available.",
-      "best_for": "Most teams wanting a general-purpose, open-source option, especially those with data residency needs; it reports use by 50,000+ companies",
+      "pricing": "The open-source version is free to self-host, excluding infrastructure costs. The cloud service has a free tier with an estimated 50,000 units per month, and paid plans start at an estimated $29 per month plus usage. Traces, observations and scores all count as billable units.",
+      "best_for": "Teams that want a framework-agnostic, open-source platform with control over where their data is stored.",
       "url": "https://langfuse.com"
     },
     {
       "name": "OpenLLMetry",
-      "monitors": "LLM provider calls, vector database queries, and framework operations, emitted as OpenTelemetry traces with token and latency data",
+      "monitors": "LLM provider calls, vector database queries, agent framework steps, token usage and latency, all emitted as standard OpenTelemetry data.",
       "features": [
-        "Open-source instrumentation built on OpenTelemetry",
-        "Exports to existing backends such as Datadog, Grafana, Honeycomb, and New Relic",
-        "Automatic instrumentation for popular LLM providers, frameworks, and vector databases",
-        "Python and JavaScript/TypeScript SDKs",
-        "Reduces vendor lock-in through standard telemetry"
+        "Open-source instrumentation under the Apache 2.0 license",
+        "Automatic instrumentation for popular LLM providers, vector databases and frameworks",
+        "Exports to OpenTelemetry-compatible backends such as Datadog, Grafana and Honeycomb",
+        "Workflow and task annotations for structured traces",
+        "Reduced vendor lock-in, because the backend can be changed without re-instrumenting"
       ],
-      "pricing": "Free and open source under Apache 2.0. You pay for whichever backend stores the data; Traceloop, its creator, offers a separate commercial platform.",
-      "best_for": "Engineering teams with an existing OpenTelemetry stack that want to add LLM tracing without a new dashboard",
+      "pricing": "The library is free. Storage and dashboards are billed by whichever backend receives the data. For pricing on Traceloop, the commercial platform from its creators: See vendor site.",
+      "best_for": "Engineering teams that already use OpenTelemetry and want LLM traces in their existing monitoring stack.",
       "url": "https://github.com/traceloop/openllmetry"
     },
     {
-      "name": "MLflow Tracing",
-      "monitors": "LLM and agent traces, token usage, latency, and evaluation results, alongside ML experiments and models",
+      "name": "Datadog LLM Observability",
+      "monitors": "LLM and agent traces, token cost, latency, errors and output quality, correlated with application and infrastructure telemetry.",
       "features": [
-        "Open source under Apache 2.0",
-        "Automatic tracing for popular LLM libraries",
-        "LLM evaluation and prompt management",
-        "Experiment tracking and model registry",
-        "OpenTelemetry compatibility"
+        "End-to-end tracing of LLM calls, agent steps and tool use",
+        "Correlation with application performance, logs and infrastructure metrics",
+        "Token and cost tracking",
+        "Quality and security evaluations",
+        "Established dashboards, alerting and access controls"
       ],
-      "pricing": "Free when self-hosted, excluding infrastructure costs; managed versions are available from providers such as Databricks.",
-      "best_for": "Teams wanting a free, widely adopted platform for both ML and LLM work; it is reported to have 30M+ monthly package downloads",
-      "url": "https://mlflow.org/docs/latest/genai/tracing/"
-    },
-    {
-      "name": "OpenObserve",
-      "monitors": "LLM traces together with infrastructure and application logs, metrics, and traces",
-      "features": [
-        "LLM tracing and classic infrastructure monitoring in one instance",
-        "Self-hosted deployment option",
-        "OpenTelemetry-based ingestion",
-        "Dashboards and alerting",
-        "Open-source edition"
-      ],
-      "pricing": "A free self-hosted edition is available, with paid cloud and enterprise options. See vendor site.",
-      "best_for": "Teams wanting to unify LLM and infrastructure observability on a self-hosted platform",
-      "url": "https://openobserve.ai"
+      "pricing": "See vendor site",
+      "best_for": "Companies already using Datadog that want AI monitoring alongside the rest of their production systems.",
+      "url": "https://www.datadoghq.com/product/llm-observability/"
     },
     {
       "name": "Braintrust",
-      "monitors": "Prompt and model quality, evaluation scores, production traces, token usage, cost, and latency",
+      "monitors": "Production LLM traces, evaluation scores, prompt and model experiments, token usage, cost and latency.",
       "features": [
         "Evaluation-first workflow with custom and LLM-based scorers",
-        "Prompt playground and version comparison",
-        "Datasets built from production logs",
-        "CI/CD integration to catch quality regressions",
-        "Production logging and monitoring"
+        "Experiment comparison to catch quality regressions",
+        "Prompt playground for testing models and prompts",
+        "Production logging with online scoring",
+        "CI/CD integration for automated evaluations"
       ],
-      "pricing": "Free tier available, with paid and custom enterprise plans. See vendor site.",
-      "best_for": "Product teams that prioritize systematic prompt evaluation and regression testing",
+      "pricing": "Free tier available. The Pro plan is an estimated $249 per month plus usage beyond included limits. Enterprise pricing is custom.",
+      "best_for": "Product teams that want systematic evaluations to guide each prompt or model release.",
       "url": "https://www.braintrust.dev"
     },
     {
-      "name": "Datadog LLM Observability",
-      "monitors": "LLM and agent traces, token usage, cost, latency, errors, and quality signals, correlated with application and infrastructure telemetry",
+      "name": "Opik by Comet",
+      "monitors": "LLM calls, agent traces, token usage, cost, latency, user feedback and evaluation metrics.",
       "features": [
-        "End-to-end tracing linked to Datadog APM",
-        "Cost and token usage dashboards",
-        "Quality and security evaluations",
-        "Alerting through existing Datadog monitors",
-        "Enterprise access controls"
+        "Open source under the Apache 2.0 license",
+        "Self-hosted and managed cloud options",
+        "Built-in metrics for issues such as hallucination and answer relevance",
+        "Automated prompt optimization",
+        "Production dashboards and online evaluation rules"
       ],
-      "pricing": "Usage-based commercial pricing that varies by volume and contract. See vendor site.",
-      "best_for": "Companies already standardized on Datadog",
-      "url": "https://www.datadoghq.com/product/llm-observability/"
+      "pricing": "The open-source version is free to self-host, excluding infrastructure costs. The managed cloud has a free tier. For paid plans: See vendor site.",
+      "best_for": "Developers who want open-source tracing combined with built-in evaluation and prompt optimization.",
+      "url": "https://www.comet.com/site/products/opik/"
     }
   ],
   "cost_tips": [
-    "Route tasks by difficulty: use smaller, cheaper models for classification, extraction, and simple summaries, and reserve premium models for complex reasoning. Run evaluations to confirm quality holds before switching.",
-    "Use caching: enable provider prompt caching for long, repeated system prompts or documents, and cache complete responses for identical or near-identical requests where reuse is safe.",
-    "Cut unnecessary tokens: trim prompts and conversation history, retrieve fewer but more relevant RAG chunks, and set sensible output limits, since output tokens usually cost more than input tokens.",
-    "Batch non-urgent work and control runaway usage: batch APIs from major providers often offer discounts of around 50%, while retry caps, agent step limits, and budget alerts by user or feature help prevent cost spikes."
+    "Match the model to the task. Send classification, extraction and other simple work to smaller models, reserve premium models for complex reasoning, and use evaluations to confirm that quality holds.",
+    "Cache repeated work. Use provider prompt caching for long, stable system prompts and context, and response caching for identical or near-identical requests.",
+    "Trim tokens and cap usage. Shorten prompts, retrieve only relevant passages, summarize long conversation histories, and set limits on output length, agent steps and per-user budgets.",
+    "Batch work that is not urgent. Major providers such as OpenAI and Anthropic offer batch processing at about 50% off standard token rates, which suits evaluations, data enrichment and bulk summarization."
   ],
   "_meta": {
     "title": "AI Observability, Cost & Monitoring",
-    "generated_at": "2026-12-23T14:46:17.469632+00:00",
+    "generated_at": "2027-01-01T05:11:53.097395+00:00",
     "schema_valid": true,
-    "prompt_hash": "3fd88f61a52b",
+    "prompt_hash": "12cca051bc07",
     "model": "claude-opus-5-6"
   },
   "sources": [
-    "https://dev.to/saaro_net/llm-observability-2026-why-traditional-monitoring-is-blind-to-ai-systems-jck",
-    "https://statlyst.com/best/best-llm-observability-tools",
-    "https://www.citehawk.com/leaderboards/llm-observability-tools",
-    "https://tokenmix.ai/blog/ai-api-monitoring-tools",
-    "https://www.openhelm.ai/blog/ai-agent-monitoring-tools-langsmith-helicone-langfuse",
-    "https://costbench.com/compare/helicone-vs-langsmith"
+    "https://obsium.io/blog/llm-observability",
+    "https://elastic.co/blog/2026-observability-trends-generative-ai-opentelemetry",
+    "https://lowob.com/research/agent-observability-2027",
+    "https://eggknite.com/blog/llm-observability-tools-marketing-agents",
+    "https://ibravra.com/article/llm-observability-langfuse-vs-langsmith-vs-helicone-cost-playbook",
+    "https://agnost.ai/blog/agent-observability-pricing-comparison"
   ]
 }

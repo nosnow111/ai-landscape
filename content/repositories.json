@@ -1,229 +1,212 @@
 {
-  "summary": "The open model ecosystem has two main layers: hubs and local runtimes that distribute open weights (Hugging Face, ModelScope, Ollama, LM Studio), and developer inference APIs that serve those models on demand (Together AI, Fireworks AI, Replicate, SiliconFlow, OpenRouter, Groq and others). Hugging Face is the central registry, growing from about 2.43 million to 2.96 million public model repositories between January and August 2026, while many inference APIs compete on price, speed and catalog breadth through OpenAI-compatible endpoints. Adoption figures need care: Hugging Face download counts reportedly fell 40-50% in late 2026 because Transformers and vLLM stopped counting cached loads, not because interest faded, while local GGUF model use surged.",
+  "summary": "The open model ecosystem is anchored by Hugging Face, which hosted about 3.27 million public models as of late November 2026, alongside hubs such as ModelScope and local runtimes such as Ollama and LM Studio. Developer inference platforms including Together AI, Fireworks AI, SiliconFlow, Replicate and OpenRouter turn a curated subset of these models into pay-as-you-go APIs, so teams can use open weights without managing GPUs. Usage is highly concentrated: the top 1% of Hugging Face models took about 97% of downloads in the 30 days to Nov. 24, 2026, while 43% of models had none.",
   "platforms": [
     {
       "name": "Hugging Face",
-      "purpose": "Central open hub for hosting, discovering, versioning and sharing models, datasets and demo apps, with optional hosted inference.",
-      "model_count": "~2.96 million public model repositories as of August 2026, plus ~1 million datasets",
-      "pricing": "Free for public repositories and core use; PRO about $9/month (estimate); paid per-user Team and Enterprise plans; Spaces hardware and Inference Endpoints billed by compute time; Inference Providers billed by usage.",
+      "purpose": "The largest open hub for sharing, discovering and versioning AI models, datasets and demo apps, with hosted inference options. Nvidia agreed to buy the company for $12.93 billion in September 2026.",
+      "model_count": "About 3.27 million public models (November 2026)",
+      "pricing": "Free for public repositories and downloads. Paid individual and team plans are available, with PRO historically priced at $9 per month. Inference Providers is usage-based, and dedicated Inference Endpoints are billed by compute time.",
       "features": [
-        "Git-based model and dataset repositories with model cards",
-        "Transformers, Diffusers, Datasets and PEFT libraries",
+        "Git-based repositories for models and datasets",
+        "Model cards, licenses, tags and search filters",
         "Spaces for hosting interactive demos",
-        "Inference Providers for routing to third-party inference services",
-        "Dedicated Inference Endpoints",
-        "Gated and private repositories",
-        "GGUF support for local runtimes"
+        "Inference Providers for routing requests to partner inference services",
+        "Dedicated Inference Endpoints with autoscaling",
+        "Open-source libraries including Transformers, Diffusers, Datasets and PEFT"
       ],
-      "best_for": "Researchers, ML engineers and open-source teams that need to find, publish, fine-tune or evaluate models",
+      "best_for": "Researchers, ML engineers and open-source developers who need the widest choice of models and datasets, or a place to publish their own",
       "url": "https://huggingface.co"
     },
     {
       "name": "Ollama",
-      "purpose": "Open-source runtime and curated model library for running open models locally with simple commands, plus an optional cloud service for larger models.",
-      "model_count": "Hundreds of curated model families with many size and quantization variants (approx.); can also run compatible GGUF models from Hugging Face",
-      "pricing": "Free for local use; optional cloud offering with a free tier and paid subscriptions from about $20/month (estimate).",
+      "purpose": "A tool and model library for downloading and running open models on local computers or private servers, with optional cloud-hosted models.",
+      "model_count": "Hundreds of curated model families, with thousands of variants and community uploads (estimate)",
+      "pricing": "Free for local use. Cloud usage has a free tier and paid subscription plans.",
       "features": [
-        "One-command model download and execution",
+        "Simple command-line model download and launch",
         "Local REST API with OpenAI-compatible endpoints",
-        "Modelfile for custom prompts and parameters",
-        "macOS, Windows, Linux and Docker support",
-        "Tool calling, structured output, vision and embedding support on compatible models",
-        "~165,000+ GitHub stars according to a 2026 roundup"
+        "Quantized models for consumer hardware",
+        "Modelfile format for customizing prompts and parameters",
+        "Support for macOS, Windows, Linux and Docker",
+        "Support for importing GGUF models"
       ],
-      "best_for": "Developers who want private, offline or low-cost local inference and quick prototyping",
+      "best_for": "Developers and privacy-conscious users who want to run models locally, prototype offline or avoid per-token fees",
       "url": "https://ollama.com"
     },
     {
       "name": "Replicate",
-      "purpose": "Cloud API for running community and official models and deploying custom models; Cloudflare announced its acquisition in late 2025.",
-      "model_count": "Tens of thousands of community models (approx. 50,000+), with a smaller set of maintained official models",
-      "pricing": "Pay-as-you-go: billed by hardware time for many models, or per image, video, token or other output unit for selected models. Private deployments may incur idle-time charges.",
+      "purpose": "A cloud API for running community and official models, especially for image, video, audio and other generative media. Cloudflare announced its acquisition of Replicate in November 2025.",
+      "model_count": "More than 50,000 public models (late 2025 estimate)",
+      "pricing": "Pay as you go. Many models are billed by the second of hardware time, while others are priced by output, such as per image, per second of video or per token.",
       "features": [
-        "Simple HTTP API with Python and JavaScript clients",
-        "Strong image, video and audio catalog",
+        "Run models through a simple HTTP API",
+        "Python and JavaScript client libraries",
         "Cog open-source tool for packaging custom models",
         "Fine-tuning for selected models",
-        "Webhooks and streaming",
-        "Autoscaling deployments"
+        "Webhooks and asynchronous predictions",
+        "Browser playground for testing models"
       ],
-      "best_for": "App developers and creative-tool builders who want to add generative media or niche models without managing GPUs",
+      "best_for": "App developers and creative teams adding generative media or niche community models without managing infrastructure",
       "url": "https://replicate.com"
     },
     {
       "name": "Together AI",
-      "purpose": "AI cloud for open-model inference, fine-tuning and GPU cluster access.",
-      "model_count": "~200+ models across chat, code, vision, image, audio, embeddings and reranking (approx.)",
-      "pricing": "Usage-based serverless pricing, usually per token for text models; discounted batch processing on eligible models; dedicated endpoints and GPU clusters billed by compute time; fine-tuning priced separately.",
+      "purpose": "An AI cloud for running, fine-tuning and training open models through serverless APIs, dedicated endpoints and GPU clusters.",
+      "model_count": "200+ models (estimate)",
+      "pricing": "Serverless models are billed by usage, typically per million tokens for text. Dedicated endpoints and GPU clusters are billed by compute time, and fine-tuning is priced separately.",
       "features": [
         "OpenAI-compatible API",
-        "Serverless and dedicated endpoints",
+        "Chat, vision, image, audio, embedding and reranking models",
         "LoRA and full fine-tuning",
         "Batch inference",
-        "On-demand and reserved GPU clusters",
-        "Inference optimization research"
+        "Dedicated endpoints",
+        "On-demand and reserved GPU clusters"
       ],
-      "best_for": "Startups and AI teams that want open-model inference, customization and training compute from one vendor",
+      "best_for": "Startups and AI teams that want to move from serverless inference to fine-tuning and large-scale training on one platform",
       "url": "https://www.together.ai"
     },
     {
       "name": "Fireworks AI",
-      "purpose": "High-performance inference and customization platform for production applications using open models.",
-      "model_count": "Hundreds of supported models (approx.), with a smaller subset available serverlessly",
-      "pricing": "Pay-per-token serverless inference; on-demand deployments billed by GPU time; separate fine-tuning rates; custom enterprise pricing.",
+      "purpose": "A high-performance inference platform for serving and customizing open models in production applications.",
+      "model_count": "Hundreds of models, with a smaller set available serverlessly (estimate)",
+      "pricing": "Serverless text models are billed per million tokens, with rates varying by model. On-demand deployments are billed by GPU time, and fine-tuning is priced separately.",
       "features": [
-        "Optimized low-latency serving stack",
+        "Low-latency optimized serving engine",
         "OpenAI-compatible API",
-        "Function calling and structured output",
+        "Function calling and structured JSON output",
         "Supervised and reinforcement fine-tuning",
         "LoRA adapter deployment",
-        "Dedicated on-demand deployments",
-        "Batch inference and prompt caching"
+        "On-demand dedicated GPU deployments"
       ],
-      "best_for": "Product teams running latency-sensitive, production-scale LLM applications and agents",
+      "best_for": "Product teams building latency-sensitive assistants, coding tools and agents on open or fine-tuned models",
       "url": "https://fireworks.ai"
     },
     {
       "name": "SiliconFlow",
-      "purpose": "Inference cloud offering unified API access to open models, with particularly strong coverage of Chinese model families.",
-      "model_count": "~100-200+ models across text, image, video, audio and embeddings (approx.)",
-      "pricing": "Pay-as-you-go, generally per token for text and per output for media; some free or promotional access may be available; reserved or dedicated capacity by arrangement.",
+      "purpose": "An inference cloud offering API access to open language, image, video and audio models, with strong coverage of Chinese model families.",
+      "model_count": "100+ models (estimate)",
+      "pricing": "Pay as you go, with per-token rates for language models and output-based rates for many media models. Dedicated capacity is also offered.",
       "features": [
         "OpenAI-compatible API",
-        "Coverage of Qwen, DeepSeek, GLM, Kimi and other model families",
-        "Multimodal model support",
+        "Coverage of model families such as DeepSeek, Qwen, GLM and Kimi",
+        "Multimodal model catalog",
         "Serverless and dedicated deployment options",
         "Fine-tuning for selected models",
-        "Separate China and international services"
+        "Separate services for China and international users"
       ],
-      "best_for": "Cost-conscious developers and teams that use Chinese open models or serve users in Asia",
+      "best_for": "Cost-conscious developers who want API access to leading Chinese open models, including teams building for Asian markets",
       "url": "https://www.siliconflow.com"
     },
     {
       "name": "OpenRouter",
-      "purpose": "Unified API gateway that routes requests to open and proprietary models across many inference providers.",
-      "model_count": "~400+ models from dozens of providers (approx.)",
-      "pricing": "Per-token pricing generally passed through from providers, with a platform fee on credit purchases (an estimated 5.5% for card payments); some rate-limited free models.",
+      "purpose": "A developer-facing gateway that provides one API for open and proprietary models served by many different inference providers.",
+      "model_count": "400+ models (estimate)",
+      "pricing": "Pay-as-you-go credits at per-token rates that vary by model and provider, with a platform fee on credit purchases. Some models are available free with rate limits.",
       "features": [
-        "One OpenAI-compatible API for many models",
-        "Provider routing by price, speed or availability",
-        "Automatic fallbacks",
+        "Single OpenAI-compatible API",
+        "Automatic provider fallback and routing",
+        "Routing preferences for price, latency and throughput",
+        "Public model usage rankings",
         "Bring-your-own-key support",
-        "Public usage rankings",
-        "Data-policy controls for provider selection"
+        "Data policy controls for provider selection"
       ],
-      "best_for": "Developers who want to compare or switch models easily and avoid dependence on one provider",
+      "best_for": "Developers who want to compare or switch models quickly and avoid dependence on one inference provider",
       "url": "https://openrouter.ai"
     },
     {
-      "name": "Groq",
-      "purpose": "Ultra-low-latency inference service for selected open models running on Groq's custom LPU hardware.",
-      "model_count": "Small curated catalog, roughly 10-20 models (approx.)",
-      "pricing": "Free rate-limited tier; pay-per-token developer usage; audio models priced by audio duration; custom enterprise plans.",
-      "features": [
-        "Custom LPU inference hardware",
-        "Very high token throughput",
-        "OpenAI-compatible API",
-        "Speech-to-text models",
-        "Tool use and structured output",
-        "Batch processing"
-      ],
-      "best_for": "Real-time chat, voice and agent applications where response speed matters more than catalog breadth",
-      "url": "https://groq.com"
-    },
-    {
-      "name": "Cerebras Inference",
-      "purpose": "High-speed inference API for selected open models running on Cerebras wafer-scale hardware.",
-      "model_count": "Small curated catalog, typically around 10 or fewer public models (approx.)",
-      "pricing": "Rate-limited free access, pay-as-you-go token pricing and custom enterprise plans; availability can vary.",
-      "features": [
-        "Wafer-scale processor infrastructure",
-        "Very high output-token speeds",
-        "OpenAI-compatible API",
-        "Streaming, tool calling and structured output on supported models",
-        "Dedicated capacity options"
-      ],
-      "best_for": "Coding, reasoning and agent workloads that generate many tokens and need fast responses",
-      "url": "https://www.cerebras.ai/inference"
-    },
-    {
-      "name": "DeepInfra",
-      "purpose": "Low-cost serverless inference platform for popular open models, with options for custom deployment.",
-      "model_count": "~100-200+ models (approx.)",
-      "pricing": "Pay-as-you-go per token for LLMs, with per-output or compute-time pricing for other models; dedicated GPUs billed by time.",
-      "features": [
-        "OpenAI-compatible API",
-        "Text, image, speech and embedding models",
-        "Custom LLM and LoRA deployment",
-        "Dedicated GPU options",
-        "Autoscaling serverless infrastructure"
-      ],
-      "best_for": "Developers with high-volume or budget-sensitive workloads that need simple access to open models",
-      "url": "https://deepinfra.com"
-    },
-    {
-      "name": "fal",
-      "purpose": "Generative media inference platform focused on fast image, video, audio and 3D generation.",
-      "model_count": "~600-1,000+ model endpoints (approx.)",
-      "pricing": "Pay-as-you-go, usually per image, megapixel, video second or other output unit; custom compute billed by GPU time; enterprise plans available.",
-      "features": [
-        "Optimized media-generation engine",
-        "Image, video, audio and 3D APIs",
-        "Queues, webhooks and real-time endpoints",
-        "LoRA training and inference for selected models",
-        "Serverless custom model deployment",
-        "Python and JavaScript clients"
-      ],
-      "best_for": "Teams building creative, marketing, design or video-generation products",
-      "url": "https://fal.ai"
-    },
-    {
       "name": "ModelScope",
-      "purpose": "Alibaba-backed open model community and hub for sharing models, datasets and demos, widely used in China.",
-      "model_count": "Tens of thousands to 100,000+ models (approx.; public counts vary)",
-      "pricing": "Free access to public models and datasets; limited free API or compute quotas may be available, with additional compute usually handled through paid cloud services.",
+      "purpose": "An open model and dataset community launched by Alibaba, serving as a major model hub for developers in China.",
+      "model_count": "Tens of thousands of models or more (estimate)",
+      "pricing": "Free access to public models and datasets. See vendor site for hosted compute and inference limits.",
       "features": [
         "Model and dataset repositories",
-        "Hosted demo studios",
-        "ModelScope Python library",
-        "SWIFT fine-tuning framework",
-        "Strong coverage of Qwen and other Chinese models",
-        "API inference for selected models"
+        "Python SDK for downloading and running models",
+        "Hosted notebooks and demo studios",
+        "Strong Qwen and Chinese-language model coverage",
+        "ms-swift framework for fine-tuning",
+        "Hosted API inference for selected models"
       ],
-      "best_for": "Developers in China and teams working with Chinese-language or China-origin open models",
+      "best_for": "Developers in China and teams working with Chinese-language or Chinese-developed open models",
       "url": "https://modelscope.cn"
     },
     {
-      "name": "LM Studio",
-      "purpose": "Desktop application for discovering, downloading and running open models locally through a graphical interface.",
-      "model_count": "No large proprietary catalog; provides access to many thousands of compatible GGUF and MLX models on Hugging Face",
-      "pricing": "Free for personal and workplace use; enterprise options available for organizational management.",
+      "name": "DeepInfra",
+      "purpose": "A serverless inference platform focused on low-cost API access to popular open models.",
+      "model_count": "100+ models (estimate)",
+      "pricing": "Pay as you go, with per-token rates for language models and usage-based rates for other model types. Dedicated GPU options are billed by time.",
       "features": [
-        "Graphical chat and model browser",
-        "llama.cpp and Apple MLX runtimes",
-        "Local OpenAI-compatible server",
-        "Python and JavaScript SDKs",
-        "Local document chat",
-        "MCP tool support",
-        "Command-line interface"
+        "OpenAI-compatible API",
+        "Text, embedding, image and speech models",
+        "Automatic scaling",
+        "Custom model deployment",
+        "LoRA adapter support",
+        "GPU rental options"
       ],
-      "best_for": "Individuals and developers who prefer a visual interface for private local model testing",
+      "best_for": "Budget-focused developers running high-volume workloads on popular open models",
+      "url": "https://deepinfra.com"
+    },
+    {
+      "name": "GroqCloud",
+      "purpose": "A developer inference API running selected open models on Groq's custom LPU hardware for very fast responses.",
+      "model_count": "Roughly 10 to 20 models (estimate)",
+      "pricing": "Free tier with rate limits, plus pay-as-you-go pricing per million tokens for text and by audio duration for speech recognition.",
+      "features": [
+        "Very high token generation speed",
+        "OpenAI-compatible API",
+        "Fast Whisper speech-to-text",
+        "Tool use and structured outputs",
+        "Batch processing",
+        "Browser playground"
+      ],
+      "best_for": "Developers building voice, chat and agent applications where response speed matters more than catalog breadth",
+      "url": "https://groq.com"
+    },
+    {
+      "name": "fal",
+      "purpose": "A generative media inference platform for image, video, audio and 3D models.",
+      "model_count": "Hundreds of models, with 600+ as a late 2025 estimate",
+      "pricing": "Usage-based, commonly priced per image, megapixel or second of video. Custom deployments and GPU compute are billed by time.",
+      "features": [
+        "Fast inference for diffusion and video models",
+        "Python and JavaScript client libraries",
+        "Queue, streaming and real-time APIs",
+        "LoRA training for selected image models",
+        "Serverless deployment for custom models",
+        "Interactive model playgrounds"
+      ],
+      "best_for": "Developers and creative software companies building image, video and audio generation products",
+      "url": "https://fal.ai"
+    },
+    {
+      "name": "LM Studio",
+      "purpose": "A desktop application for discovering, downloading and running open models locally through a graphical interface.",
+      "model_count": "Access to many thousands of compatible GGUF and MLX models hosted on Hugging Face (estimate)",
+      "pricing": "Free for personal and workplace use. See vendor site for enterprise options.",
+      "features": [
+        "Graphical chat and model management",
+        "Built-in Hugging Face model search",
+        "Local server with OpenAI-compatible endpoints",
+        "GGUF support through llama.cpp and MLX support on Apple silicon",
+        "Offline document chat",
+        "Python and TypeScript SDKs"
+      ],
+      "best_for": "Individuals and developers who prefer a visual interface for testing and running private, local models",
       "url": "https://lmstudio.ai"
     }
   ],
   "_meta": {
     "title": "Model Repositories & Platforms",
-    "generated_at": "2026-12-23T14:46:19.168324+00:00",
+    "generated_at": "2027-01-01T05:11:54.595335+00:00",
     "schema_valid": true,
-    "prompt_hash": "4140b4cacb13",
+    "prompt_hash": "ec4cf2428774",
     "model": "claude-opus-5-6"
   },
   "sources": [
-    "https://www.reddit.com/r/huggingface/comments/1lf6oj6/is_it_normal_to_get_this_amount_of_downloads_for/",
-    "https://explainx.ai/blog/hugging-face-download-counts-drop-40-50-percent-resolve-revision-local-gguf-surge-december-2026",
-    "https://patrickdecarvalho.com/en/blog/hugging-face-13-milliards-dependance-invisible-chaine-ia/",
-    "https://medium.com/the-pythonworld/top-12-github-ai-repositories-that-are-actually-worth-your-time-in-2026-ca4afe2bfa8b",
-    "https://gingerlabs.ai/blog/best-ai-adoption-platforms-in-2026",
-    "https://orca.security/resources/blog/top-10-ai-models-of-2026/"
+    "https://llm.co/embed/graphics/hugging-face-statistics",
+    "https://azumo.com/artificial-intelligence/ai-insights/most-downloaded-hugging-face-models",
+    "https://vester.si/ai-impact/huggingface",
+    "https://github.com/huggingface/blog/blob/main/state-of-open-models-summer-2026.md",
+    "https://worldmetrics.org/open-source-ai-statistics",
+    "https://trendmark.app/go/274a9855"
   ]
 }

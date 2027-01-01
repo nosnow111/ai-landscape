@@ -1,94 +1,120 @@
 {
-  "summary": "AI coding tools start each session without knowledge of your team's decisions, constraints and conventions, and a context file supplies that background so you don't have to repeat it in every prompt. The tools differ mainly in file location, scoping and size: Claude Code and Gemini CLI load layered Markdown files, Cursor-style and Windsurf-style editors use rule files that can be activated selectively, and Aider loads only the files you tell it to. AGENTS.md has become a common cross-tool format, so many teams keep shared guidance there and add tool-specific files only where needed.",
+  "summary": "AI coding context files give an assistant the project knowledge it cannot reliably infer from source code, such as build commands, architectural decisions, hard constraints and team conventions, so developers do not have to repeat it every session. Tools differ in file names, scoping and loading: some load one Markdown file at startup, others attach rules by file pattern, and Aider needs its conventions file to be loaded explicitly. AGENTS.md has become the common cross-tool format, and many teams use it as the shared source of truth alongside thin tool-specific files.",
   "tools": [
     {
       "name": "CLAUDE.md",
       "tool": "Claude Code",
-      "file_path": "./CLAUDE.md or ./.claude/CLAUDE.md (project), ~/.claude/CLAUDE.md (personal, all projects), ./CLAUDE.local.md (personal, one project), .claude/rules/*.md (modular rules)",
-      "purpose": "Loaded at the start of each session to provide persistent project instructions such as build commands, architecture, conventions and workflow rules. CLAUDE.md files in subdirectories load when Claude works with files in those directories.",
-      "limits": "No hard limit for the file; Anthropic recommends staying under 200 lines, because longer files use more context and are followed less reliably.",
+      "file_path": "./CLAUDE.md or ./.claude/CLAUDE.md (project); ~/.claude/CLAUDE.md (personal, all projects); subdirectory CLAUDE.md files (module); .claude/rules/*.md (scoped team rules)",
+      "purpose": "Gives Claude Code persistent instructions at the start of each session, including commands, conventions, architecture and workflow rules. Broader instructions load before more specific ones, and files in subdirectories load when Claude works in those areas.",
+      "limits": "Recommended target of under about 200 lines per file. This is guidance for better adherence, not a hard cutoff.",
       "tips": [
-        "Run /init to generate a starting version from your codebase, then spend most of your effort removing lines.",
-        "Focus on what Claude cannot see in the code: non-obvious commands, constraints and the reasons behind decisions.",
-        "Keep the root file general and move domain-specific guidance into subdirectory CLAUDE.md files or path-scoped files in .claude/rules/.",
-        "Reference other files with the @path/to/file syntax. Imports help organization, but imported content still uses context.",
-        "If your repository already has an AGENTS.md, import it with @AGENTS.md to avoid keeping two copies.",
-        "Use hooks or permission settings for rules that must always be enforced, since CLAUDE.md is guidance rather than a guarantee."
+        "Lead with the exact build, test and lint commands, including how to run a single test.",
+        "Record only conventions that differ from language or framework defaults.",
+        "Move multi-step procedures such as releases and migrations into skills, which load in full only when used.",
+        "Use .claude/rules/ with path scoping for instructions that apply to only part of the codebase.",
+        "If the repository already has an AGENTS.md, import it with @AGENTS.md rather than duplicating its contents.",
+        "Use hooks or permission settings for rules that must be enforced, because CLAUDE.md is guidance rather than a security control."
       ],
-      "url": "https://code.claude.com/docs/en/memory"
+      "url": "https://docs.claude.com/en/docs/claude-code/claude-md"
     },
     {
       "name": "Cursor Rules",
       "tool": "Grok Build (formerly Cursor)",
-      "file_path": ".cursor/rules/*.mdc (current format), .cursorrules in the project root (legacy format)",
-      "purpose": "Adds reusable project instructions to the AI agent's context. Rules can apply always, when matching files are involved, when the agent judges them relevant, or when mentioned manually.",
-      "limits": "No hard limit; the documentation recommends keeping each rule under 500 lines.",
+      "file_path": ".cursor/rules/*.mdc (project rules); AGENTS.md (root and nested); .cursorrules (legacy, project root)",
+      "purpose": "Supplies project instructions to the editor's AI agent. Rules can apply always, attach to matching file patterns, be selected by the agent from their description, or be invoked manually.",
+      "limits": "Recommended maximum of 500 lines per rule.",
       "tips": [
-        "Prefer .cursor/rules over the legacy .cursorrules file, because separate rules can be scoped and maintained independently.",
-        "Use the description, globs and alwaysApply frontmatter fields to control when a rule loads.",
-        "Reserve always-applied rules for guidance that is relevant to nearly every task.",
-        "Point to a canonical example file in the repository instead of pasting long code samples into the rule.",
-        "Use AGENTS.md when you want plain Markdown instructions without rule metadata."
+        "Use .cursor/rules for new projects and migrate any remaining .cursorrules content.",
+        "Keep each rule focused on one concern, such as API handlers, database access or UI components.",
+        "Reserve always-applied rules for instructions that matter in nearly every task.",
+        "Write specific descriptions so the agent can judge when a rule is relevant.",
+        "Point to a canonical example file instead of pasting large code samples."
       ],
       "url": "https://docs.grok.com/build/agents-window/rules",
       "url_auto_fixed": true
     },
     {
-      "name": "copilot-instructions.md",
+      "name": "Copilot custom instructions",
       "tool": "GitHub Copilot",
-      "file_path": ".github/copilot-instructions.md (repository-wide), .github/instructions/*.instructions.md (path-specific)",
-      "purpose": "Supplies repository-wide guidance to Copilot features such as chat, code review and the coding agent. Path-specific files apply to files matching their applyTo pattern, and support varies by feature and editor.",
-      "limits": "Copilot code review reads only the first 4,000 characters of an instruction file. GitHub's guidance for the coding agent suggests keeping repository instructions to about two pages.",
+      "file_path": ".github/copilot-instructions.md (repository-wide); .github/instructions/*.instructions.md (path-specific); AGENTS.md (agent instructions)",
+      "purpose": "Adds repository context to supported Copilot features such as chat, code review and the coding agent. Path-specific files use applyTo patterns to target matching files. Support varies by feature and editor.",
+      "limits": "Copilot code review has a documented limit of the first 4,000 characters of an instruction file. GitHub's guidance for repository-wide instructions suggests no more than about two pages.",
       "tips": [
-        "Put the most important review rules in the first 4,000 characters.",
-        "Write short, self-contained statements that make sense without surrounding context.",
-        "Include the exact build, test and lint commands, in the order they need to run.",
-        "Use applyTo patterns to separate rules for frontend, backend and test code.",
-        "Do not expect these instructions to shape inline code completions; they are aimed at chat, review and agent features."
+        "Put the most important review rules near the top of the file.",
+        "Describe the project's purpose, folder layout and validated build and test steps.",
+        "Use applyTo patterns to keep frontend, backend and test guidance separate.",
+        "Use excludeAgent when a path-specific file should not apply to a particular Copilot agent.",
+        "Write short, self-contained statements rather than relying on external links."
       ],
-      "url": "https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions"
+      "url": "https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot"
     },
     {
       "name": "Windsurf Rules",
       "tool": "Devin Desktop (formerly Windsurf)",
-      "file_path": ".windsurf/rules/*.md (workspace rules), .windsurfrules in the project root (legacy format)",
-      "purpose": "Gives the Cascade agent persistent instructions about project conventions and constraints. Rules can be always on, triggered by file patterns, selected by the model from a description, or mentioned manually.",
-      "limits": "12,000 characters per workspace rule file and 6,000 characters for the global rules file.",
+      "file_path": ".windsurf/rules/*.md (workspace rules); .windsurfrules (legacy, project root); AGENTS.md (root and nested)",
+      "purpose": "Guides the editor's agent with workspace conventions and constraints. Rules can be always on, matched by file pattern, selected by the model or triggered manually.",
+      "limits": "Documented under the Windsurf name as 12,000 characters per workspace rule file and 6,000 characters for the global rules file.",
       "tips": [
-        "Split guidance into focused files so each stays well below the character limit.",
-        "Use file-pattern activation for rules that apply only to one language or directory.",
-        "Write clear descriptions for model-selected rules, since the description determines when they are used.",
-        "Store lasting team knowledge in version-controlled rules instead of relying on automatically generated memories.",
-        "Use concise bullet points, and avoid generic advice such as 'write good code'."
+        "Split large rule sets into focused files to stay within the character limits.",
+        "Use file-pattern activation for language-specific or directory-specific guidance.",
+        "Keep always-on rules brief because they use context in every conversation.",
+        "Store durable team knowledge in version-controlled rules rather than relying on automatically generated memories."
       ],
       "url": "https://docs.windsurf.com/windsurf/cascade/memories"
     },
     {
-      "name": "CONVENTIONS.md and .aider.conf.yml",
+      "name": "CONVENTIONS.md",
       "tool": "Aider",
-      "file_path": "CONVENTIONS.md (any location, commonly the project root), .aider.conf.yml (home directory, git repository root or current directory)",
-      "purpose": "CONVENTIONS.md holds coding guidelines in plain Markdown, while .aider.conf.yml holds Aider's settings and can load the conventions file automatically in every session.",
+      "file_path": "CONVENTIONS.md (any location or name, usually project root), loaded with --read or through .aider.conf.yml",
+      "purpose": "Provides coding guidelines, preferred libraries and style rules as read-only context while Aider edits files.",
       "limits": null,
       "tips": [
-        "Add 'read: CONVENTIONS.md' to .aider.conf.yml, because Aider does not load the file just because it exists.",
-        "Load it for a single session with '/read CONVENTIONS.md' or 'aider --read CONVENTIONS.md'.",
-        "Load conventions as read-only so that Aider does not edit them and can cache them when prompt caching is enabled.",
-        "Keep prose guidance in CONVENTIONS.md and tool settings such as model, lint and test commands in .aider.conf.yml.",
-        "State concrete preferences, such as which HTTP library to use and whether type hints are required."
+        "Load the file with aider --read CONVENTIONS.md, since the file name alone does not trigger automatic loading.",
+        "Use read-only loading so the conventions are not edited by accident and can benefit from prompt caching where supported.",
+        "State preferences concretely, for example by naming the required HTTP library and type-hint policy.",
+        "Keep the file compact because it takes up space in the chat context."
       ],
       "url": "https://aider.chat/docs/usage/conventions.html"
     },
     {
+      "name": ".aider.conf.yml",
+      "tool": "Aider",
+      "file_path": ".aider.conf.yml (home directory, git repository root or current directory)",
+      "purpose": "Configures Aider's behavior, including models, lint and test commands, and which context files load automatically. It is a settings file rather than a place for prose instructions.",
+      "limits": null,
+      "tips": [
+        "Add read: CONVENTIONS.md to load project conventions in every session.",
+        "Use a YAML list under read to load several files, such as CONVENTIONS.md and AGENTS.md.",
+        "Set lint-cmd and test-cmd so that Aider can validate its changes.",
+        "Keep API keys out of any configuration file committed to the repository."
+      ],
+      "url": "https://aider.chat/docs/config/aider_conf.html"
+    },
+    {
+      "name": "AGENTS.md",
+      "tool": "Cross-tool open standard",
+      "file_path": "AGENTS.md (project root, with optional nested files in subdirectories)",
+      "purpose": "Acts as a README for coding agents in plain Markdown that many tools can read. It is stewarded by the Agentic AI Foundation under the Linux Foundation and suits teams that use more than one assistant.",
+      "limits": "The format sets no size limit; individual tools may apply their own.",
+      "tips": [
+        "Make it the shared source of truth and keep tool-specific files thin.",
+        "Cover setup commands, tests, code style, security considerations and pull request rules.",
+        "Add nested files in monorepos so each package can carry its own guidance.",
+        "Avoid tool-specific syntax that other agents may treat as plain text."
+      ],
+      "url": "https://agents.md/"
+    },
+    {
       "name": "AGENTS.md for Codex",
       "tool": "OpenAI Codex",
-      "file_path": "AGENTS.md (project root and subdirectories), ~/.codex/AGENTS.md (personal, all projects), AGENTS.override.md (takes precedence over AGENTS.md in the same directory)",
-      "purpose": "Provides instructions that Codex reads before starting work. It combines global guidance with files found from the project root down to the current directory, with closer files appearing later and taking precedence.",
-      "limits": "Combined project instructions are capped at 32 KiB by default, adjustable with the project_doc_max_bytes setting.",
+      "file_path": "AGENTS.md (repository root and nested directories); ~/.codex/AGENTS.md (personal); AGENTS.override.md (override at a given level)",
+      "purpose": "Gives Codex layered instructions, combining personal guidance with files found from the project root down to the working directory. Files closer to the working directory appear later and can override broader guidance.",
+      "limits": "32 KiB of combined project instructions by default, configurable with project_doc_max_bytes.",
       "tips": [
-        "Put repository-wide expectations in the root file and service-specific rules in nested directories.",
-        "List the commands Codex should run before it considers a task complete.",
-        "Keep the root file small so that nested guidance fits within the combined size cap.",
-        "Use AGENTS.override.md for a deliberate override, and remove it when it is no longer needed."
+        "List the checks Codex should run before it considers a task complete.",
+        "Place specialized instructions close to the code they govern.",
+        "Use AGENTS.override.md when a directory needs to replace the regular file at that level.",
+        "Split oversized guidance across nested directories to avoid truncation."
       ],
       "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
       "url_auto_fixed": true
@@ -96,84 +122,68 @@
     {
       "name": "GEMINI.md",
       "tool": "Gemini CLI",
-      "file_path": "GEMINI.md (project root and subdirectories), ~/.gemini/GEMINI.md (personal, all projects)",
-      "purpose": "Supplies hierarchical instructions that Gemini CLI combines and sends with prompts, covering project background, coding style and preferred workflows.",
+      "file_path": "GEMINI.md (project root and subdirectories); ~/.gemini/GEMINI.md (personal, all projects)",
+      "purpose": "Provides hierarchical instructional context to Gemini CLI, combining global, project and directory-level guidance.",
       "limits": null,
       "tips": [
-        "Use /memory show to display the combined context and /memory refresh to reload it after edits.",
-        "Break large files into smaller ones with the @file.md import syntax.",
-        "Set context.fileName in settings.json to use another file name, such as AGENTS.md.",
-        "Keep personal preferences in the home directory file and team rules in the repository."
+        "Use /memory show to inspect the combined context that is loaded.",
+        "Split long files into modules with @file.md imports.",
+        "Set context.fileName in settings.json to have Gemini CLI read AGENTS.md.",
+        "Keep personal preferences in the global file and team rules in the repository."
       ],
       "url": "https://github.com/google-gemini/gemini-cli"
     },
     {
-      "name": "AGENTS.md",
-      "tool": "Cross-tool open format",
-      "file_path": "AGENTS.md (project root, with optional nested files in subdirectories)",
-      "purpose": "Offers a single, predictable place for agent instructions across many coding tools. It works like a README for agents, covering setup, tests, conventions and security considerations.",
-      "limits": "The format sets no size limit and has no required fields; individual tools may apply their own caps.",
-      "tips": [
-        "Use it as the shared source of truth when your team works with several AI coding tools.",
-        "Write standard Markdown with clear headings, since the format needs no special syntax.",
-        "Add nested files in monorepos so each package can carry its own instructions.",
-        "Keep tool-specific features, such as activation patterns, in that tool's native rule files."
-      ],
-      "url": "https://agents.md"
-    },
-    {
       "name": "Cline Rules",
       "tool": "Cline",
-      "file_path": ".clinerules/ directory containing Markdown files, or a single .clinerules file in the project root",
-      "purpose": "Provides persistent project guidance on coding standards, architecture and workflow. Rules stored in the repository can be shared with the whole team.",
+      "file_path": ".clinerules/ (directory of Markdown files) or .clinerules (single file)",
+      "purpose": "Supplies persistent project guidance to Cline, covering coding standards, architecture and workflow expectations.",
       "limits": null,
       "tips": [
-        "Use the directory form and give each file one topic, such as testing.md or api-design.md.",
-        "Toggle off rules that are not relevant to the current work to save context.",
-        "Commit project rules to version control so changes go through code review.",
-        "Explain the reason behind unusual rules so that Cline can apply them sensibly to new cases."
+        "Use the directory form to separate topics such as testing, architecture and documentation.",
+        "Turn off rules that are not relevant to the current work.",
+        "Commit workspace rules so that the whole team shares the same behavior.",
+        "Use descriptive file names so that rules are easy to find and maintain."
       ],
-      "url": "https://docs.cline.bot/customization/cline-rules"
+      "url": "https://github.com/cline/cline"
     },
     {
-      "name": "Kiro Steering Files",
+      "name": "Kiro steering files",
       "tool": "Kiro",
-      "file_path": ".kiro/steering/*.md (workspace), ~/.kiro/steering/*.md (personal, all workspaces)",
-      "purpose": "Gives Kiro persistent knowledge of a project's product goals, technology stack and structure. Files can load always, when matching files are in use, or on request.",
+      "file_path": ".kiro/steering/*.md (workspace); ~/.kiro/steering/*.md (global)",
+      "purpose": "Gives Kiro lasting knowledge of the product, technology stack and project structure. Inclusion modes control whether a file always loads, loads for matching files or is referenced manually.",
       "limits": null,
       "tips": [
-        "Start with the standard product.md, tech.md and structure.md files, then add focused files for specific domains.",
-        "Use fileMatch inclusion for guidance that applies only to certain file types or directories.",
-        "Use manual inclusion for specialist material such as migration or troubleshooting guides.",
+        "Keep product goals, technology choices and repository structure in separate files.",
+        "Use file-match inclusion for domain-specific standards.",
+        "Explain why key decisions were made so that new code follows the same reasoning.",
         "Never store credentials or other secrets in steering files."
       ],
       "url": "https://kiro.dev/docs/steering/"
     },
     {
-      "name": "Zed Rules",
-      "tool": "Zed",
-      "file_path": ".rules in the project root; compatible names such as AGENTS.md, CLAUDE.md, GEMINI.md, .cursorrules and .github/copilot-instructions.md are also recognized",
-      "purpose": "Adds project instructions to interactions with Zed's built-in agent.",
+      "name": "Amazon Q project rules",
+      "tool": "Amazon Q Developer",
+      "file_path": ".amazonq/rules/*.md",
+      "purpose": "Defines project-level coding standards and best practices that Amazon Q Developer uses as context when developers chat within the project.",
       "limits": null,
       "tips": [
-        "Keep one primary instruction file, because Zed uses the first matching file in its priority order instead of merging them all.",
-        "Reuse an existing AGENTS.md or CLAUDE.md if your team already maintains one.",
-        "Remove outdated .rules or .cursorrules files that could take priority over the file you intend to use."
+        "Create separate files for security, infrastructure and language conventions.",
+        "State AWS-specific constraints such as approved regions, services and tagging rules.",
+        "Commit the rules folder so that all contributors use the same standards."
       ],
-      "url": "https://zed.dev/docs/ai/instructions",
-      "url_auto_fixed": true
+      "url": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/context-project-rules.html"
     },
     {
-      "name": "opencode Rules",
-      "tool": "opencode",
-      "file_path": "AGENTS.md (project root), ~/.config/opencode/AGENTS.md (personal, all projects)",
-      "purpose": "Provides custom instructions that are included in the model's context, covering project structure, code standards and team conventions.",
+      "name": "OpenCode rules",
+      "tool": "OpenCode",
+      "file_path": "AGENTS.md (project root); ~/.config/opencode/AGENTS.md (personal, all projects)",
+      "purpose": "Customizes OpenCode's behavior for a project or user. It can also fall back to CLAUDE.md when no AGENTS.md is present, which simplifies migration.",
       "limits": null,
       "tips": [
-        "Run /init to create or improve an AGENTS.md based on the project.",
-        "Use the instructions field in opencode.json to include existing guideline files without copying them.",
-        "Commit the project file and keep individual preferences in the global file.",
-        "Projects with an existing CLAUDE.md can use it as a fallback when no AGENTS.md is present."
+        "Run /init to generate a starting file, then remove anything obvious or generic.",
+        "Use the instructions field in opencode.json to include existing guideline files.",
+        "Commit the project file and keep individual preferences in the global one."
       ],
       "url": "https://opencode.ai/docs/instructions/",
       "url_auto_fixed": true
@@ -181,126 +191,124 @@
   ],
   "best_practices": [
     {
-      "title": "Record architecture decisions",
-      "description": "Describe the major components, their boundaries and the intended direction of dependencies. For example: 'All database access goes through the repository layer; route handlers never query the database directly.'"
+      "title": "Include only what the tool cannot infer",
+      "description": "Apply a simple test to every line: would the assistant work this out after reading two or three files? If so, leave it out. Save the space for hidden dependencies, unusual conventions and business rules."
     },
     {
-      "title": "Document non-obvious constraints",
-      "description": "Include limits an assistant cannot infer from the code, such as a legacy client that depends on a misspelled API field, a regulatory requirement or a strict memory ceiling."
+      "title": "Document architecture decisions",
+      "description": "Summarize the main components, their boundaries and the direction of dependencies. For example: 'Billing publishes events; it never calls the notifications service directly.' Link to fuller design documents for background."
     },
     {
-      "title": "List rejected alternatives with reasons",
-      "description": "Explain what the team decided against and why, so the assistant does not keep proposing it. For example: 'We do not use an ORM for reporting queries because the generated SQL was too slow on large tables.'"
+      "title": "State non-obvious constraints",
+      "description": "Record limits that are invisible in the code, such as regulatory requirements, API compatibility promises, generated directories and performance budgets. Add a short reason so the assistant can apply the constraint to new situations."
     },
     {
-      "title": "Define the expected output artifacts",
-      "description": "State what finished work should include and where it belongs, such as tests beside source files, migrations in a specific folder, updated API schemas or a changelog entry."
+      "title": "Record rejected alternatives with reasons",
+      "description": "Assistants often suggest popular options the team has already ruled out. A line such as 'Do not add Redis for job queues; we use Postgres to keep operations to one datastore' prevents repeated proposals and explains the trade-off."
     },
     {
-      "title": "Write conventions as specific instructions",
-      "description": "Replace vague advice with rules that can be judged objectively. 'Use named exports and return typed errors from service functions' is more useful than 'follow clean code principles'."
+      "title": "Define expected output artifacts",
+      "description": "Specify what a finished change must contain, such as tests, a migration, an updated API schema or a changelog entry. Include where each artifact belongs and any naming format it must follow."
     },
     {
-      "title": "Include exact commands",
-      "description": "List the commands for installing, building, testing and linting, including how to run a single test. Mention required order, flags or services that are easy to miss."
+      "title": "Put exact commands near the top",
+      "description": "Provide copy-ready commands for setup, building, linting and testing, including the fastest way to test one file. Mention required flags, services and environment variable names, but never their secret values."
     },
     {
-      "title": "Explain domain vocabulary",
-      "description": "Define internal terms and near-synonyms, especially when business language differs from names in the code. This makes prompts shorter and reduces misinterpretation."
+      "title": "Write specific, checkable instructions",
+      "description": "Replace 'handle errors properly' with 'return AppError from service functions; never throw raw strings.' Short, imperative bullets are easier to follow and easier to review than long paragraphs."
     },
     {
-      "title": "Keep always-loaded files short",
-      "description": "Every line competes for the model's attention. For each one, ask whether removing it would lead the assistant to make a mistake; if not, delete it."
+      "title": "Define domain vocabulary",
+      "description": "Explain terms with a project-specific meaning, especially when similar words are easily confused. For example, clarify whether an 'account' is a login, a paying organization or a ledger entry."
     },
     {
-      "title": "Scope specialized guidance",
-      "description": "Place frontend, backend or infrastructure rules in nested files or path-based rules so they load only when relevant."
+      "title": "Keep files short and layered",
+      "description": "Aim for under about 200 lines in a root file, and less where possible. Put personal preferences in user-level files, shared rules at the project root and specialized guidance in scoped rules or subdirectories."
     },
     {
-      "title": "Leave out task tracking",
-      "description": "To-do lists, sprint status and progress notes go stale quickly. Keep them in an issue tracker or a temporary plan file."
+      "title": "Maintain one source of truth",
+      "description": "Teams using several assistants can keep common guidance in AGENTS.md and have tool-specific files import or reference it where supported. This prevents commands and conventions from drifting apart."
     },
     {
-      "title": "Leave out what the code already shows",
-      "description": "Assistants can read manifests, directory trees and function signatures. Use the space for intent, exceptions and reasoning instead."
+      "title": "Leave out transient and discoverable information",
+      "description": "Task lists, debugging notes and git history do not belong in context files. Keep tasks in an issue tracker, temporary progress in a handoff note and history in version control. Also omit file listings, dependency inventories and restated function signatures."
     },
     {
-      "title": "Leave out debugging notes and git history",
-      "description": "Past investigations and change logs add noise, and commit history is already available through git. If a bug exposed a lasting constraint, record only that constraint."
-    },
-    {
-      "title": "Maintain the file like code",
-      "description": "Commit shared instructions, review changes in pull requests and update them alongside architectural changes. Add a rule when the assistant repeats a mistake, and prune rules that no longer help."
-    },
-    {
-      "title": "Use one source of truth across tools",
-      "description": "Keep shared guidance in one file, such as AGENTS.md, and use imports, settings or brief tool-specific files to connect other assistants to it."
+      "title": "Treat the file like code",
+      "description": "Commit shared context files, review changes in pull requests and update them when the architecture or commands change. Add a rule when an assistant repeats a mistake, and delete rules that no longer affect its behavior."
     }
   ],
   "common_mistakes": [
     {
-      "mistake": "Letting the file grow into a complete project manual.",
-      "fix": "Keep only broadly useful guidance in the main file, and move specialized material into scoped rules or linked documentation."
+      "mistake": "Writing a long file that tries to document the entire project.",
+      "fix": "Keep the root file to essential standing instructions and move specialized material into scoped rules, skills or linked documentation."
     },
     {
-      "mistake": "Committing auto-generated content without editing it.",
-      "fix": "Treat generated files as a first draft. Remove obvious descriptions and add the constraints and reasons that only your team knows."
+      "mistake": "Repeating facts that are clear from the code, such as the language, dependencies or folder contents.",
+      "fix": "Delete discoverable facts and keep the reasons, exceptions and constraints that the code does not show."
     },
     {
-      "mistake": "Writing vague instructions such as 'write clean, maintainable code'.",
-      "fix": "Name the exact pattern, library, command or file to follow."
+      "mistake": "Adding generic advice such as 'write clean code' or 'follow best practices'.",
+      "fix": "Replace it with concrete project rules that a reviewer could mark as followed or not followed."
     },
     {
-      "mistake": "Stating a prohibition without a reason or alternative.",
-      "fix": "Pair each prohibition with the preferred approach, such as 'Do not call the payment API directly; use PaymentGateway, which handles retries and idempotency.'"
+      "mistake": "Using the context file as a task tracker or progress log.",
+      "fix": "Keep tasks in an issue tracker and put the current plan in a separate handoff file."
     },
     {
-      "mistake": "Keeping contradictory rules in different files.",
-      "fix": "Assign each topic to one file, remove duplicates and state clearly when a nested rule overrides a general one."
+      "mistake": "Saving debugging notes and change history in permanent instructions.",
+      "fix": "Keep only the lasting lesson as a brief rule, and leave the investigation in the issue or commit history."
     },
     {
-      "mistake": "Leaving outdated instructions in place after a refactor.",
-      "fix": "Update context files in the same pull request that changes the related architecture, commands or conventions."
+      "mistake": "Listing prohibitions without reasons or alternatives.",
+      "fix": "Say what to use instead and why, for example: 'Use the shared date helper, not native Date parsing, because customer time zones vary.'"
     },
     {
-      "mistake": "Storing API keys, passwords or private customer data in a context file.",
-      "fix": "Keep secrets in a secret manager or environment variables, and document only the variable names the project needs."
+      "mistake": "Maintaining separate, conflicting copies of the same rules for each tool.",
+      "fix": "Choose one shared file, such as AGENTS.md, and limit tool-specific files to imports and features unique to that tool."
     },
     {
-      "mistake": "Using the file for tasks, debugging logs or change history.",
-      "fix": "Keep tasks in an issue tracker and history in git, and retain only lessons that affect future work."
+      "mistake": "Letting commands and architectural guidance go stale.",
+      "fix": "Update the context file in the same pull request that changes the relevant command, convention or design."
     },
     {
-      "mistake": "Relying on written instructions to enforce critical rules.",
-      "fix": "Enforce formatting, security and test requirements with linters, hooks, permissions and continuous integration."
+      "mistake": "Relying on a context file to enforce security or protect critical files.",
+      "fix": "Use permissions, hooks, branch protection and CI checks for enforcement, with the context file explaining the policy."
     },
     {
-      "mistake": "Marking every rule as important or always active.",
-      "fix": "Reserve emphasis for the few rules with serious consequences, and use path-based or on-demand activation for the rest."
+      "mistake": "Putting passwords, API keys or private customer data in a context file.",
+      "fix": "Store secrets in a secret manager and document only the names of required variables and how to obtain access."
     },
     {
-      "mistake": "Assuming every tool automatically reads the same file.",
-      "fix": "Use each tool's supported file name and loading method. Aider, for example, needs CONVENTIONS.md listed under 'read' in its configuration."
+      "mistake": "Mixing personal preferences with shared team rules.",
+      "fix": "Move individual preferences to the tool's user-level file and reserve the repository file for agreed team conventions."
     },
     {
-      "mistake": "Mixing personal preferences into shared project instructions.",
-      "fix": "Put individual preferences in user-level files, and reserve the repository file for standards the whole team has agreed on."
+      "mistake": "Assuming every tool automatically discovers every context file.",
+      "fix": "Use each tool's supported path and configuration. Aider, for example, needs CONVENTIONS.md to be loaded with --read or .aider.conf.yml."
+    },
+    {
+      "mistake": "Committing an automatically generated file without editing it.",
+      "fix": "Treat generated content as a draft, remove obvious statements and add the decisions and constraints only the team knows."
     }
   ],
   "_meta": {
     "title": "AI Coding Context Files",
-    "generated_at": "2026-12-23T15:16:05.201968+00:00",
+    "generated_at": "2027-01-01T05:12:20.353868+00:00",
     "schema_valid": true,
-    "prompt_hash": "d46cde899297",
+    "prompt_hash": "67a5cdd54fe5",
     "model": "claude-opus-5-6"
   },
   "sources": [
-    "https://code.claude.com/docs/en/best-practices",
-    "https://www.datacamp.com/tutorial/claude-code-best-practices",
-    "https://dometrain.com/blog/creating-the-perfect-claudemd-for-claude-code/?srsltid=AY6E963bD6ePcfYFAcDGY9MLUJl4movRF62nZAeUPaTji6wH0ipYRlqG",
-    "https://kolonell.com/en/blog/ai-coding-cursor-copilot-codeium-windsurf-2026-en",
-    "https://waveitlabs.com/ai-coding-tools/",
-    "https://aiblog.club/best-ai-coding-assistants-in-2026-cursor-copilot-windsurf-tested/",
-    "https://dometrain.com/blog/creating-the-perfect-claudemd-for-claude-code/?srsltid=AY6E962K82lnIXftW64OoUNCjyxzD9F2DPhjQFImvO1FzWOUchKagQx5"
+    "https://www.aiforanything.io/blog/how-to-write-claude-md-file-best-practices",
+    "https://scribelet.app/blog/claude-md",
+    "https://agenticatlas.dev/blog/complete-guide-claude-md",
+    "https://serversidestory.com/blog/cursorrules-vs-claude-md-vs-windsurf-rules",
+    "https://hussamahmed.com/ai/ide-agents/rules-files-across-tools",
+    "https://bighatgroup.com/blog/claude-md-agents-md-cursorrules-configuration-strategy",
+    "https://docs.claude.com/en/docs/claude-code/claude-md",
+    "https://leftoffai.com/guides/claude-md-examples",
+    "https://github.com/TakatoPhy/awesome-claude-md"
   ]
 }

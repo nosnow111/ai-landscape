@@ -1,26 +1,25 @@
 {
-  "summary": "LLM inference costs scale with every token sent and generated, so long prompts, growing chat histories and oversized models can quickly inflate both spend and latency. Published 2026 guides report 50-90% discounts on cached prompt tokens, 20-50% API cost cuts from semantic caching, and 60-90% total reductions when several techniques are combined. Actual results depend heavily on workload, and savings from different techniques overlap rather than add up, so measure cost per successful task and check quality before and after each change.",
+  "summary": "LLM API bills grow with every token sent and generated, so long prompts, bloated chat histories and oversized models quickly become expensive and slow at scale. Trimming tokens alone often saves 10-20%, while combining prompt caching, model routing, context compression and output control can cut spend by an estimated 60-90% on workloads with repetitive context or many simple requests. Most of these techniques also reduce latency, and several need only small code changes.",
   "techniques": [
     {
-      "name": "Prompt (prefix) caching",
-      "description": "Reuses the provider's already-processed computation for an identical prompt prefix, such as a system prompt, tool schemas, few-shot examples or long documents. It requires an exact prefix match, so static content must come first and variable content last. The model still generates a fresh response, so output tokens are not discounted.",
-      "savings": "50-90% on cached input tokens; roughly 10-40% lower time to first token, often more on very long prompts. Some providers charge extra for cache writes or storage.",
+      "name": "Prompt caching",
+      "description": "Providers store the processed form of a repeated prompt prefix and charge much less when it is reused. Matching depends on an identical prefix, so static content such as system prompts, tool schemas and few-shot examples should come first, with variable content last. Some providers cache automatically, while others need explicit cache markers, and cache writes or storage can carry an extra charge.",
+      "savings": "50-90% on cached input tokens; output tokens are unaffected",
       "difficulty": "Easy",
       "works_with": [
-        "Anthropic",
         "OpenAI",
+        "Anthropic",
         "Google Gemini",
-        "AWS Bedrock (supported models)",
+        "AWS Bedrock",
         "Azure OpenAI",
-        "DeepSeek",
-        "Self-hosted (vLLM, SGLang)"
+        "DeepSeek"
       ],
-      "example": "Put a 5,000-token system prompt and tool schema first, then append the user's message at the end. On Anthropic, add cache_control: {\"type\": \"ephemeral\"} to the last static block; on OpenAI, caching is automatic for eligible prompts of 1,024 tokens or more."
+      "example": "Put a 3,000-token system prompt and tool definitions at the start of every request, and move timestamps, user names and the user's question to the end. With Anthropic, add a cache_control marker after the static block; with OpenAI, caching applies automatically to eligible prompts of 1,024 tokens or more."
     },
     {
       "name": "Model routing and cascading",
-      "description": "Sends simple requests such as classification, extraction and formatting to small models and reserves flagship models for complex reasoning. A cascade tries the cheap model first and escalates when validation or confidence checks fail.",
-      "savings": "80-95% on routed traffic; often 30-70% overall, depending on the share of simple requests",
+      "description": "Send simple work such as classification, extraction and formatting to small, cheap models, and reserve flagship models for complex reasoning. Routing can use fixed rules, a lightweight classifier, or a cascade that escalates only when the cheaper model's answer fails a quality check.",
+      "savings": "80-95% on routed traffic; total savings depend on the share of requests that can be routed",
       "difficulty": "Medium",
       "works_with": [
         "OpenAI",
@@ -29,243 +28,277 @@
         "Mistral",
         "AWS Bedrock",
         "Azure OpenAI",
-        "OpenRouter",
         "Self-hosted models"
       ],
-      "example": "Send ticket tagging to a small Haiku-class or mini-class model and validate the result against a JSON schema. Escalate to a larger model only if validation fails or the ticket is flagged as complex."
+      "example": "Tag support tickets with a small model and call a flagship model only for tickets labelled 'complex'. Run both models on a sample of real requests first to set the routing threshold."
     },
     {
       "name": "Semantic caching",
-      "description": "Embeds each incoming query and returns a stored response when a previous query is sufficiently similar, skipping the LLM call. It works best for repetitive FAQ and support traffic, but loose thresholds can return wrong answers. Scope caches by tenant, permissions, language and model version.",
-      "savings": "20-50% of API costs typically, up to about 70% on repetitive traffic; hits return in roughly 25-60 ms versus 500-3,000 ms for an LLM call",
+      "description": "Stores previous responses with vector embeddings of their queries, then returns a stored answer when a new query is similar enough. A cache hit skips the LLM call entirely. It suits FAQ-style and support traffic, but loose similarity thresholds can return wrong answers, and personalized responses need separate caches per user or tenant.",
+      "savings": "20-70% of total API costs depending on traffic; typical hit rates are 25-50%, falling to 5-15% for creative writing",
       "difficulty": "Medium",
       "works_with": [
-        "All providers (application-side)"
+        "OpenAI",
+        "Anthropic",
+        "Google Gemini",
+        "Mistral",
+        "Cohere",
+        "AWS Bedrock",
+        "Self-hosted models"
       ],
-      "example": "Store support answers in Redis with embeddings, then return the cached answer when cosine similarity exceeds a strict starting threshold such as 0.95. Set a TTL and tune the threshold against a labeled set of matching and non-matching queries."
+      "example": "Embed each incoming question and search Redis for a stored question with cosine similarity above 0.92. Return the stored answer on a match, and expire entries after 24 hours so information stays fresh."
     },
     {
       "name": "Exact-match response caching",
-      "description": "Hashes the complete normalized request, including model and parameters, and returns the stored response for identical calls. It is safer and simpler than semantic caching, though hit rates are usually lower.",
-      "savings": "100% of LLM cost on each hit; typical hit rates of 5-15%, higher for deterministic pipelines and repeated test runs",
+      "description": "Hashes the full request, including model, prompt and parameters, and returns the stored response when an identical request arrives. It is simpler and safer than semantic caching because it never matches merely similar queries, though hit rates are lower.",
+      "savings": "100% of the LLM cost on each hit; typical hit rates are 5-15%",
       "difficulty": "Easy",
       "works_with": [
-        "All providers (application-side)"
+        "OpenAI",
+        "Anthropic",
+        "Google Gemini",
+        "Mistral",
+        "Cohere",
+        "AWS Bedrock",
+        "Self-hosted models"
       ],
-      "example": "Hash the model, messages, tools and temperature with SHA-256 and use the result as a Redis key with a 24-hour TTL. Check Redis before calling the API, and include a prompt version in the key so that updates invalidate old entries."
+      "example": "Create a SHA-256 key from the model name, messages and temperature, then store the response in Redis with a one-hour expiry. This works well for repeated document summaries and retried jobs."
     },
     {
       "name": "Output length control",
-      "description": "Limits verbose responses through explicit length instructions, stop sequences and maximum token settings. Output tokens commonly cost several times more than input tokens and are generated sequentially, so this improves both cost and latency.",
-      "savings": "20-60% of output tokens on verbose workloads",
+      "description": "Output tokens usually cost several times more than input tokens and take longer to produce, so shorter answers improve both cost and speed. Combine explicit length instructions with a hard token limit, since the limit alone can cut a response off mid-sentence.",
+      "savings": "An estimated 20-60% reduction in output tokens for verbose workloads",
       "difficulty": "Easy",
       "works_with": [
-        "All providers"
+        "OpenAI",
+        "Anthropic",
+        "Google Gemini",
+        "Mistral",
+        "Cohere",
+        "AWS Bedrock",
+        "Self-hosted models"
       ],
-      "example": "Add 'Answer in at most 3 bullets, with no preamble or recap' and set a max output token limit as a safety cap. Check the finish reason so truncated responses are not treated as complete."
+      "example": "Add 'Answer in at most three bullet points, with no introduction or recap' to the prompt and set the maximum output to 300 tokens. Monitor the stop reason to catch truncated answers."
     },
     {
       "name": "Batch processing",
-      "description": "Submits non-urgent requests through asynchronous batch endpoints at a discount. It suits evaluations, bulk classification, data enrichment and offline summarization, but not interactive use.",
-      "savings": "Typically 50% on input and output tokens; completion windows are commonly up to 24 hours",
+      "description": "Batch APIs process requests asynchronously at a discount, commonly with a completion window of up to 24 hours. They are ideal for evaluations, data labelling, bulk summarization and content enrichment, but not for interactive features.",
+      "savings": "Typically 50% off standard token prices for supported models",
       "difficulty": "Easy",
       "works_with": [
         "OpenAI",
         "Anthropic",
         "Google Gemini",
-        "Azure OpenAI",
-        "AWS Bedrock (supported models)",
-        "Mistral"
+        "Mistral",
+        "AWS Bedrock",
+        "Azure OpenAI"
       ],
-      "example": "Write 20,000 nightly product-categorization requests to a JSONL file and submit it to the OpenAI Batch API. Use each request's custom_id to match results back to products."
+      "example": "Collect the day's product reviews into one batch file and submit it overnight for sentiment labelling. Use a custom ID for each request to match results to the original records."
     },
     {
-      "name": "Reasoning effort control",
-      "description": "Lowers or disables extended thinking for tasks that do not need it. Reasoning tokens are generally billed as output even when they are hidden or only summarized, so they can dominate the cost of simple requests.",
-      "savings": "30-80% of output tokens on tasks that were over-using reasoning",
-      "difficulty": "Easy",
-      "works_with": [
-        "OpenAI reasoning models",
-        "Anthropic models with thinking",
-        "Google Gemini thinking models",
-        "Other models with configurable reasoning"
-      ],
-      "example": "Use low reasoning effort for extraction and routine Q&A, and reserve high effort for multi-step debugging or planning. Compare accuracy and total billed tokens at each level on your own evaluation set."
-    },
-    {
-      "name": "Conversation history and context management",
-      "description": "Prevents chat and agent loops from resending an ever-growing transcript. Common approaches include sliding windows, rolling summaries, removal of stale tool results and external memory. Frequent history edits can break prompt cache hits, so compact at intervals rather than on every turn.",
-      "savings": "30-70% of input tokens in long conversations and agent sessions",
+      "name": "Prompt compression and refinement",
+      "description": "Removes redundant instructions, filler and low-value examples from prompts. Manual editing is the best starting point, while tools such as LLMLingua can automatically drop less informative tokens from long contexts. Aggressive compression can harm accuracy, so quality should be measured alongside token count.",
+      "savings": "10-20% from basic cleanup; an estimated 30-60% on long, repetitive contexts",
       "difficulty": "Medium",
       "works_with": [
-        "All providers"
+        "OpenAI",
+        "Anthropic",
+        "Google Gemini",
+        "Mistral",
+        "Cohere",
+        "AWS Bedrock",
+        "Self-hosted models"
       ],
-      "example": "When a conversation passes 20,000 tokens, use a small model to summarize older turns into about 500 tokens of facts, decisions and open tasks. Keep the latest 6-10 messages verbatim."
+      "example": "Replace a 400-word set of overlapping instructions with a 120-word bulleted list, and reduce eight few-shot examples to the three most distinct ones. Compare both versions on the same test set before release."
     },
     {
-      "name": "RAG retrieval optimization",
-      "description": "Retrieves and sends only the most relevant passages rather than whole documents or an excessive number of chunks. Reranking, metadata filters, deduplication and better chunking reduce tokens and can improve accuracy by removing distracting context.",
-      "savings": "40-80% of context tokens compared with sending full documents or large top-k results",
+      "name": "Conversation history compression",
+      "description": "Chat applications often resend the full conversation on every turn, so input tokens accumulate quickly. Keeping recent messages verbatim and summarizing older ones limits this growth. Summarize at intervals rather than on every turn, because rewriting history also invalidates cached prefixes.",
+      "savings": "An estimated 40-80% of input tokens in long conversations",
       "difficulty": "Medium",
       "works_with": [
-        "All providers"
+        "OpenAI",
+        "Anthropic",
+        "Google Gemini",
+        "Mistral",
+        "Cohere",
+        "AWS Bedrock",
+        "Self-hosted models"
       ],
-      "example": "Retrieve 25 candidate chunks, rerank them with a cross-encoder or rerank API, and send only the best 4. Track answer accuracy and retrieval recall while lowering the chunk count."
+      "example": "Once a chat exceeds 8,000 tokens, use a small model to condense older turns into a 300-token summary of facts, decisions and open questions. Keep the latest six messages unchanged."
     },
     {
-      "name": "Prompt trimming and compression",
-      "description": "Removes redundant instructions, unnecessary examples and boilerplate, either manually or with a compression model such as LLMLingua. Manual trimming is low risk, while aggressive automated compression can drop important details and adds its own processing overhead.",
-      "savings": "10-30% from manual cleanup; 30-60% or more of input tokens with automated compression on verbose context",
+      "name": "Retrieval tuning and reranking",
+      "description": "Retrieval-augmented generation systems often send too many document chunks to the model. Better chunking, metadata filters and a reranker allow fewer, more relevant passages to be sent, which can also improve answer quality. Reranking adds a small cost and some latency of its own.",
+      "savings": "An estimated 40-80% of retrieved-context tokens",
       "difficulty": "Medium",
       "works_with": [
-        "All providers"
+        "OpenAI",
+        "Anthropic",
+        "Google Gemini",
+        "Mistral",
+        "Cohere",
+        "AWS Bedrock",
+        "Self-hosted models"
       ],
-      "example": "Replace a 900-token instruction block with a 350-token bulleted version and run both against the same evaluation set. For long retrieved documents, test LLMLingua-2 at a conservative compression rate."
+      "example": "Retrieve 20 candidate chunks, rerank them, and send only the best four to the model. At 500 tokens per chunk, that reduces context from 10,000 to 2,000 tokens."
     },
     {
       "name": "Structured outputs",
-      "description": "Constrains responses to a schema, which removes conversational filler and reduces retries caused by parsing errors. Compact schemas matter because field names and nested structures also consume tokens.",
-      "savings": "10-40% of output tokens compared with free-form prose, plus fewer retries",
+      "description": "Requesting compact, schema-constrained data instead of prose removes filler and reduces retries caused by parsing failures. Short field names and enumerated values keep responses small. Deeply nested schemas can add tokens, so simple structures work best.",
+      "savings": "An estimated 20-50% of output tokens when replacing prose, plus fewer retries",
       "difficulty": "Easy",
       "works_with": [
         "OpenAI",
         "Anthropic",
         "Google Gemini",
         "Mistral",
-        "Azure OpenAI",
-        "Self-hosted (vLLM, SGLang)"
+        "Cohere",
+        "Self-hosted models"
       ],
-      "example": "Request {\"category\": enum, \"priority\": 1-5} through a JSON schema instead of asking for a written ticket analysis. Omit explanation fields unless the application uses them."
+      "example": "Instead of asking for a written analysis of an email, request a schema with 'intent', 'priority' and 'needs_reply' fields. Restrict 'priority' to 'low', 'medium' or 'high'."
     },
     {
-      "name": "Tool schema and agent loop optimization",
-      "description": "Reduces the tool definitions, tool outputs and model turns consumed by agents. Large tool catalogs and raw API responses can add thousands of tokens to every step.",
-      "savings": "20-60% of tokens in tool-heavy agent workflows",
+      "name": "Reasoning effort control",
+      "description": "Reasoning models can generate many thinking tokens before answering, and these are generally billed as output. Lowering the effort level or thinking budget for routine tasks reduces cost and delay, while harder tasks can keep a higher setting.",
+      "savings": "An estimated 30-80% of output-side tokens on tasks that need little reasoning",
+      "difficulty": "Easy",
+      "works_with": [
+        "OpenAI",
+        "Anthropic",
+        "Google Gemini",
+        "Self-hosted reasoning models"
+      ],
+      "example": "Use low reasoning effort for data extraction and short rewrites, and reserve high effort for multi-step debugging or planning. Record reasoning tokens by task type to find where the budget is being wasted."
+    },
+    {
+      "name": "Agent and tool-call optimization",
+      "description": "Agents can become expensive because each step may resend instructions, tool schemas and earlier results. Loading only relevant tools, trimming tool outputs and limiting the number of steps prevents runaway usage. Keep the tool list stable within a session where possible to preserve prompt cache hits.",
+      "savings": "An estimated 30-70% of tokens in tool-heavy workflows",
       "difficulty": "Medium",
       "works_with": [
         "OpenAI",
         "Anthropic",
         "Google Gemini",
         "Mistral",
-        "MCP-based agents",
-        "Self-hosted models with tool calling"
+        "AWS Bedrock",
+        "Self-hosted models"
       ],
-      "example": "Load only the 5 tools relevant to the current task instead of all 50, and return just the needed fields from each API response. Cap the number of agent steps and run independent tool calls in parallel."
+      "example": "Give a billing agent five relevant tools instead of all 40, and return only the needed fields from each API response. Stop the loop after eight steps and hand unresolved cases to a person."
     },
     {
       "name": "Self-hosted inference optimization",
-      "description": "Improves throughput for open-weight models through continuous batching, KV cache reuse, quantization and speculative decoding. It makes most sense with steady, high-volume traffic, because idle GPUs and operational work can erase the savings.",
-      "savings": "Often 2-4x or greater throughput than naive serving; 4-bit quantization cuts weight memory by roughly 75% versus 16-bit",
+      "description": "Teams running open-weight models can raise throughput with continuous batching, prefix caching, quantization and speculative decoding. These methods lower the cost per token by making better use of GPUs rather than by reducing token counts. Savings depend heavily on keeping the hardware busy.",
+      "savings": "An estimated 2-5x throughput gain over unoptimized serving; 4-bit quantization cuts weight memory by roughly 75% versus 16-bit",
       "difficulty": "Hard",
       "works_with": [
         "vLLM",
         "SGLang",
         "TensorRT-LLM",
-        "llama.cpp",
-        "Open-weight models such as Llama, Qwen, Mistral and DeepSeek"
+        "Self-hosted open-weight models"
       ],
-      "example": "Serve a quantized open-weight model with vLLM and enable prefix caching for the shared system prompt. Load-test at realistic concurrency, then compare GPU cost per million tokens with API pricing."
+      "example": "Serve a quantized open-weight model through vLLM with prefix caching enabled, so requests sharing a system prompt reuse earlier computation. Load-test at realistic concurrency to balance throughput against response time."
     }
   ],
   "tools": [
     {
       "name": "LiteLLM",
-      "description": "Open-source Python SDK and proxy gateway that provides an OpenAI-compatible interface to 100+ LLMs. Includes routing, fallbacks, caching, budgets, rate limits and spend tracking.",
+      "description": "Open-source Python SDK and proxy that provides a unified interface to many LLM providers, with routing, fallbacks, caching, budgets and spend tracking.",
       "pricing_free": true,
-      "pricing_paid": "Open-source version is free to self-host; Enterprise pricing is custom",
+      "pricing_paid": "Open-source version is free to self-host; for enterprise pricing, See vendor site",
       "url": "https://www.litellm.ai"
     },
     {
       "name": "GPTCache",
-      "description": "Open-source semantic caching library from Zilliz with pluggable embedding models, vector stores and similarity evaluators. Check recent maintenance activity and compatibility before adopting it for production.",
+      "description": "Open-source semantic caching library for LLM responses, with configurable embedding models, vector stores and similarity evaluation.",
       "pricing_free": true,
-      "pricing_paid": "None; open source, with infrastructure and embedding costs separate",
+      "pricing_paid": "None; free and open source",
       "url": "https://github.com/zilliztech/GPTCache"
     },
     {
-      "name": "Redis semantic cache (RedisVL and LangCache)",
-      "description": "RedisVL provides a SemanticCache class backed by Redis vector search, while LangCache is Redis's managed semantic caching service. Redis can also handle exact-match caching and session memory.",
+      "name": "Redis semantic cache",
+      "description": "Semantic caching built on Redis vector search, available through the open-source RedisVL library or the managed LangCache service.",
       "pricing_free": true,
-      "pricing_paid": "RedisVL is open source; Redis Cloud has a small free tier and usage- or plan-based paid tiers. Check the site for current LangCache pricing",
+      "pricing_paid": "See vendor site",
       "url": "https://redis.io/docs/latest/develop/ai/langcache/",
       "url_auto_fixed": true
     },
     {
       "name": "LangChain",
-      "description": "LLM application framework with integrations for exact and semantic caching, retrieval, context management and model switching. The companion LangSmith platform adds tracing, evaluation and cost monitoring.",
+      "description": "Open-source framework for LLM applications with response caching integrations, conversation trimming and summarization, and model switching. The companion LangSmith platform adds tracing and cost monitoring.",
       "pricing_free": true,
-      "pricing_paid": "Framework is free and open source; LangSmith has a free tier, with paid plans listed from about $39 per seat/month plus usage (estimate)",
+      "pricing_paid": "Framework is free; for LangSmith paid plans, See vendor site",
       "url": "https://www.langchain.com"
     },
     {
       "name": "Helicone",
-      "description": "Open-source LLM observability platform and gateway with request logging, cost tracking, response caching and rate limiting. Confirm its current roadmap and support status before starting a new deployment.",
+      "description": "Open-source LLM observability platform and gateway that logs requests, tracks cost and latency, and supports response caching.",
       "pricing_free": true,
-      "pricing_paid": "Free tier and self-hosting available; paid plans have been listed from about $79/month (estimate)",
+      "pricing_paid": "See vendor site",
       "url": "https://www.helicone.ai"
     },
     {
       "name": "Langfuse",
-      "description": "Open-source LLM engineering platform for tracing, token and cost tracking, prompt management and evaluations. Useful for finding expensive prompts and checking that optimizations do not reduce quality.",
+      "description": "Open-source LLM engineering platform for tracing, prompt management, evaluations and token cost analysis, available self-hosted or in the cloud.",
       "pricing_free": true,
-      "pricing_paid": "Free cloud tier and self-hosting; paid cloud plans listed from about $29/month plus usage (estimate)",
+      "pricing_paid": "See vendor site",
       "url": "https://langfuse.com"
     },
     {
       "name": "Portkey",
-      "description": "AI gateway with routing, fallbacks, load balancing, simple and semantic caching, budgets, guardrails and observability across many providers. Feature availability varies by plan.",
+      "description": "AI gateway offering multi-provider routing, fallbacks, caching, budget controls and observability.",
       "pricing_free": true,
-      "pricing_paid": "Free tier and open-source gateway; paid plans listed from about $49/month (estimate), with custom Enterprise pricing",
+      "pricing_paid": "See vendor site",
       "url": "https://portkey.ai"
     },
     {
       "name": "Cloudflare AI Gateway",
-      "description": "Managed proxy for AI providers with analytics, logging, exact-match response caching, rate limiting, retries and model fallback. A low-effort option for teams already using Cloudflare.",
+      "description": "Managed gateway that adds exact-match response caching, rate limiting, analytics, retries and model fallbacks in front of LLM providers.",
       "pricing_free": true,
-      "pricing_paid": "Core features are free; higher log limits and related services depend on Cloudflare plan and usage",
+      "pricing_paid": "Core features are free; for usage beyond included limits, See vendor site",
       "url": "https://developers.cloudflare.com/ai-gateway/"
     },
     {
       "name": "OpenRouter",
-      "description": "Unified API for hundreds of models from many providers, with price- or latency-based provider routing and automatic fallbacks. Makes it easy to compare cheaper models without separate integrations.",
+      "description": "Hosted API that gives access to models from many providers through one endpoint, with provider routing, price-based selection and fallbacks.",
       "pricing_free": true,
-      "pricing_paid": "Pay-as-you-go model pricing plus a platform fee on credit purchases; some rate-limited models are free",
+      "pricing_paid": "Pay as you go by model, plus platform fees; See vendor site",
       "url": "https://openrouter.ai"
     },
     {
-      "name": "RouteLLM",
-      "description": "Open-source framework from LMSYS for routing queries between a stronger, more expensive model and a cheaper one. Includes trained routers and tools for calibrating cost-quality thresholds, though newer model pairs need fresh evaluation.",
-      "pricing_free": true,
-      "pricing_paid": "None; open source, with model usage billed separately",
-      "url": "https://github.com/lm-sys/RouteLLM"
-    },
-    {
       "name": "LLMLingua",
-      "description": "Microsoft's open-source prompt compression toolkit, which uses smaller models to remove low-information tokens. Best suited to long documents, RAG context and verbose transcripts.",
+      "description": "Open-source prompt compression library from Microsoft that removes less informative tokens from long prompts and retrieved context.",
       "pricing_free": true,
-      "pricing_paid": "None; open source, with compute costs for the compression model",
+      "pricing_paid": "None; free and open source",
       "url": "https://github.com/microsoft/LLMLingua"
     },
     {
-      "name": "vLLM",
-      "description": "High-throughput open-source inference engine with continuous batching, PagedAttention, prefix caching, quantization support and speculative decoding. Exposes an OpenAI-compatible server for self-hosted models.",
+      "name": "RouteLLM",
+      "description": "Open-source framework for serving and evaluating routers that choose between a stronger, costlier model and a cheaper one.",
       "pricing_free": true,
-      "pricing_paid": "None; open source, with GPU infrastructure costs separate",
+      "pricing_paid": "None; free and open source",
+      "url": "https://github.com/lm-sys/RouteLLM"
+    },
+    {
+      "name": "vLLM",
+      "description": "Open-source inference engine for self-hosted models, with continuous batching, efficient KV cache management, prefix caching and quantization support.",
+      "pricing_free": true,
+      "pricing_paid": "None for the software; GPU infrastructure costs are separate",
       "url": "https://github.com/vllm-project/vllm"
     }
   ],
   "quick_wins": [
-    "Turn on prompt caching and move static content (system prompt, tool schemas, examples) to the front, with timestamps, user data and other variable content at the end; confirm hits using the cached-token fields in API usage data.",
-    "Log input, output, cached and reasoning tokens by feature, then start with the few prompts or endpoints responsible for most of your spend.",
-    "Move classification, extraction and formatting tasks to a small model after checking quality on a representative sample of real requests.",
-    "Cap output length, ask for concise answers without preambles, and lower reasoning effort on simple tasks.",
-    "Move evaluations, bulk enrichment and other non-urgent jobs to batch APIs for a typical 50% discount."
+    "Turn on prompt caching and place static instructions, tool schemas and examples first to save 50-90% on cached input tokens.",
+    "Move simple classification, extraction and formatting requests to a small model, which can save 80-95% on that traffic.",
+    "Set output token limits and ask for concise answers, since output tokens usually cost several times more than input tokens.",
+    "Send non-urgent jobs such as evaluations, labelling and bulk summaries through a batch API for a typical 50% discount.",
+    "Log tokens and cost by feature, then trim redundant instructions, old chat turns and excess retrieved chunks from the most expensive prompts."
   ],
   "_meta": {
     "title": "LLM Cost & Performance Optimization",
-    "generated_at": "2026-12-23T14:46:36.368121+00:00",
+    "generated_at": "2027-01-01T05:12:05.885970+00:00",
     "schema_valid": true,
-    "prompt_hash": "e9a0abcd1de0",
+    "prompt_hash": "e16b7f861b06",
     "model": "claude-opus-5-6"
   },
   "sources": [

@@ -1,6 +1,6 @@
 {
-  "summary": "LLM API pricing is now clearly tiered: frontier models cost $4 to $8 per 1M input tokens and $20 to $40 per 1M output tokens, mid-tier models cluster around $2 and $10, and small models start at $0.10 and $0.50. OpenAI and Anthropic match each other's rates at several tiers, while cached input is often discounted by 90% or more and batch processing commonly takes 50% off. DeepSeek and hosted open-weight models keep pressure on the low end, but time-of-day rates, long-context surcharges and expiring promotions, such as Gemini 3.8 Flash doubling on January 1, 2027, make effective costs harder to compare.",
-  "as_of": "2026-12-23",
+  "summary": "LLM API prices now fall into clear bands: about $0.10 input and $0.50 output per 1M tokens for high-volume models, $1 to $4 input for mainstream models, and $8 input and $40 output for the top models from OpenAI and Anthropic. Output commonly costs five times as much as input, batch processing typically halves the bill, and cached input is often 90% to 95% cheaper or more. Gemini 3.8 Flash doubled in price on January 1, 2027, while xAI's Grok 5 Beta is not ranked because access is limited to selected enterprise teams.",
+  "as_of": "2027-01-01",
   "models": [
     {
       "name": "GPT-6.2 Sol",
@@ -11,7 +11,7 @@
       "output_per_1m": "$10.00",
       "cached_input_per_1m": "$0.10",
       "free_tier": false,
-      "notes": "Requests above 272K input tokens are billed entirely at $4.00 input and $15.00 output. Batch is 50% off; Fast mode costs 2x. Cache writes are $2.50 (30 min) or $5.00 (12 h). Regional processing adds 10%.",
+      "notes": "Requests above 272,000 input tokens cost $4.00 input and $15.00 output for the whole request. The Batch API is 50% off, and Fast mode costs twice the standard rate. Cache writes cost $2.50 (30 minutes) or $5.00 (12 hours).",
       "url": "https://developers.openai.com/api/docs/pricing"
     },
     {
@@ -22,33 +22,33 @@
       "input_per_1m": "$2.00",
       "output_per_1m": "$10.00",
       "cached_input_per_1m": "$0.10",
-      "free_tier": false,
-      "notes": "Cache writes are $2.50 (5 min) or $4.00 (1 h). Batch is 50% off. Max output is 128K tokens.",
-      "url": "https://docs.anthropic.com/en/docs/about-claude/pricing"
-    },
-    {
-      "name": "Claude Opus 5.6",
-      "vendor": "Anthropic",
-      "rank": 3,
-      "context_window": "1M",
-      "input_per_1m": "$4.00",
-      "output_per_1m": "$20.00",
-      "cached_input_per_1m": "$0.20",
-      "free_tier": false,
-      "notes": "Aimed at long-running agentic coding and knowledge work. Cache writes are $5.00 (5 min) or $8.00 (1 h). Batch is 50% off. Max output is 128K tokens.",
+      "free_tier": true,
+      "notes": "Cache writes cost $2.50 or $4.00 per 1M tokens depending on cache duration. Batch processing is 50% off. Maximum output is 128K tokens. Free access is limited to a small trial credit for new accounts.",
       "url": "https://docs.anthropic.com/en/docs/about-claude/pricing"
     },
     {
       "name": "Gemini 3.8 Flash",
       "vendor": "Google",
-      "rank": 4,
-      "context_window": "Not listed",
-      "input_per_1m": "$0.75",
-      "output_per_1m": "$3.75",
-      "cached_input_per_1m": "$0.075",
+      "rank": 3,
+      "context_window": "1M",
+      "input_per_1m": "$1.50",
+      "output_per_1m": "$7.50",
+      "cached_input_per_1m": "$0.15",
       "free_tier": true,
-      "notes": "Promotional rate through December 31, 2026. From January 1, 2027: $1.50 input, $7.50 output, $0.15 cached. Cache storage is $0.50 per 1M tokens per hour, rising to $1.00. Batch and Flex are 50% off. Free tier data may be used to improve Google products.",
+      "notes": "The price doubled on January 1, 2027, from $0.75 input and $3.75 output. Batch and Flex are 50% off, and Priority costs $2.70 input and $13.50 output. Cache storage is $1.00 per 1M tokens per hour. Free-tier data may be used to improve Google products.",
       "url": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    {
+      "name": "Claude Opus 5.6",
+      "vendor": "Anthropic",
+      "rank": 4,
+      "context_window": "1M",
+      "input_per_1m": "$4.00",
+      "output_per_1m": "$20.00",
+      "cached_input_per_1m": "$0.20",
+      "free_tier": true,
+      "notes": "Aimed at long-running agentic coding and knowledge work. Cache writes cost $5.00 or $8.00 per 1M tokens depending on cache duration. Batch processing is 50% off. Free access is limited to a small trial credit for new accounts.",
+      "url": "https://docs.anthropic.com/en/docs/about-claude/pricing"
     },
     {
       "name": "GPT-6 Luna",
@@ -59,92 +59,92 @@
       "output_per_1m": "$0.50",
       "cached_input_per_1m": "$0.01",
       "free_tier": false,
-      "notes": "Requests above 272K input tokens are billed at $0.20 input and $0.75 output. Batch and Flex are 50% off; Fast mode costs 2x.",
-      "url": "https://developers.openai.com/api/docs/pricing"
-    },
-    {
-      "name": "DeepSeek V4.1 Flash",
-      "vendor": "DeepSeek",
-      "rank": 6,
-      "context_window": "1M",
-      "input_per_1m": "$0.15",
-      "output_per_1m": "$0.60",
-      "cached_input_per_1m": "$0.003",
-      "free_tier": false,
-      "notes": "Off-peak rates shown. Peak rates are double: $0.30 input, $1.20 output, $0.006 cached. Peak hours are 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday, excluding Chinese public holidays. Max output is 384K tokens.",
-      "url": "https://api-docs.deepseek.com/quick_start/pricing"
-    },
-    {
-      "name": "GPT-6.3 Astra",
-      "vendor": "OpenAI",
-      "rank": 7,
-      "context_window": "Not listed",
-      "input_per_1m": "$8.00",
-      "output_per_1m": "$40.00",
-      "cached_input_per_1m": "$0.40",
-      "free_tier": false,
-      "notes": "OpenAI's top flagship. Requests above 272K input tokens are billed at $16.00 input and $60.00 output. Batch is 50% off, with no Flex support; Fast mode costs 2x. Eligible background requests are 30% to 40% off.",
+      "notes": "OpenAI's lowest-priced current flagship-family model. Requests above 272,000 input tokens cost $0.20 input and $0.75 output. Batch and Flex are 50% off, and Fast mode costs twice the standard rate.",
       "url": "https://developers.openai.com/api/docs/pricing"
     },
     {
       "name": "Claude Haiku 5.5",
       "vendor": "Anthropic",
-      "rank": 8,
+      "rank": 6,
       "context_window": "1M",
       "input_per_1m": "$0.10",
       "output_per_1m": "$0.50",
       "cached_input_per_1m": "$0.01",
-      "free_tier": false,
-      "notes": "Rates apply to prompts up to 100K tokens. Longer prompts cost $0.50 input, $2.50 output and $0.05 cached. Batch is 50% off. Max output is 128K tokens.",
+      "free_tier": true,
+      "notes": "The listed rate applies to prompts up to 100,000 tokens. Longer prompts cost five times as much: $0.50 input, $2.50 output and $0.05 cached input. Free access is limited to a small trial credit for new accounts.",
       "url": "https://docs.anthropic.com/en/docs/about-claude/pricing"
     },
     {
-      "name": "Gemini 4 Carbon",
-      "vendor": "Google",
+      "name": "DeepSeek V4.1 Flash",
+      "vendor": "DeepSeek",
+      "rank": 7,
+      "context_window": "1M",
+      "input_per_1m": "$0.15",
+      "output_per_1m": "$0.60",
+      "cached_input_per_1m": "$0.003",
+      "free_tier": false,
+      "notes": "Off-peak rate, which applies all day on January 1, 2027, a Chinese public holiday. Peak rates are double, at $0.30 input, $1.20 output and $0.006 cached input, from 01:00 to 04:00 and 06:00 to 10:00 UTC, Monday to Friday. Maximum output is 384K tokens.",
+      "url": "https://api-docs.deepseek.com/quick_start/pricing"
+    },
+    {
+      "name": "GPT-6.1 Terra",
+      "vendor": "OpenAI",
+      "rank": 8,
+      "context_window": "Not listed",
+      "input_per_1m": "$1.00",
+      "output_per_1m": "$5.00",
+      "cached_input_per_1m": "$0.05",
+      "free_tier": false,
+      "notes": "Requests above 272,000 input tokens cost $2.00 input and $7.50 output. Batch and Flex are 50% off, and Fast mode costs twice the standard rate.",
+      "url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "name": "GPT-6.3 Astra",
+      "vendor": "OpenAI",
       "rank": 9,
       "context_window": "Not listed",
-      "input_per_1m": "$4.00",
-      "output_per_1m": "$20.00",
-      "cached_input_per_1m": "$0.20",
+      "input_per_1m": "$8.00",
+      "output_per_1m": "$40.00",
+      "cached_input_per_1m": "$0.40",
       "free_tier": false,
-      "notes": "Google's most capable reasoning model. Output price includes thinking tokens. Batch and Flex are 50% off; Priority is $7.20 input and $36.00 output. Implicit caching only.",
+      "notes": "OpenAI's highest-priced current flagship. Requests above 272,000 input tokens cost $16.00 input and $60.00 output. The Batch API is 50% off, but Flex processing is not supported. Fast mode costs twice the standard rate.",
+      "url": "https://developers.openai.com/api/docs/pricing"
+    },
+    {
+      "name": "Gemini Neon",
+      "vendor": "Google",
+      "rank": 10,
+      "context_window": "1M",
+      "input_per_1m": "$3.00",
+      "output_per_1m": "$15.00",
+      "cached_input_per_1m": "$0.15",
+      "free_tier": false,
+      "notes": "Output pricing includes thinking tokens. Batch and Flex are 50% off, and Priority costs $5.40 input and $27.00 output. Only implicit caching is supported.",
       "url": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
       "name": "Claude Fable 5.2",
       "vendor": "Anthropic",
-      "rank": 10,
+      "rank": 11,
       "context_window": "1M",
       "input_per_1m": "$8.00",
       "output_per_1m": "$40.00",
       "cached_input_per_1m": "$0.20",
-      "free_tier": false,
-      "notes": "For demanding reasoning and long-horizon agentic work. Cache writes are $10.00 (5 min) or $16.00 (1 h). Batch is 50% off. Max output is 128K tokens.",
+      "free_tier": true,
+      "notes": "Built for demanding reasoning and long-horizon agentic work, and 20% cheaper than Claude Fable 5.1. Cache writes cost $10.00 or $16.00 per 1M tokens depending on cache duration. Free access is limited to a small trial credit for new accounts.",
       "url": "https://docs.anthropic.com/en/docs/about-claude/pricing"
     },
     {
-      "name": "Gemini Helium",
+      "name": "Gemini Carbon",
       "vendor": "Google",
-      "rank": 11,
-      "context_window": "1M",
-      "input_per_1m": "$1.50",
-      "output_per_1m": "$7.50",
-      "cached_input_per_1m": "$0.075",
-      "free_tier": true,
-      "notes": "Output price includes thinking tokens. Batch and Flex are 50% off; Priority is $2.70 input and $13.50 output. Implicit caching only. Free tier data may be used to improve Google products.",
-      "url": "https://ai.google.dev/gemini-api/docs/pricing"
-    },
-    {
-      "name": "Grok 4.7",
-      "vendor": "xAI",
       "rank": 12,
-      "context_window": "500K",
-      "input_per_1m": "$2.00",
-      "output_per_1m": "$6.00",
-      "cached_input_per_1m": null,
+      "context_window": "Not listed",
+      "input_per_1m": "$4.00",
+      "output_per_1m": "$20.00",
+      "cached_input_per_1m": "$0.20",
       "free_tier": false,
-      "notes": "xAI's flagship for code, chat and agentic tool calling, with configurable reasoning. Cached input rate not confirmed; check the model's detail page for caching and batch terms.",
-      "url": "https://docs.x.ai/docs/models"
+      "notes": "Google's most capable reasoning model, with output of up to 1M tokens. Output pricing includes thinking tokens. Batch and Flex are 50% off, and Priority costs $7.20 input and $36.00 output. Only implicit caching is supported.",
+      "url": "https://ai.google.dev/gemini-api/docs/pricing"
     },
     {
       "name": "Kimi K3.1 Pro",
@@ -155,7 +155,7 @@
       "output_per_1m": "$10.00",
       "cached_input_per_1m": "$0.20",
       "free_tier": false,
-      "notes": "Together AI serverless rate. US-only inference costs 25% more: $2.50 input and $12.50 output. Supports vision, function calling and structured outputs.",
+      "notes": "Together AI serverless rate. US-only inference costs 25% more, at $2.50 input and $12.50 output. Supports image input, function calling and structured outputs.",
       "url": "https://docs.together.ai/docs/serverless/models"
     },
     {
@@ -167,7 +167,7 @@
       "output_per_1m": "$3.96",
       "cached_input_per_1m": "$0.234",
       "free_tier": false,
-      "notes": "Together AI serverless rate. US-only inference costs 25% more: $1.575 input and $4.95 output. Rates differ by host; Mistral's platform lists it at $1.40 input and $4.40 output.",
+      "notes": "Together AI serverless rate for this open-weight model. US-only inference costs 25% more, at $1.575 input and $4.95 output. Supports function calling and structured outputs.",
       "url": "https://docs.together.ai/docs/serverless/models"
     },
     {
@@ -179,7 +179,7 @@
       "output_per_1m": "$2.10",
       "cached_input_per_1m": "$0.07",
       "free_tier": true,
-      "notes": "Regional inference on supported models adds 10%. Separate Batch and Priority rates are offered. Free access is rate-limited and meant for evaluation.",
+      "notes": "Regional inference endpoints add 10% on supported models. Separate Batch and Priority rates are offered. Free API access is rate-limited and intended for evaluation.",
       "url": "https://docs.mistral.ai/inference/pricing"
     },
     {
@@ -191,15 +191,15 @@
       "output_per_1m": "$10.00",
       "cached_input_per_1m": null,
       "free_tier": true,
-      "notes": "An older model that still has published per-token pricing; it is cheaper than the 04-2024 version at $3.00 input and $15.00 output. Trial API keys are free but rate-limited and not for production use.",
+      "notes": "Cheaper than the earlier 04-2024 version, which costs $3.00 input and $15.00 output. Free trial keys are rate-limited and intended for evaluation rather than production use.",
       "url": "https://cohere.com/pricing"
     }
   ],
   "_meta": {
     "title": "Model Token Pricing",
-    "generated_at": "2026-12-23T14:46:24.106684+00:00",
+    "generated_at": "2027-01-01T05:12:07.120460+00:00",
     "schema_valid": true,
-    "prompt_hash": "a37d52326ab9",
+    "prompt_hash": "8066277c5af5",
     "model": "claude-opus-5-6"
   },
   "sources": [
@@ -212,11 +212,11 @@
     "https://api-docs.deepseek.com/quick_start/pricing",
     "https://cohere.com/pricing",
     "https://docs.together.ai/docs/serverless/models",
-    "https://bardak.ai/posts/llm-api-prices",
-    "https://novamindlabs.ai/resources/llm-api-pricing-compared",
-    "https://simba-ai-insights.blogspot.com/2026/12/llm-api-pricing-2026-openai-claude-gemini.html",
-    "https://inference.net/content/llm-api-pricing-comparison",
-    "https://dev.to/jievsfsm/low-cost-llm-apis-what-it-costs-across-5-options-in-2026-4aj9",
-    "https://gamma.app/docs/LLM-API-Pricing-Comparison-2026-Official-AI-Model-Prices-vs-Slash-cz37l5wz5l9irvt"
+    "https://neoxis.ai/blog/llm-api-pricing",
+    "https://datatomcp.com/guides/llm-api-pricing-comparison",
+    "https://kizzyconsulting.com/openai-vs-claude-vs-gemini-api-pricing",
+    "https://artificialwatch.com/llm-pricing",
+    "https://mem0.ai/library/llms-and-models/llm-api-cost-breakdown-claude-gemini-openai-compared",
+    "https://thealpha.ai/llm-api-pricing"
   ]
 }
