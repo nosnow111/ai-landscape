@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.4] - 2027-01-01
+
+### Added
+- **Voice and Local Models boxes on the Overview tab** — both sections were reachable only from the top menu.
+
 ## [1.6.3] - 2027-01-01
 
 ### Added

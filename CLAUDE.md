@@ -139,7 +139,7 @@ Human-authored (edit these):
 ## Adding a new section
 1. Add an entry to `SECTIONS` dict in `generator.py` with a prompt and title
 2. Add research queries to `QUERIES` dict in `research.py`
-3. Add a new tab button and panel in `templates/index.html`
+3. Add a new tab button and panel in `templates/index.html`, plus a box on the Overview tab
 4. Add the new key to the `sections` dict in `build.py` and `build_standalone.py`
 
 ## Deployment
@@ -191,6 +191,7 @@ Most sections fire 2–3 queries per run (55 total with ai_news at 6), plus 38 c
 - Research and generation both parallelized with `ThreadPoolExecutor` — all sections run concurrently (2–3× faster than sequential in practice; rate-limit-bound, not purely parallelism-bound)
 - Workflow stashes generated files before `git pull --rebase` to avoid "unstaged changes" error, then rebuilds with latest template before committing
 - **config.json**: centralizes site identity (title, author, tagline, about URL). Build scripts load it and pass `config=SITE_CONFIG` to all template renders. Template uses `{{ config.* }}`. Branding changes touch one file only.
+- **Overview boxes**: every section has one except Pick a Model, Context Files and Token Prices, which the user chose to leave as menu links only. A new section needs its own box added by hand in `templates/index.html`.
 - **News strip**: dark blue bar between nav and main content; two-column Industry | Vendor layout; links to `docs/news.html` for full 20 items. Rendered only on Overview tab.
 - **News full page** (`docs/news.html`): shows all 20 items with full summaries, source links, and back-to-dashboard nav.
 - **Header**: "Curated by Vlad Meyman · Ranked by Claude AI · How rankings work →" — the about link helps users who question rankings.
