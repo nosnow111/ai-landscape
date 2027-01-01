@@ -622,6 +622,9 @@ SECTIONS = {
             "open-source model parity with closed models. "
             "Rank by current momentum: how fast the trend is growing, how many major players are investing in it, "
             "and how quickly it is moving from research to production. "
+            "Key examples must be current and widely used: name products and model families that the research or the verified facts "
+            "show are available today, and never one that was retired, replaced or renamed. Prefer a family name "
+            "('Google Gemini') over a version, unless the research confirms that version is the latest. "
             "For each trend cover: a clear name, description (2-3 sentences), maturity stage "
             "(Emerging / Growing / Mainstream), key examples (companies, models, or tools driving it), "
             "why it matters (1 sentence on the real-world impact), and a representative URL "
@@ -893,9 +896,9 @@ def _match_names(primary: list[str], secondary: list[str], same_version: bool = 
 
     Each name is used once: identical names first, then the closest wording.
     same_version requires equal version numbers, so different model releases never pair up.
-    phrases is for descriptive names (trends), which match when enough key words are shared.
+    phrases is for descriptive names (trends), which match when they cover the same subject.
     """
-    from eval import _name_variants, _same_item
+    from eval import _name_variants, _same_item, same_trend
 
     def closeness(a, b):
         if _normalize(a) == _normalize(b):
@@ -903,7 +906,9 @@ def _match_names(primary: list[str], secondary: list[str], same_version: bool = 
         if same_version and re.findall(r"\d+(?:\.\d+)*", a) != re.findall(r"\d+(?:\.\d+)*", b):
             return 0.0
         shared = max(len(x & y) / len(x | y) for x in _name_variants(a) for y in _name_variants(b))
-        if _same_item(a, b) or (phrases and shared >= 0.4):
+        if phrases:
+            return 0.1 + shared if same_trend(a, b) else 0.0
+        if _same_item(a, b):
             return shared
         # "Gemini (Nano Banana)" and "Google Nano Banana (Gemini)": compare with the brackets included
         x, y = (_name_variants(re.sub(r"[()]", " ", n))[0] for n in (a, b))
@@ -955,6 +960,20 @@ def annotate_agreement(key: str, primary: dict, secondary: dict) -> dict:
     return primary
 
 
+def _previous_trend_names() -> str:
+    """Names now on the site, so the same trend keeps its name. Alphabetical, so the old order gives no hint."""
+    try:
+        with open(os.path.join(CONTENT_DIR, "emerging_trends.json")) as f:
+            names = sorted(t["name"] for t in json.load(f)["trends"])
+    except (OSError, ValueError, KeyError):
+        return ""
+    return (
+        "\n\n## Trend names now on the site (alphabetical, not ranked)\n" + "\n".join(f"- {n}" for n in names)
+        + "\nIf you include the same trend, use its name exactly as written here. This list is only for naming: "
+        "choose and rank trends from current evidence, drop ones that lost momentum and add new ones."
+    )
+
+
 def run_generation(sections: list = None, research_data: dict = None):
     os.makedirs(CONTENT_DIR, exist_ok=True)
     targets = sections or list(SECTIONS.keys())
@@ -978,6 +997,8 @@ def run_generation(sections: list = None, research_data: dict = None):
         section_research = research_data.get(key, {})
         context = section_research.get("context", "") if isinstance(section_research, dict) else ""
         sources = section_research.get("sources", []) if isinstance(section_research, dict) else []
+        if key == "emerging_trends":
+            context += _previous_trend_names()
 
         # Skip if existing content was produced with the exact same prompt spec + research context.
         # This catches the case where --force was not passed but the prompt changed between runs.

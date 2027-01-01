@@ -85,6 +85,38 @@ def _name_variants(name: str) -> list[set]:
     return [v for v in variants if v]
 
 
+# Trend names are phrases that get reworded every run, so they are compared by subject.
+# The first pattern that matches decides, so specific subjects come before broad ones.
+_TREND_TOPICS = [
+    ("reasoning", r"reasoning|inference-time|test-time"),
+    ("coding", r"\bcod(e|ing)\b|software engineering"),
+    ("computer use", r"computer[- ]use|browser|\bui agents?"),
+    ("protocols", r"protocol|interoperab|\bmcp\b"),
+    ("voice", r"voice|speech"),
+    ("world models", r"world model"),
+    ("robotics", r"robot|physical|embodied"),
+    ("synthetic data", r"synthetic"),
+    ("small models", r"small language|\bslms?\b|on-device|\bedge\b"),
+    ("fine-tuning", r"fine-tun|distillation"),
+    ("open models", r"open[- ](weight|source|model)"),
+    ("agents", r"agentic|multi-agent|\bagents?\b"),
+    ("multimodal", r"multi-?modal"),
+    ("inference", r"inference|serving"),
+]
+
+
+def trend_topic(name: str) -> str | None:
+    """Subject of a trend name, or None if it is not one of the known subjects."""
+    import re
+    return next((topic for topic, pattern in _TREND_TOPICS if re.search(pattern, name, re.I)), None)
+
+
+def same_trend(a: str, b: str) -> bool:
+    """True if two trend names cover the same subject."""
+    x, y = trend_topic(a), trend_topic(b)
+    return x == y if x and y else _same_item(a, b)
+
+
 def _same_item(a: str, b: str) -> bool:
     """True if two names refer to the same item, ignoring versions and extra wording."""
     if _normalize(a) == _normalize(b):
@@ -92,10 +124,11 @@ def _same_item(a: str, b: str) -> bool:
     return any(x <= y or y <= x for x in _name_variants(a) for y in _name_variants(b))
 
 
-def _compare_names(prev: list[str], new: list[str]) -> tuple[float, list[str], list[str]]:
+def _compare_names(prev: list[str], new: list[str], key: str = "") -> tuple[float, list[str], list[str]]:
     """Returns (jaccard, added, dropped), pairing each name at most once and exact matches first."""
     prev_left, new_left = list(prev), list(new)
-    for same in (lambda a, b: _normalize(a) == _normalize(b), _same_item):
+    for same in (lambda a, b: _normalize(a) == _normalize(b),
+                 same_trend if key == "emerging_trends" else _same_item):
         for n in list(new_left):
             match = next((p for p in prev_left if same(p, n)), None)
             if match is not None:
@@ -251,7 +284,7 @@ def check_cross_run_stability(key: str, data: dict) -> dict:
     if not current_names or not prev_names:
         return {"skipped": True, "reason": "empty item list"}
 
-    jaccard, added, removed = _compare_names(prev_names, current_names)
+    jaccard, added, removed = _compare_names(prev_names, current_names, key)
 
     status = "STABLE" if jaccard >= 0.6 else ("DRIFT" if jaccard >= 0.4 else "UNSTABLE")
     return {
@@ -332,7 +365,7 @@ def check_semantic_diff(
     prev_names = [i.get("name", "") for i in prev_items[:10]]
     new_names  = [i.get("name", "") for i in new_items[:10]]
     if prev_names and new_names:
-        jaccard, added, dropped = _compare_names(prev_names, new_names)
+        jaccard, added, dropped = _compare_names(prev_names, new_names, key)
         if jaccard < min_jaccard:
             return {
                 "ok": False,
