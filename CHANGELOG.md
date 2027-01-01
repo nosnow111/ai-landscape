@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.3] - 2027-01-01
+
+### Added
+- **Vendor changelogs** — the news page now links to 12 official Anthropic, OpenAI and Google changelog and news pages, with a link from the Overview tab. Edit `vendor_changelogs.json` to change the list.
+
 ## [1.6.2] - 2027-01-01
 
 ### Changed

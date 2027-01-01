@@ -13,6 +13,8 @@ REFRESH_HOURS = int(os.environ.get("REFRESH_INTERVAL_HOURS", 24))
 _CONFIG_PATH = os.path.join(os.path.dirname(__file__), "config.json")
 with open(_CONFIG_PATH) as _f:
     SITE_CONFIG = json.load(_f)
+with open(os.path.join(os.path.dirname(__file__), "vendor_changelogs.json")) as _f:
+    VENDOR_CHANGELOGS = json.load(_f)["vendors"]
 
 
 def load_content(key):
@@ -80,7 +82,8 @@ def build():
     print(f"Built {out}")
 
     news_html = env.get_template("news.html").render(
-        ai_news=sections["ai_news"], refresh_hours=REFRESH_HOURS, config=SITE_CONFIG
+        ai_news=sections["ai_news"], refresh_hours=REFRESH_HOURS, config=SITE_CONFIG,
+        vendor_changelogs=VENDOR_CHANGELOGS
     )
     news_out = os.path.join(DOCS_DIR, "news.html")
     with open(news_out, "w") as f:

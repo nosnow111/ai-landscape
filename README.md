@@ -60,6 +60,7 @@ check_keys.py        # Validate, rotate, and sync API keys to GitHub Secrets
 config.json          # Site identity: title, author, tagline, about URL
 url_overrides.json   # Permanent fix/skip registry for known problem URLs
 include.json         # Whitelist of authoritative domains for auto-fixer
+vendor_changelogs.json # Changelog links shown on the news page
 product_changes.json # Confirmed renames, buyouts and shutdowns (dashboard table + prompts)
 candidates.json      # Tools each ranked section must consider (edit to add candidates)
 templates/           # Tailwind CSS dashboard + news templates

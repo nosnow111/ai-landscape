@@ -24,6 +24,8 @@ TAILWIND_CACHE = "/tmp/tailwind_standalone.js"
 _CONFIG_PATH = os.path.join(os.path.dirname(__file__), "config.json")
 with open(_CONFIG_PATH) as _f:
     SITE_CONFIG = json.load(_f)
+with open(os.path.join(os.path.dirname(__file__), "vendor_changelogs.json")) as _f:
+    VENDOR_CHANGELOGS = json.load(_f)["vendors"]
 
 
 def load_content(key):
@@ -115,7 +117,8 @@ def build_standalone():
     dashboard_html   = env.get_template("index.html").render(sections=sections, refresh_hours=refresh_hours, config=SITE_CONFIG, vendor_cache_date=vendor_cache_date,
                                                                 section_refreshed=section_refreshed, product_changes=dashboard_changes())
     presentation_html = open(os.path.join(DOCS_DIR, "about.html")).read()
-    news_html        = env.get_template("news.html").render(ai_news=sections["ai_news"], refresh_hours=refresh_hours, config=SITE_CONFIG)
+    news_html        = env.get_template("news.html").render(ai_news=sections["ai_news"], refresh_hours=refresh_hours, config=SITE_CONFIG,
+                                                              vendor_changelogs=VENDOR_CHANGELOGS)
 
     tailwind_js = fetch_tailwind()
 
@@ -210,9 +213,14 @@ def build_standalone():
     a.href = '#';
     a.addEventListener('click', e => {{ e.preventDefault(); showView('dashboard'); }});
   }});
-  document.querySelectorAll('a[href="news.html"]').forEach(a => {{
+  document.querySelectorAll('a[href^="news.html"]').forEach(a => {{
+    const target = a.getAttribute('href').split('#')[1];
     a.href = '#';
-    a.addEventListener('click', e => {{ e.preventDefault(); showView('news'); }});
+    a.addEventListener('click', e => {{
+      e.preventDefault();
+      showView('news');
+      if (target) document.getElementById(target).scrollIntoView();
+    }});
   }});
   document.querySelectorAll('a[href="about.html"]').forEach(a => {{
     a.href = '#';

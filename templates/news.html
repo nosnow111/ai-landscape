@@ -48,6 +48,7 @@
       {% if ai_news.get('as_of') %}
       <p class="text-sm text-gray-400 mt-0.5">As of {{ ai_news.as_of }}</p>
       {% endif %}
+      {% if vendor_changelogs %}<a href="#vendor-changelogs" class="text-sm text-indigo-600 font-semibold hover:underline">Vendor changelogs ↓</a>{% endif %}
     </div>
     <span class="bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full">
       {{ ai_news.get('items', []) | length }} stories
@@ -137,6 +138,26 @@
   <div class="bg-white rounded-xl border border-gray-200 p-10 text-center">
     <p class="text-gray-400 italic">News content not yet generated. Run the pipeline to populate.</p>
   </div>
+  {% endif %}
+
+  {% if vendor_changelogs %}
+  <!-- Vendor changelogs (vendor_changelogs.json) -->
+  <section id="vendor-changelogs" class="mt-12">
+    <h2 class="text-lg font-bold text-gray-900">📋 Vendor changelogs</h2>
+    <p class="text-sm text-gray-500 mb-4">Official pages where each vendor lists its releases, including small updates that never make the news.</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {% for v in vendor_changelogs %}
+      <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+        <h3 class="font-bold text-gray-900 mb-2">{{ v.vendor }}</h3>
+        <ul class="space-y-2">
+          {% for l in v.links %}
+          <li class="text-sm"><a href="{{ l.url }}" target="_blank" rel="noopener" class="text-indigo-600 font-semibold hover:underline">{{ l.name }} ↗</a><span class="block text-xs text-gray-500">{{ l.note }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
   {% endif %}
 
 </main>
