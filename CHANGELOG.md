@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.2] - 2027-01-01
+
+### Changed
+- **Old names stay visible** — renamed products are listed as "New name (formerly Old name)": Google Gemini platform (formerly Vertex AI), TextGen (formerly text-generation-webui), Devin Desktop (formerly Windsurf).
+- **Gemini Code Assist** — marked as closed to new customers, with its renewal end dates and Google Antigravity as the replacement.
+- **Owners shown** — Arize AI (Dynatrace), Langfuse (ClickHouse), Replicate (Cloudflare).
+
+### Fixed
+- **Fine-Tuning** — OpenAI's self-serve fine-tuning API, shut down on December 15, 2026, is no longer ranked.
+
 ## [1.5.1] - 2026-12-24
 
 ### Added

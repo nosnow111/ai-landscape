@@ -17,8 +17,8 @@ A static site that auto-generates comparisons of the AI ecosystem using a multi-
 - **Web Scrapers & Automation** — Firecrawl, Apify, Browserbase, Playwright, etc.
 - **Workspace & Productivity** — Gemini Notebook, M365 Copilot, Notion AI, Perplexity, Otter.ai, etc.
 - **Fine-Tuning Platforms** — OpenAI fine-tuning API, Hugging Face AutoTrain, Axolotl, Unsloth, etc.
-- **Enterprise AI APIs** — AWS Bedrock, Azure OpenAI, Google Vertex AI, Snowflake Cortex, etc.
-- **ML Training & Deployment** — SageMaker, Vertex AI, Databricks, Azure ML, Modal, etc.
+- **Enterprise AI APIs** — AWS Bedrock, Azure OpenAI, Google Gemini platform (formerly Vertex AI), Snowflake Cortex, etc.
+- **ML Training & Deployment** — SageMaker, Google Gemini platform (formerly Vertex AI), Databricks, Azure ML, Modal, etc.
 - **Emerging AI Trends** — reasoning models, agents, inference scaling, multimodal, etc.
 - **Token Prices** — current input/output pricing per 1M tokens across major commercial LLMs
 
@@ -117,7 +117,7 @@ python pipeline.py --sections=ai_news --force      # refresh news only (~1 min)
 | `web_scrapers` | Scrapers | Firecrawl, Apify, Browserbase, Playwright… ranked by adoption |
 | `workspace` | Workspace | Gemini Notebook, M365 Copilot, Notion AI, Otter.ai… ranked by adoption |
 | `fine_tuning` | Fine-Tuning | OpenAI fine-tuning API, Hugging Face AutoTrain, Axolotl… |
-| `enterprise_apis` | Enterprise APIs | AWS Bedrock, Azure OpenAI, Vertex AI, Snowflake Cortex… |
+| `enterprise_apis` | Enterprise APIs | AWS Bedrock, Azure OpenAI, Gemini platform (formerly Vertex AI), Snowflake Cortex… |
 | `ml_platforms` | ML Platforms | SageMaker, Databricks, Azure ML, Modal… ranked by adoption |
 | `emerging_trends` | Trends | Reasoning models, agents, multimodal, inference scaling… |
 | `coding_context` | Context Files | CLAUDE.md, .cursorrules, Windsurf rules best practices |
