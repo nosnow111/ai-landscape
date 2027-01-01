@@ -128,11 +128,11 @@ QUERIES = {
         "top AI model repositories platforms adoption 2026",
     ],
     "enterprise_apis": [
-        "AWS Bedrock vs Azure OpenAI vs Google Vertex AI enterprise adoption 2026",
+        "AWS Bedrock vs Azure OpenAI vs Google Gemini platform (Vertex AI) enterprise adoption 2026",
         "Snowflake Cortex IBM watsonx enterprise AI platform adoption 2026",
     ],
     "ml_platforms": [
-        "AWS SageMaker vs Google Vertex AI vs Azure ML adoption 2026",
+        "AWS SageMaker vs Google Gemini platform (Vertex AI) vs Azure ML adoption 2026",
         "Databricks vs SageMaker ML platform comparison 2026",
     ],
     "databases": [
@@ -208,7 +208,7 @@ QUERIES = {
     ],
     "local_inference": [
         "best local LLM runners Ollama LM Studio llama.cpp adoption downloads 2026",
-        "run AI models locally privacy offline Ollama Jan GPT4All text-generation-webui comparison 2026",
+        "run AI models locally privacy offline Ollama Jan GPT4All TextGen comparison 2026",
     ],
     "model_use_cases": [
         "best AI model for writing essays emails resumes 2026 ChatGPT Claude Gemini comparison",

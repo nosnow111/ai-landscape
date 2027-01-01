@@ -43,6 +43,25 @@ _STYLE_RULE = (
     "'See vendor site'."
 )
 
+# Confirmed renames, buyouts and shutdowns (usually found by rename_watch.py), added to every prompt
+_NAME_RULE = (
+    "RENAMED PRODUCTS: readers still search for old names, so when a product was renamed in the last two years, "
+    "write its name as 'New name (formerly Old name)'. This does not apply to new model versions. "
+    "Treat these as verified facts, even where search results use an old name:\n"
+    "- Cursor is now 'Grok Build (formerly Cursor)'.\n"
+    "- Windsurf is now 'Devin Desktop (formerly Windsurf)'.\n"
+    "- Google Vertex AI is now 'Google Gemini platform (formerly Vertex AI)', https://cloud.google.com/gemini/platform. "
+    "It was called Gemini Enterprise Agent Platform for part of 2026; do not use that name.\n"
+    "- text-generation-webui (oobabooga) is now 'TextGen (formerly text-generation-webui)', "
+    "https://github.com/oobabooga/textgen.\n"
+    "- OpenAI shut down its self-serve fine-tuning API and dashboard on 2026-12-15. Never rank or recommend it. "
+    "Fine-tuning OpenAI models through Microsoft Foundry (Azure) is a separate service and is still offered.\n"
+    "- Owners: Arize AI belongs to Dynatrace, Langfuse to ClickHouse, Replicate to Cloudflare, Leonardo AI to Canva. "
+    "Where one of these is listed, name the owner in its vendor field, or in its description or features if there is none.\n"
+    "- Nvidia agreed in September 2026 to buy Hugging Face. Do not call Hugging Face Nvidia-owned unless the research "
+    "shows the deal has closed."
+)
+
 # Phrases that break _STYLE_RULE; found text is sent back to the model for a rewrite
 _LEAKED_PHRASES = re.compile(
     r"(supplied|provided) research|research data|in the research|(background|general) knowledge|"
@@ -135,7 +154,7 @@ SECTIONS = {
             "Base rankings on: API call volume, developer surveys (Stack Overflow, JetBrains), "
             "HuggingFace download stats, and public adoption data. "
             "IMPORTANT: also factor in enterprise and aggregator reach — a model available through multiple "
-            "cloud aggregators (AWS Bedrock, Azure OpenAI, Google Vertex AI, Snowflake Cortex, IBM watsonx) "
+            "cloud aggregators (AWS Bedrock, Azure OpenAI, Google Gemini platform, Snowflake Cortex, IBM watsonx) "
             "has significantly higher real-world adoption than its direct-API numbers suggest, because large "
             "enterprises consume AI through these secure platforms rather than vendor APIs directly. "
             "Weight aggregator coverage as a meaningful positive signal in the ranking. "
@@ -167,7 +186,7 @@ SECTIONS = {
             "Describe the major open AI model repositories and developer inference platforms: "
             "Hugging Face, Ollama, Replicate, Together AI, Fireworks AI, SiliconFlow, and similar. "
             "These are open hubs and developer-facing inference APIs — NOT enterprise aggregators "
-            "(Bedrock, Azure OpenAI) or MLOps platforms (SageMaker, Vertex AI), which are separate. "
+            "(Bedrock, Azure OpenAI) or MLOps platforms (SageMaker, Google Gemini platform), which are separate. "
             "For each cover: purpose, number of models (approx), pricing model, "
             "key features, and who it is best suited for. "
             "Return a JSON object with two keys: "
@@ -183,7 +202,7 @@ SECTIONS = {
             "List and compare the major enterprise AI model API aggregators — cloud platforms that let "
             "corporations access foundation models (GPT, Claude, Llama, etc.) via a secure managed API "
             "without data leaving their cloud environment. "
-            "Include: AWS Bedrock, Azure OpenAI Service, Google Vertex AI Model Garden, "
+            "Include: AWS Bedrock, Azure OpenAI Service, Google Gemini platform Model Garden (formerly Vertex AI), "
             "Snowflake Cortex AI, IBM watsonx, Cloudflare Workers AI, Oracle Cloud AI, and others. "
             "For each cover: which foundation models are available, data residency/compliance features, "
             "pricing model, key enterprise features (VPC, audit logs, fine-tuning support), and best_for. "
@@ -204,7 +223,7 @@ SECTIONS = {
         "prompt": (
             "List and compare the major end-to-end ML platforms used for training, fine-tuning, "
             "experimenting with, and deploying machine learning models at scale. "
-            "Include: AWS SageMaker, Google Vertex AI (full platform), Azure Machine Learning, "
+            "Include: AWS SageMaker, Google Gemini platform (formerly Vertex AI; full platform), Azure Machine Learning, "
             "Databricks (MLflow + Mosaic AI), DataRobot, H2O.ai, Weights & Biases (as MLOps), "
             "Modal, and others that qualify by actual enterprise adoption. "
             "For each cover: what it does (training, deployment, experiment tracking, etc.), "
@@ -222,7 +241,7 @@ SECTIONS = {
         "title": "AI in Major Databases",
         "prompt": (
             "Explain AI/ML capabilities built into these databases and data platforms: "
-            "Snowflake (Cortex AI), Google BigQuery (BigQuery ML + Vertex AI), "
+            "Snowflake (Cortex AI), Google BigQuery (BigQuery ML + Gemini platform), "
             "PostgreSQL (pgvector + pgai), Amazon Aurora ML, Amazon Redshift ML, "
             "Databricks (Mosaic AI + Vector Search), and MongoDB Atlas Vector Search. "
             "Treat Aurora ML and Redshift ML as SEPARATE entries — they are different services. "
@@ -408,8 +427,8 @@ SECTIONS = {
         "prompt": (
             "List the TOP 10 platforms and tools for fine-tuning large language models, ranked by actual developer "
             "and enterprise adoption. Include managed cloud services and open-source frameworks. "
-            "Consider: OpenAI Fine-Tuning API, Hugging Face AutoTrain, Together AI, Replicate, Modal, "
-            "Vertex AI (Google), Amazon Bedrock fine-tuning, Axolotl, LLaMA-Factory, Unsloth, "
+            "Consider: Hugging Face AutoTrain, Together AI, Replicate, Modal, "
+            "Google Gemini platform tuning (formerly Vertex AI), Amazon Bedrock fine-tuning, Axolotl, LLaMA-Factory, Unsloth, "
             "and others that qualify by actual usage. "
             "For each cover: vendor, supported base models, pricing model, whether it requires GPUs locally, "
             "key features, best use case (e.g. domain adaptation, instruction tuning, RLHF), and url. "
@@ -613,7 +632,7 @@ SECTIONS = {
             "ranked by actual developer adoption and download/install counts. "
             "These are runtimes, servers, or desktop apps that let users run open-source LLMs "
             "(Llama, Mistral, Qwen, DeepSeek, etc.) without sending data to any cloud API. "
-            "Include: Ollama, LM Studio, llama.cpp, Jan, GPT4All, text-generation-webui (oobabooga), "
+            "Include: Ollama, LM Studio, llama.cpp, Jan, GPT4All, TextGen (formerly text-generation-webui), "
             "Kobold.cpp, Tabby (TabbyML), Open WebUI, LocalAI, and others with significant adoption. "
             "For each cover: what it is, supported platforms (Mac/Windows/Linux), "
             "supported model formats (GGUF, MLX, etc.), key features (GUI, API server, OpenAI-compatible, etc.), "
@@ -730,7 +749,7 @@ def generate_section(key: str, section: dict, research_context: str = "",
             "Supplement with your own knowledge where the research is incomplete.\n\n"
         )
     base_prompt = (
-        f"{context_block}{section['prompt']}\n\n{_STYLE_RULE}\n\n"
+        f"{context_block}{section['prompt']}\n\n{_NAME_RULE}\n\n{_STYLE_RULE}\n\n"
         "Respond with ONLY valid JSON, no markdown fences, no explanation."
     )
     schema_error_hint = ""
@@ -816,7 +835,7 @@ def generate_section_gpt(key: str, section: dict, research_context: str = "") ->
             "If the research mentions tools NOT listed in the prompt below that have significant adoption, "
             "include them. Supplement with your own knowledge where research is incomplete.\n\n"
         )
-    prompt_text = f"{context_block}{section['prompt']}\n\n{_STYLE_RULE}\n\nRespond with ONLY valid JSON, no markdown fences."
+    prompt_text = f"{context_block}{section['prompt']}\n\n{_NAME_RULE}\n\n{_STYLE_RULE}\n\nRespond with ONLY valid JSON, no markdown fences."
     for attempt in range(_MAX_RETRIES):
         t0 = time.time()
         input_tokens = output_tokens = 0
@@ -943,7 +962,7 @@ def run_generation(sections: list = None, research_data: dict = None):
 
     def _prompt_hash(key: str, context: str) -> str:
         import hashlib
-        raw = SECTIONS[key]["prompt"] + context[:200]
+        raw = SECTIONS[key]["prompt"] + _NAME_RULE + context[:200]
         return hashlib.sha256(raw.encode()).hexdigest()[:12]
 
     def _generate_and_save(key):
