@@ -179,7 +179,7 @@ Go to **Actions** → **Refresh AI Landscape** → **Run workflow**. It takes ~5
 | Item | Cost |
 |---|---|
 | GitHub Actions + Pages | Free |
-| Tavily / Firecrawl (research) | Free tier — 1,000 req/month each; monthly full uses ~73, each news run uses ~6 (two a day) |
+| Tavily / Firecrawl (research) | Free tier — 1,000 req/month each; monthly full uses ~93, each news run uses ~6 (two a day) |
 | Anthropic (Claude Opus) | ~$19/month (monthly full run ~$3 + ~60 news runs at ~$0.26 each) |
 | OpenAI (GPT-6 Luna cross-check) | ~$1–2/month; skip by omitting `OPENAI_API_KEY` |
 

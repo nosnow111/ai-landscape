@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.1] - 2027-01-01
+
+### Changed
+- **AI Video Generation** — ranked by how many people choose the tool to generate video with AI, so CapCut's editing audience no longer puts it first. Uses a marketer survey, web traffic and API usage data directly. Seedance is back, Canva is new, and tools left out are explained under "Also considered".
+
 ## [1.6.0] - 2027-01-01
 
 ### Added

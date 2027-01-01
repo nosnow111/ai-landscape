@@ -43,7 +43,7 @@ rename_watch.py      # Monthly watcher: detects renamed/acquired/discontinued pr
 rename_watch_ack.json # False positives and old news the watcher should stop flagging
 product_changes.json # Confirmed renames, buyouts, shutdowns: dashboard table, prompts and watcher
 product_changes.py   # Reads product_changes.json for the build scripts, generator and watcher
-candidates.json      # Tools a ranked section must rank or explain leaving out (code_tools only so far)
+candidates.json      # Tools a ranked section must rank or explain leaving out (code_tools and video_gen so far)
 config.json          # Site identity: title, author, tagline, about URL — used by build scripts
 url_overrides.json   # Permanent fix/skip registry for known problem URLs
 include.json         # Whitelist of authoritative domains the auto-fixer may use for replacements
@@ -174,7 +174,7 @@ Rankings use a 10–15 smart cutoff defined in `_RANK_RULE` in `generator.py`:
 Claude's training data cuts off at August 2025. The pipeline addresses this: web search (Stage 1) runs before every generation, pulling current stats and recent announcements. That research context is passed directly into the Opus and GPT-6 Luna prompts.
 
 ## Research strategy (research.py)
-Most sections fire 2–3 queries per run (53 total with ai_news at 6), plus 20 candidate searches for `code_tools`. Provider priority: Firecrawl (primary, 1,000 free/month) → Tavily (fallback) → Serper (tertiary). Queries support `(query, days, domains)` tuple syntax for variable Tavily parameters. `research_all()` accepts an optional `sections` list to scope a partial run.
+Most sections fire 2–3 queries per run (55 total with ai_news at 6), plus 38 candidate searches (20 for `code_tools`, 18 for `video_gen`). Provider priority: Firecrawl (primary, 1,000 free/month) → Tavily (fallback) → Serper (tertiary). Queries support `(query, days, domains)` tuple syntax for variable Tavily parameters. `research_all()` accepts an optional `sections` list to scope a partial run.
 
 ## Key decisions
 - **API key rotation**: OpenAI is fully automated via Admin API (`--generate-openai`, 90-day TTL, service account create + revoke). Anthropic is semi-automated (`--generate-anthropic` — manual create in console, then auto-validate + archive old key via Admin API if `ANTHROPIC_ADMIN_KEY` is set). Tavily/Firecrawl/Serper are manual (`--rotate KEY=val`). Firecrawl HTTP 410 means the endpoint was removed (v1 was, in favor of `/v2/search`), so `check_keys.py` tests the same endpoint as `research.py` and reports 410 as a failure.
@@ -205,7 +205,9 @@ Most sections fire 2–3 queries per run (53 total with ai_news at 6), plus 20 c
 - **Vendor changelogs** (`research.py:_CHANGELOGS`): `ai_news` also gets the last 7 days (max 8 entries each) of 11 Anthropic, OpenAI and Google product changelogs, because many launches never get a news post. Six have RSS; the other five each name a page reader. Most entries are minor, so the prompt asks for the 2-4 newest widely noticeable launches ("at most 4" made the model use none). Entries on single-page changelogs get a `#:~:text=` link, and `news_utils.story_key` uses the part after `#` to tell them apart. If a run prints "Changelog feed failed" or "no posts found", fix that URL or reader.
 - **News outlet feeds** (`research.py:_NEWS_FEEDS`): `ai_news` also gets the last 3 days of stories from CNBC, The Verge, Ars Technica, Wired, MIT Technology Review and Bloomberg, because Tavily misses stories only a few hours old. The feeds carry unrelated stories, so `_AI_STORY` filters on title and description. Rejected: TechCrunch and the Guardian (403 to scripts), VentureBeat (feed stale since Aug 2026), Fortune (no AI feed found).
 - **Two news runs a day**: 05:00 and 21:17 UTC; the second picks up same-day US news. GitHub often starts scheduled runs hours late, so the workflow has a `concurrency` group and checks out the branch's latest commit. Any schedule other than the monthly cron runs news only.
-- **Candidate list** (`candidates.json`, `code_tools` only so far): the prompt used to name a few tools and say "and others", so tools like Kiro and Replit were skipped with no trace. Each candidate now gets its own search plus GitHub stars (if `repo` is set), and must appear in `tools` or in `considered` with a reason; `generator.py:_missing_candidates` re-prompts if one is missing. It adds to open discovery and does not replace it. Notes are given to the model as verified facts, so check them on the vendor's own site before editing. The top four follow survey data; lower ranks vary between runs. To extend it to another section, add its key to the file, use `_candidate_rule(key)` in the prompt, request `considered` in the output, and add the "Also considered" block to the template.
+- **Candidate list** (`candidates.json`, `code_tools` and `video_gen` so far): the prompt used to name a few tools and say "and others", so tools like Kiro and Replit were skipped with no trace. Each candidate now gets its own search plus GitHub stars (if `repo` is set), and must appear in `tools` or in `considered` with a reason; `generator.py:_missing_candidates` re-prompts if one is missing. It adds to open discovery and does not replace it. Notes are given to the model as verified facts, so check them on the vendor's own site before editing. The top four follow survey data; lower ranks vary between runs. To extend it to another section, add its key to the file, add it to `_CANDIDATE_SCOPE` in `generator.py` and to `kind` in `research.py:_candidates_context`, use `_candidate_rule(key)` in the prompt, request `considered` in the output, and call the `also_considered` macro in the template.
+- **Video Gen ranks by deliberate use**: the 2027-01-01 refresh put CapCut #1 on its total editor audience and lost Seedance, from weak "best tools" articles. Only people who use a tool to generate video with AI count (CapCut, Canva, Firefly).
+- **Measured usage tables** (`research.py:_USAGE_PAGES`, `video_gen` only so far): a marketer survey (Arcade, July 2026), a web traffic ranking (airankings.co) and Vercel's API leaderboard are read directly, because search snippets left out most tools and the model then claimed they had no usage data. Each covers a different group, so none decides the order alone. Replace the survey when a newer one exists. If a run prints "not found, page layout may have changed", update the start marker.
 - **Image Gen ranks by deliberate use**: only people who use a tool to create images count, not the total users of the product it sits in (Canva, Meta AI). Current names are GPT Image (replaced DALL-E 3) and Nano Banana (Google's official name; the Imagen page redirects to it).
 - **AI Assistants rank by deliberate use**: ranking on monthly active users alone put Meta AI above ChatGPT, because Meta's total includes people who come across it inside WhatsApp and Instagram. MAU is still the main measure for standalone assistants; assistants built into other apps are placed by survey usage and their own app and website.
 - **Published wording** (`generator.py:_STYLE_RULE`, `_LEAKED_PHRASES`): Opus 5.6 tended to write "the supplied research" or "verify current rates" into page text. Every prompt now carries a writing rule, and matching text is sent back to the model for a rewrite.
@@ -238,7 +240,7 @@ Most sections fire 2–3 queries per run (53 total with ai_news at 6), plus 20 c
 The pipeline has two cost components: **LLM calls** (Opus 5.6 + GPT-6 Luna — the expensive part) and **search queries** (Tavily/Firecrawl/Serper — mostly free-tier).
 
 ### Per-run breakdown
-- **Full run** (all 22 sections): ~34 LLM calls (21 Opus + 13 GPT-6 Luna) + 73 search queries (~4–5 min, ~$3)
+- **Full run** (all 22 sections): ~34 LLM calls (21 Opus + 13 GPT-6 Luna) + 93 search queries (~4–5 min, ~$3)
 - **News-only run** (`ai_news`): 1 LLM call + 6 Tavily queries (~1–2 min)
 
 ### Refresh frequency trade-offs (monthly estimates)
@@ -249,7 +251,7 @@ The pipeline has two cost components: **LLM calls** (Opus 5.6 + GPT-6 Luna — t
 | Weekly full + daily news | ~177 | ~496 | Freshest news, highest cost |
 | Biweekly main + daily news | ~104 | ~338 | −29% LLM calls vs weekly |
 | Monthly main + daily news | ~64 | ~253 | −56% LLM calls; missed same-day US news |
-| **Monthly main + twice-daily news (current)** | **~94** | **~433** | **−36% LLM calls — preferred** |
+| **Monthly main + twice-daily news (current)** | **~94** | **~453** | **−36% LLM calls — preferred** |
 
 Monthly main + twice-daily news is the preferred strategy. The main ranked sections (models, tools, platforms) change slowly — monthly refresh is sufficient. News is the only content that ages daily, so it gets its own cycle. LLM calls drop ~36% vs a weekly full refresh. Search queries stay well within free tiers (Tavily: 1,000/month free).
 
