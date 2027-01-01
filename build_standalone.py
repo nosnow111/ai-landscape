@@ -12,6 +12,7 @@ import urllib.request
 from bs4 import BeautifulSoup
 from jinja2 import Environment, FileSystemLoader
 from news_utils import merge_vendor_cache
+from product_changes import dashboard_changes
 from datetime import datetime, timezone
 
 CONTENT_DIR = os.path.join(os.path.dirname(__file__), "content")
@@ -107,8 +108,12 @@ def build_standalone():
     env = Environment(loader=FileSystemLoader("templates"))
     refresh_hours = int(os.environ.get("REFRESH_INTERVAL_HOURS", 24))
 
+    section_refreshed = {k: d["_meta"]["generated_at"][:10] for k, d in sections.items()
+                         if d.get("_meta", {}).get("generated_at")}
+
     print("  Rendering templates...")
-    dashboard_html   = env.get_template("index.html").render(sections=sections, refresh_hours=refresh_hours, config=SITE_CONFIG, vendor_cache_date=vendor_cache_date)
+    dashboard_html   = env.get_template("index.html").render(sections=sections, refresh_hours=refresh_hours, config=SITE_CONFIG, vendor_cache_date=vendor_cache_date,
+                                                                section_refreshed=section_refreshed, product_changes=dashboard_changes())
     presentation_html = open(os.path.join(DOCS_DIR, "about.html")).read()
     news_html        = env.get_template("news.html").render(ai_news=sections["ai_news"], refresh_hours=refresh_hours, config=SITE_CONFIG)
 

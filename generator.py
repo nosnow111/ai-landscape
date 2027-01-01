@@ -5,6 +5,7 @@ import anthropic
 import openai as _openai
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
+from product_changes import prompt_facts
 from vault_client import load_secrets
 
 load_secrets()
@@ -43,23 +44,13 @@ _STYLE_RULE = (
     "'See vendor site'."
 )
 
-# Confirmed renames, buyouts and shutdowns (usually found by rename_watch.py), added to every prompt
+# Confirmed renames, buyouts and shutdowns (product_changes.json), added to every prompt
 _NAME_RULE = (
     "RENAMED PRODUCTS: readers still search for old names, so when a product was renamed in the last two years, "
     "write its name as 'New name (formerly Old name)'. This does not apply to new model versions. "
-    "Treat these as verified facts, even where search results use an old name:\n"
-    "- Cursor is now 'Grok Build (formerly Cursor)'.\n"
-    "- Windsurf is now 'Devin Desktop (formerly Windsurf)'.\n"
-    "- Google Vertex AI is now 'Google Gemini platform (formerly Vertex AI)', https://cloud.google.com/gemini/platform. "
-    "It was called Gemini Enterprise Agent Platform for part of 2026; do not use that name.\n"
-    "- text-generation-webui (oobabooga) is now 'TextGen (formerly text-generation-webui)', "
-    "https://github.com/oobabooga/textgen.\n"
-    "- OpenAI shut down its self-serve fine-tuning API and dashboard on 2026-12-15. Never rank or recommend it. "
-    "Fine-tuning OpenAI models through Microsoft Foundry (Azure) is a separate service and is still offered.\n"
-    "- Owners: Arize AI belongs to Dynatrace, Langfuse to ClickHouse, Replicate to Cloudflare, Leonardo AI to Canva. "
-    "Where one of these is listed, name the owner in its vendor field, or in its description or features if there is none.\n"
-    "- Nvidia agreed in September 2026 to buy Hugging Face. Do not call Hugging Face Nvidia-owned unless the research "
-    "shows the deal has closed."
+    "Where a listed product belongs to another company named below, give the owner in its vendor field, or in its "
+    "description or features if there is none. "
+    "Treat these as verified facts, even where search results use an old name:\n" + prompt_facts()
 )
 
 # Phrases that break _STYLE_RULE; found text is sent back to the model for a rewrite

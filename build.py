@@ -3,6 +3,7 @@ import json
 from jinja2 import Environment, FileSystemLoader
 
 from news_utils import merge_vendor_cache
+from product_changes import dashboard_changes
 
 CONTENT_DIR = os.path.join(os.path.dirname(__file__), "content")
 DOCS_DIR = os.path.join(os.path.dirname(__file__), "docs")
@@ -70,7 +71,8 @@ def build():
 
     html = env.get_template("index.html").render(
         sections=sections, refresh_hours=REFRESH_HOURS, config=SITE_CONFIG,
-        vendor_cache_date=vendor_cache_date, section_refreshed=section_refreshed
+        vendor_cache_date=vendor_cache_date, section_refreshed=section_refreshed,
+        product_changes=dashboard_changes()
     )
     out = os.path.join(DOCS_DIR, "index.html")
     with open(out, "w") as f:

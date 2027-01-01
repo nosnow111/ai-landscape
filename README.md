@@ -60,12 +60,14 @@ check_keys.py        # Validate, rotate, and sync API keys to GitHub Secrets
 config.json          # Site identity: title, author, tagline, about URL
 url_overrides.json   # Permanent fix/skip registry for known problem URLs
 include.json         # Whitelist of authoritative domains for auto-fixer
+product_changes.json # Confirmed renames, buyouts and shutdowns (dashboard table + prompts)
 candidates.json      # Tools each ranked section must consider (edit to add candidates)
 templates/           # Tailwind CSS dashboard + news templates
 checkpoints/         # Pipeline stage checkpoints (skip completed stages on re-run)
 content/             # Auto-generated JSON (committed by Actions)
 docs/                # Static site served by GitHub Pages
 .github/workflows/refresh.yml  # Monthly full + twice-daily news cron
+.github/workflows/rename-watch.yml  # Monthly check for renamed, acquired or discontinued products
 ```
 
 ## Running Locally

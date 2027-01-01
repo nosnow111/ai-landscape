@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.6.0] - 2027-01-01
+
+### Added
+- **Recent product changes** — a table on the Overview tab lists tools that were renamed, acquired or shut down, with the effective date and a link to the page that confirms it. Edit `product_changes.json` to add one.
+- **Effective date in the rename-watch issue** — each finding shows when the change took effect, or "not stated".
+
+### Changed
+- **Rename watch has its own monthly schedule** (`rename-watch.yml`, 2nd of each month), so changing how often the site refreshes does not affect it.
+
+### Fixed
+- **Offline version** — `build_standalone.py` no longer crashes.
+
 ## [1.5.2] - 2027-01-01
 
 ### Added

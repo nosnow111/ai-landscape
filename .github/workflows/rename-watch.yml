@@ -1,0 +1,104 @@
+name: Rename watch
+
+# Monthly check for renamed, acquired or discontinued products. Separate from refresh.yml,
+# so changing how often the site refreshes never stops this check.
+on:
+  schedule:
+    - cron: "0 12 2 * *"   # 2nd of each month, after the monthly full refresh on the 1st
+  workflow_dispatch:
+    inputs:
+      section:
+        description: "Scan one section only (e.g. repositories). Leave blank for all."
+        required: false
+        default: ""
+        type: string
+      open_issue:
+        description: "Open a GitHub issue with the findings"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: rename-watch
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Report-only: writes rename_watch.json + rename_watch_issue.md; never edits content
+      - name: Scan products
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ secrets.ANTHROPIC_WORKSPACE_ID }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          SECTION: ${{ inputs.section }}
+        run: |
+          if [ -n "$SECTION" ]; then
+            python rename_watch.py --section="$SECTION"
+          else
+            python rename_watch.py
+          fi
+          if [ -f rename_watch_issue.md ]; then cat rename_watch_issue.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      # GitHub emails the assignee
+      - name: Open issue
+        if: github.event_name == 'schedule' || inputs.open_issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f rename_watch_issue.md ]; then
+            gh label create rename-watch --force
+            gh issue create \
+              --title "🔎 Rename/acquisition watch — $(date -u '+%Y-%m')" \
+              --body-file rename_watch_issue.md \
+              --assignee nosnow111 \
+              --label rename-watch
+          else
+            echo "Nothing flagged, no issue opened."
+          fi
+
+      # A refresh can push at the same time, so retry
+      - name: Commit report
+        if: inputs.section == ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add rename_watch.json
+          git diff --staged --quiet && exit 0
+          git commit -m "Rename watch report: $(date -u '+%Y-%m-%d')"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 10
+          done
+          exit 1
+
+      - name: Notify on failure
+        if: failure()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.mail.yahoo.com
+          server_port: 587
+          username: nosnow111@yahoo.com
+          password: ${{ secrets.YAHOO_APP_PASSWORD }}
+          subject: "AI Landscape rename watch FAILED — ${{ github.run_id }}"
+          to: nosnow111@yahoo.com
+          from: nosnow111@yahoo.com
+          body: |
+            The monthly rename watch failed.
+
+            View details: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
