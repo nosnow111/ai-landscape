@@ -63,6 +63,19 @@ _OFFICIAL_PAGES = [
 ]
 _OFFICIAL_SECTIONS = {"models", "model_pricing", "model_use_cases"}
 
+# Pages that measure real use, read whole because search snippets leave out most of the tools.
+# (who it covers, url, text where the useful part starts, characters to keep)
+_USAGE_PAGES = {
+    "video_gen": [
+        ("Survey of US marketers and creatives who use AI video at work, July 2026",
+         "https://www.arcade.software/state-of-ai-video", "Used, last 6 months", 900),
+        ("Website traffic ranking, today. Apps and API use are not counted; Google Labs hosts more than Veo",
+         "https://airankings.co/categories/video-generation", "# Tool Category", 2600),
+        ("Developer API use through Vercel AI Gateway, last 3 months",
+         "https://vercel.com/ai-gateway/leaderboards/video/models", "Videos Generated", 600),
+    ],
+}
+
 # Vendors' own news feeds, newest first. Search ranks by relevance, so posts from the
 # last day or two often never show up in it; the feeds list every post with its date.
 _VENDOR_FEEDS = [
@@ -153,8 +166,9 @@ QUERIES = {
         "number of images generated 2026 ChatGPT Nano Banana Midjourney Adobe Firefly Canva statistics",
     ],
     "video_gen": [
-        "most popular AI video generation tools 2026 adoption",
-        "Sora Runway Pika Kling Luma video AI comparison 2026",
+        f"survey which AI video generation tools marketers and creators use {_THIS_MONTH}",
+        f"AI video generation tools share of website traffic ranking {_THIS_MONTH}",
+        "most used AI video model API usage share Vercel AI Gateway Seedance Grok Imagine Veo Kling",
     ],
     "llm_optimization": [
         "LLM cost optimization techniques reduce token usage 2026",
@@ -421,11 +435,23 @@ def official_pages_context() -> tuple[str, list[str]]:
     return f"## Official vendor pages, fetched {_THIS_WEEK}\n" + "\n\n".join(blocks), sources
 
 
+def usage_pages_context(key: str) -> tuple[str, list[str]]:
+    """Returns (context_text, list_of_source_urls) from pages that measure use of this section's tools."""
+    blocks, sources = [], []
+    for label, url, start, limit in _USAGE_PAGES.get(key, []):
+        text = _fetch_official_page(label, url, start, limit)
+        if text:
+            blocks.append(f"### {label} ({url})\n{text}")
+            sources.append(url)
+    return ("## Measured usage, full tables\n" + "\n\n".join(blocks) if blocks else ""), sources
+
+
 def _candidates_context(key: str) -> tuple[str, list[str]]:
     """Search results and GitHub stars for each tool in candidates.json, so none is judged from memory."""
     import requests as _requests
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "candidates.json")) as f:
         candidates = json.load(f).get(key, [])
+    kind = {"code_tools": "coding tool", "video_gen": "AI video generator"}[key] if candidates else ""
     lines, sources = [], []
     for c in candidates:
         lines.append(f"### {c['name']}")
@@ -437,7 +463,7 @@ def _candidates_context(key: str) -> tuple[str, list[str]]:
                 lines.append(f"GitHub {c['repo']}: {repo['stargazers_count']:,} stars, last push {repo['pushed_at'][:10]}")
             except Exception as e:
                 print(f"  GitHub lookup failed ({c['repo']}): {e}")
-        found = _search(f"{c['name']} coding tool number of active users adoption {_THIS_MONTH}")
+        found = _search(f"{c['name']} {kind} number of active users adoption {_THIS_MONTH}")
         for r in found.get("results", []):
             if r.get("content"):
                 lines.append(f"Source ({r['url']}): {r['content'][:400]}")
@@ -662,6 +688,10 @@ def research_section(key: str) -> tuple[str, list[str]]:
                     sources.append(url)
         except Exception as e:
             print(f"  Search error for '{query}': {e}")
+    usage, usage_urls = usage_pages_context(key)
+    if usage:
+        results.insert(0, usage)
+        sources = usage_urls + [u for u in sources if u not in usage_urls]
     candidates, candidate_urls = _candidates_context(key)
     if candidates:
         results.append(candidates)

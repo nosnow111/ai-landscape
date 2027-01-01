@@ -90,6 +90,13 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "candidates.j
     CANDIDATES = json.load(_f)
 
 
+# What a candidate must mainly be for, per section in candidates.json
+_CANDIDATE_SCOPE = {
+    "code_tools": "Leave out tools that are not mainly for coding. ",
+    "video_gen": "Leave out tools that cannot generate video with AI. ",
+}
+
+
 def _candidate_rule(key: str) -> str:
     """Prompt text listing the tools a section must rank or explain leaving out."""
     lines = [f"- {c['name']} ({c['url']})" + (f": {c['note']}" if c.get("note") else "") for c in CANDIDATES[key]]
@@ -100,7 +107,7 @@ def _candidate_rule(key: str) -> str:
         "Each candidate must appear exactly once, with its name written exactly as above: either in 'tools', or in "
         "'considered' with a specific reason of 15 words or fewer. If adoption data is missing, say so in the reason "
         "instead of guessing. GitHub stars show interest, not usage, so never rank on stars alone. "
-        "Leave out tools that are not mainly for coding. A tool closed to new users is losing adoption. "
+        f"{_CANDIDATE_SCOPE[key]}A tool closed to new users is losing adoption. "
         "Never tell the reader to confirm or check a price; give the price you have, or 'See vendor site'."
     )
 
@@ -321,19 +328,30 @@ SECTIONS = {
     "video_gen": {
         "title": "AI Video Generation",
         "prompt": (
-            "List the TOP 10 AI video and movie generation tools ranked by actual user adoption as of your knowledge cutoff. "
+            "List the TOP 10 AI video generation tools ranked by deliberate use: how many people choose the tool "
+            "in order to generate video with AI. "
+            "A large user base is not enough on its own. For a tool inside a bigger product (a video editor, design "
+            "suite, chat assistant or social app), count only the people who use it to generate video, and never rank "
+            "it on the product's total users. Weigh surveys of which video tool people use, visits to the video tool "
+            "itself, API usage shares, customer counts and video-specific figures. Each of these covers a different "
+            "group (marketers, website visitors, developers, enterprises), so combine them and do not let one decide "
+            "the order. The measured usage tables in the research cover many tools at once, so check every candidate "
+            "against them, and never say a tool has no usage data if it appears in one. A missing entry is not zero use. "
+            "Ignore 'best tools' articles as evidence of use, and prefer a company's own figures or a named study over "
+            "statistics blogs. "
+            "State this method in the summary in one sentence, and say the order is an estimate. "
             "CRITICAL: only include tools that are currently available and NOT discontinued. "
             "Do NOT include Sora or Haiper — both were discontinued. "
-            "Be objective — include tools like Runway ML, Pika Labs, Kling AI, Luma Dream Machine, "
-            "HeyGen, Synthesia, Veo (Google), and others that qualify by actual usage. "
+            f"{_candidate_rule('video_gen')} "
             "For each tool cover: vendor, pricing, key strengths, max video length/resolution, best use case, url. "
             f"{_RANK_RULE} {_URL_RULE} "
-            "Return a JSON object with two keys: "
-            "'summary' (2-3 sentence overview of the AI video generation landscape) and "
+            "Return a JSON object with three keys: "
+            "'summary' (2-3 sentence overview of the AI video generation landscape), "
             "'tools' (array SORTED by adoption rank, where each item has: "
             "name, vendor, rank (int), pricing_free (bool), pricing_paid (string), "
             "max_length (string), max_resolution (string), "
-            "strengths (list of strings), best_for (string), url (string))."
+            "strengths (list of strings), best_for (string), url (string)), and "
+            "'considered' (array of candidates left out of 'tools', each with: name (string), reason (string))."
         ),
     },
     "ai_assistants": {
