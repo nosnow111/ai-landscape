@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.2] - 2027-01-01
+
+### Changed
+- **Emerging trends keep their names between refreshes**, so a change in the list means a real change.
+- **Recent product changes** now includes ChatGPT agent, which OpenAI replaced with ChatGPT Work.
+
+### Fixed
+- **Emerging trends examples** — retired, renamed and outdated products replaced with current ones.
+- **Agreement badges on trends** — trends that GPT listed under a different name no longer show "GPT excluded".
+
 ## [1.6.1] - 2027-01-01
 
 ### Changed
